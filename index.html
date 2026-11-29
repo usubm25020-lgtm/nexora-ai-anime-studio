@@ -451,25 +451,39 @@
         return;
       }
 
-      if (style === "cinematic_gradient") {
-        const mx = W * (0.28 + 0.16 * Math.sin(t * 0.55));
-        const my = H * (0.32 + 0.14 * Math.cos(t * 0.42));
-        const mx2 = W * (0.74 + 0.14 * Math.cos(t * 0.48));
-        const my2 = H * (0.68 + 0.12 * Math.sin(t * 0.52));
 
-        const g1 = c.createRadialGradient(mx, my, 20, mx, my, Math.max(W, H) * 0.62);
-        g1.addColorStop(0, hexToRgba(accent, 0.34));
+      if (style === "cinematic_gradient") {
+        const mx = W * (0.25 + 0.18 * Math.sin(t * 0.55));
+        const my = H * (0.30 + 0.16 * Math.cos(t * 0.42));
+        const mx2 = W * (0.76 + 0.16 * Math.cos(t * 0.48));
+        const my2 = H * (0.70 + 0.14 * Math.sin(t * 0.52));
+        const mx3 = W * 0.5;
+        const my3 = H * 0.5;
+
+        const g1 = c.createRadialGradient(mx, my, 10, mx, my, Math.max(W, H) * 0.72);
+        g1.addColorStop(0, hexToRgba(accent, 0.56));
+        g1.addColorStop(0.5, hexToRgba(accent, 0.18));
         g1.addColorStop(1, "rgba(0,0,0,0)");
         c.fillStyle = g1;
         c.fillRect(0, 0, W, H);
 
-        const g2 = c.createRadialGradient(mx2, my2, 20, mx2, my2, Math.max(W, H) * 0.58);
-        g2.addColorStop(0, hexToRgba(accent2, 0.26));
+        const g2 = c.createRadialGradient(mx2, my2, 10, mx2, my2, Math.max(W, H) * 0.68);
+        g2.addColorStop(0, hexToRgba(accent2, 0.48));
+        g2.addColorStop(0.5, hexToRgba(accent2, 0.14));
         g2.addColorStop(1, "rgba(0,0,0,0)");
         c.fillStyle = g2;
         c.fillRect(0, 0, W, H);
+
+        const g3 = c.createRadialGradient(mx3, my3, 20, mx3, my3, Math.max(W, H) * 0.55);
+        g3.addColorStop(0, hexToRgba(accent, 0.16));
+        g3.addColorStop(1, "rgba(0,0,0,0)");
+        c.fillStyle = g3;
+        c.fillRect(0, 0, W, H);
         return;
       }
+
+
+
 
       if (style === "paper_texture") {
         // Editorial Vox / DecodingYT Paper or Dark Parchment look
@@ -758,11 +772,42 @@
       }
     }
 
+    function startBuiltInAmbientPad(actx, dest, t0, dur, voiceWindows) {
+      const padGain = actx.createGain();
+      const baseVol = 0.085;
+      const duckVol = 0.038;
+      padGain.gain.setValueAtTime(baseVol, t0);
+
+      for (const vw of voiceWindows) {
+        padGain.gain.setTargetAtTime(duckVol, t0 + Math.max(0, vw.start - 0.1), 0.08);
+        padGain.gain.setTargetAtTime(baseVol, t0 + vw.end + 0.15, 0.2);
+      }
+      padGain.gain.setTargetAtTime(0.0001, t0 + Math.max(0.2, dur - 0.8), 0.25);
+
+      const flt = actx.createBiquadFilter();
+      flt.type = "lowpass";
+      flt.frequency.value = 520;
+      flt.connect(padGain);
+      padGain.connect(dest);
+
+      [65.41, 98.0, 146.83, 164.81].forEach((freq, idx) => {
+        const osc = actx.createOscillator();
+        osc.type = idx < 2 ? "sine" : "triangle";
+        osc.frequency.value = freq;
+        const og = actx.createGain();
+        og.gain.value = idx === 0 ? 0.45 : 0.2;
+        osc.connect(og);
+        og.connect(flt);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.4);
+      });
+    }
+
     async function scheduleFullAudioMix(actx, masterBus, t0, dur) {
       const voiceMode = document.getElementById("proj-voice-mode").value;
       const voiceWindows = [];
+      let requiredDur = dur;
 
-      // 1. Voiceover Track (Uploaded full file OR Blueprint /api/tts cues)
       if (customVoiceFile) {
         if (!customVoiceBuffer) {
           const ab = await customVoiceFile.arrayBuffer();
@@ -774,23 +819,27 @@
         vGain.gain.value = 1.15;
         vSrc.connect(vGain); vGain.connect(masterBus);
         vSrc.start(t0);
-        vSrc.stop(t0 + dur + 0.2);
-        voiceWindows.push({ start: 0, end: Math.min(dur, customVoiceBuffer.duration) });
+        requiredDur = Math.max(requiredDur, customVoiceBuffer.duration + 0.4);
+        voiceWindows.push({ start: 0, end: customVoiceBuffer.duration });
       } else if (voiceMode !== "mute" && Array.isArray(blueprint.voiceover)) {
+        let lastEnd = 0;
         for (const cue of blueprint.voiceover) {
           if (!cue._buffer) continue;
-          const st = Math.max(0, Number(cue.t || 0));
+          const desiredStart = Math.max(0, Number(cue.t || 0));
+          const safeStart = Math.max(desiredStart, lastEnd + 0.22);
           const vSrc = actx.createBufferSource();
           vSrc.buffer = cue._buffer;
           const vGain = actx.createGain();
-          vGain.gain.value = 1.18;
+          vGain.gain.value = 1.2;
           vSrc.connect(vGain); vGain.connect(masterBus);
-          vSrc.start(t0 + st);
-          voiceWindows.push({ start: st, end: st + cue._buffer.duration });
+          vSrc.start(t0 + safeStart);
+
+          lastEnd = safeStart + cue._buffer.duration;
+          voiceWindows.push({ start: safeStart, end: lastEnd });
         }
+        requiredDur = Math.max(requiredDur, lastEnd + 0.6);
       }
 
-      // 2. Custom BGM Track with Automatic Smooth Ducking Under Voice
       if (customBgmFile) {
         if (!customBgmBuffer) {
           const ab = await customBgmFile.arrayBuffer();
@@ -801,28 +850,30 @@
         bSrc.loop = true;
         const bGain = actx.createGain();
         const baseVol = 0.24;
-        const duckVol = 0.085;
+        const duckVol = 0.09;
         bGain.gain.setValueAtTime(baseVol, t0);
-
         for (const vw of voiceWindows) {
-          const sTime = t0 + Math.max(0, vw.start - 0.12);
-          const eTime = t0 + vw.end + 0.18;
-          bGain.gain.setTargetAtTime(duckVol, sTime, 0.08);
-          bGain.gain.setTargetAtTime(baseVol, eTime, 0.18);
+          bGain.gain.setTargetAtTime(duckVol, t0 + Math.max(0, vw.start - 0.12), 0.08);
+          bGain.gain.setTargetAtTime(baseVol, t0 + vw.end + 0.18, 0.18);
         }
-
         bSrc.connect(bGain); bGain.connect(masterBus);
         bSrc.start(t0);
-        bSrc.stop(t0 + dur + 0.3);
+        bSrc.stop(t0 + requiredDur + 0.3);
+      } else {
+        startBuiltInAmbientPad(actx, masterBus, t0, requiredDur, voiceWindows);
       }
 
-      // 3. Synchronized SFX Track
       (blueprint.sfx || []).forEach(s => {
-        if (s.t >= 0 && s.t <= dur) {
+        if (s.t >= 0 && s.t <= requiredDur) {
           triggerSfx(actx, masterBus, s.type, t0 + s.t);
         }
       });
+
+      return requiredDur;
     }
+
+
+
 
     // ==================== PART 2 ENDS HERE — PASTE PART 3 DIRECTLY BELOW ====================
     // =========================================================================
@@ -946,17 +997,22 @@
 
       switch (type) {
         case "particles": {
-          const count = Math.min(PARTICLE_SEED.length, p.count || 38);
-          const col = p.color || "248, 250, 252";
+          const count = Math.min(PARTICLE_SEED.length, p.count || 42);
+          const col = p.color || "253, 224, 71";
           const speed = p.speed ?? 1.0;
           for (let i = 0; i < count; i++) {
             const pt = PARTICLE_SEED[i];
             const px = (((pt.x + pt.vx * t * speed) % 1) + 1) % 1 * W;
             const py = (((pt.y + pt.vy * t * speed) % 1) + 1) % 1 * H;
-            const twinkle = 0.65 + 0.35 * Math.sin(t * 2.5 + pt.phase);
-            c.fillStyle = `rgba(${col}, ${(pt.a * twinkle).toFixed(3)})`;
+            const twinkle = 0.55 + 0.45 * Math.sin(t * 2.8 + pt.phase);
+            const rad = pt.r * (p.sizeScale || 1.4) * 2.2;
+            const bg = c.createRadialGradient(px, py, 0, px, py, rad * 2.4);
+            bg.addColorStop(0, `rgba(${col}, ${(pt.a * twinkle * 1.4).toFixed(3)})`);
+            bg.addColorStop(0.5, `rgba(${col}, ${(pt.a * twinkle * 0.45).toFixed(3)})`);
+            bg.addColorStop(1, "rgba(0,0,0,0)");
+            c.fillStyle = bg;
             c.beginPath();
-            c.arc(px, py, pt.r * (p.sizeScale || 1), 0, Math.PI * 2);
+            c.arc(px, py, rad * 2.4, 0, Math.PI * 2);
             c.fill();
           }
           break;
@@ -968,31 +1024,47 @@
           const r = p.radius ?? 16;
           const ax = p.anchor === "tl" ? 0 : -w / 2;
           const ay = p.anchor === "tl" ? 0 : -h / 2;
+          const glowCol = p.glowColor || p.topAccent || p.stroke;
+
+          const floatY = (p.float !== false && h > 20) ? Math.sin(t * 2.1 + (layer.zIndex || 0)) * 3.5 : 0;
+          c.translate(0, floatY);
 
           if (p.shadow !== false) {
-            c.shadowColor = p.shadowColor || "rgba(0,0,0,0.65)";
-            c.shadowBlur = p.shadowBlur ?? 32;
-            c.shadowOffsetY = p.shadowY ?? 12;
+            c.shadowColor = glowCol ? hexToRgba(glowCol, 0.48) : (p.shadowColor || "rgba(0,0,0,0.65)");
+            c.shadowBlur = glowCol ? 36 : (p.shadowBlur ?? 32);
+            c.shadowOffsetY = glowCol ? 0 : (p.shadowY ?? 12);
           }
           roundRectPath(c, ax, ay, w, h, r);
-          c.fillStyle = p.fill || "rgba(15, 23, 42, 0.94)";
+          c.fillStyle = p.fill || "rgba(15, 23, 42, 0.92)";
           c.fill();
           c.shadowBlur = 0;
           c.shadowOffsetY = 0;
 
-          if (p.topAccent) {
+          if (h > 40) {
             c.save();
             roundRectPath(c, ax, ay, w, h, r);
             c.clip();
-            c.fillStyle = p.topAccent;
-            c.fillRect(ax, ay, w, p.topAccentHeight || 5);
+            const sheen = c.createLinearGradient(ax, ay, ax, ay + h * 0.55);
+            sheen.addColorStop(0, "rgba(255, 255, 255, 0.11)");
+            sheen.addColorStop(1, "rgba(255, 255, 255, 0.0)");
+            c.fillStyle = sheen;
+            c.fillRect(ax, ay, w, h * 0.55);
+
+            if (p.topAccent) {
+              c.fillStyle = p.topAccent;
+              c.fillRect(ax, ay, w, p.topAccentHeight || 5);
+            }
             c.restore();
           }
+
           if (p.stroke) {
             roundRectPath(c, ax, ay, w, h, r);
             c.strokeStyle = p.stroke;
-            c.lineWidth = p.lineWidth || 1.6;
+            c.lineWidth = p.lineWidth || 2;
+            c.shadowColor = p.stroke;
+            c.shadowBlur = 14;
             c.stroke();
+            c.shadowBlur = 0;
           }
           break;
         }
@@ -1002,18 +1074,26 @@
           const size = p.size || 42;
           const family = p.font || '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
           c.font = `${weight} ${size}px ${family}`;
-          c.fillStyle = p.color || "#ffffff";
           c.textAlign = p.align || "center";
           c.textBaseline = p.baseline || "middle";
 
-          if (p.shadow) {
+          const autoGlow = p.glowColor || (size >= 34 ? (p.color && p.color !== "#ffffff" ? p.color : "#38bdf8") : null);
+          if (autoGlow) {
+            c.shadowColor = hexToRgba(autoGlow, 0.65);
+            c.shadowBlur = p.glowBlur ?? 24;
+          } else if (p.shadow) {
             c.shadowColor = p.shadowColor || "rgba(0,0,0,0.88)";
             c.shadowBlur = p.shadowBlur ?? 16;
             c.shadowOffsetY = p.shadowY ?? 3;
           }
-          if (p.glowColor) {
-            c.shadowColor = p.glowColor;
-            c.shadowBlur = p.glowBlur ?? 22;
+
+          if (size >= 36 && (!p.color || p.color === "#ffffff")) {
+            const tg = c.createLinearGradient(0, -size * 0.6, 0, size * 0.6);
+            tg.addColorStop(0, "#ffffff");
+            tg.addColorStop(1, "#bae6fd");
+            c.fillStyle = tg;
+          } else {
+            c.fillStyle = p.color || "#ffffff";
           }
 
           let txt = String(p.text || "");
@@ -1026,24 +1106,13 @@
             const lines = wrapText(c, txt, p.maxWidth);
             const lh = p.lineHeight || size * 1.25;
             const sy = -((lines.length - 1) * lh) / 2;
-            lines.forEach((l, i) => {
-              if (p.strokeColor) {
-                c.strokeStyle = p.strokeColor;
-                c.lineWidth = p.strokeWidth || 4;
-                c.strokeText(l, 0, sy + i * lh);
-              }
-              c.fillText(l, 0, sy + i * lh);
-            });
+            lines.forEach((l, i) => c.fillText(l, 0, sy + i * lh));
           } else {
-            if (p.strokeColor) {
-              c.strokeStyle = p.strokeColor;
-              c.lineWidth = p.strokeWidth || 4;
-              c.strokeText(txt, 0, 0);
-            }
             c.fillText(txt, 0, 0);
           }
           break;
         }
+
 
         case "highlighter": {
           const fullW = p.w || 320;
@@ -1392,7 +1461,6 @@
           }
           break;
         }
-
         case "media": {
           const asset = ASSET_REGISTRY[p.assetId];
           const w = p.w || 440;
@@ -1400,16 +1468,19 @@
           const r = p.radius ?? 14;
           const ax = -w / 2;
           const ay = -h / 2;
+          const glowCol = p.glowColor || p.stroke || "#38bdf8";
+
+          const floatY = Math.sin(t * 1.8 + (layer.zIndex || 0)) * 4;
+          c.translate(0, floatY);
 
           if (p.shadow !== false) {
-            c.shadowColor = "rgba(0,0,0,0.68)";
-            c.shadowBlur = 28;
-            c.shadowOffsetY = 10;
+            c.shadowColor = hexToRgba(glowCol, 0.55);
+            c.shadowBlur = 38;
+            c.shadowOffsetY = 0;
             roundRectPath(c, ax, ay, w, h, r);
             c.fillStyle = "#05060a";
             c.fill();
             c.shadowBlur = 0;
-            c.shadowOffsetY = 0;
           }
 
           c.save();
@@ -1422,7 +1493,8 @@
             const sw = asset.type === "video" ? el.videoWidth : el.naturalWidth;
             const sh = asset.type === "video" ? el.videoHeight : el.naturalHeight;
             if (sw > 0 && sh > 0) {
-              const s = p.fit === "contain" ? Math.min(w / sw, h / sh) : Math.max(w / sw, h / sh);
+              const kb = 1.0 + Math.min(0.10, localT * 0.008);
+              const s = (p.fit === "contain" ? Math.min(w / sw, h / sh) : Math.max(w / sw, h / sh)) * kb;
               c.drawImage(el, (-sw * s) / 2, (-sh * s) / 2, sw * s, sh * s);
             }
           } else {
@@ -1450,11 +1522,15 @@
           if (p.stroke) {
             roundRectPath(c, ax, ay, w, h, r);
             c.strokeStyle = p.stroke;
-            c.lineWidth = p.lineWidth || 2;
+            c.lineWidth = p.lineWidth || 2.5;
+            c.shadowColor = p.stroke;
+            c.shadowBlur = 18;
             c.stroke();
+            c.shadowBlur = 0;
           }
           break;
         }
+
       }
 
       c.restore();
@@ -1523,7 +1599,8 @@
       if (blueprint.project?.vignette !== false) {
         const vig = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.44, W / 2, H / 2, Math.max(W, H) * 0.76);
         vig.addColorStop(0, "rgba(0,0,0,0)");
-        vig.addColorStop(1, "rgba(0,0,0,0.52)");
+        vig.addColorStop(1, "rgba(0,0,0,0.24)");
+
         ctx.fillStyle = vig;
         ctx.fillRect(0, 0, W, H);
       }
@@ -1836,9 +1913,10 @@
         master.connect(dest);
         master.connect(recCtx.destination);
 
+
         const dur = blueprint.project?.duration || 18;
         const t0 = recCtx.currentTime + 0.15;
-        await scheduleFullAudioMix(recCtx, master, t0, dur);
+        const finalDur = await scheduleFullAudioMix(recCtx, master, t0, dur);
         if (!isExporting) return;
 
         // 3. Record 60fps GPU Canvas + Master Audio Stream
@@ -1860,18 +1938,21 @@
           function step() {
             if (!isExporting) return resolve();
             const elapsed = recCtx.currentTime - t0;
-            if (elapsed >= dur) {
-              renderFrame(dur, false);
+            if (elapsed >= finalDur) {
+              renderFrame(Math.max(0, dur - 0.02), false);
               return resolve();
             }
             const safeT = Math.max(0, elapsed);
-            renderFrame(safeT, true);
-            const pct = Math.min(99, Math.round(35 + (safeT / dur) * 64));
+            const visualT = Math.min(Math.max(0, dur - 0.02), safeT);
+            renderFrame(visualT, true);
+            const pct = Math.min(99, Math.round(35 + (safeT / finalDur) * 64));
             document.getElementById("prog-fill").style.width = `${pct}%`;
             requestAnimationFrame(step);
           }
           requestAnimationFrame(step);
         });
+
+
 
         Object.values(ASSET_REGISTRY).forEach(a => {
           if (a.type === "video" && a.el && !a.el.paused) a.el.pause();
