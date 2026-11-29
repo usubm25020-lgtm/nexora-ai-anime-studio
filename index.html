@@ -1,250 +1,556 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NEXORA MOTION STUDIO PRO v29 — Unlimited Layer &amp; Keyframe Engine</title>
+  <title>NEXORA MOTION STUDIO PRO v30 — Unlimited Kinetic Engine</title>
   <style>
     :root {
-      --bg: #05060a;
-      --panel: rgba(12, 16, 28, 0.96);
-      --input: #070a12;
-      --border: rgba(148, 163, 184, 0.22);
-      --crimson: #ef4444;
-      --cyan: #38bdf8;
-      --emerald: #10b981;
-      --amber: #f59e0b;
+      --bg: #05070e;
+      --panel: rgba(13, 18, 34, 0.86);
+      --panel-2: rgba(20, 27, 48, 0.9);
+      --border: rgba(148, 163, 184, 0.16);
+      --cyan: #22d3ee;
+      --blue: #3b82f6;
       --purple: #a855f7;
+      --gold: #fbbf24;
+      --green: #10b981;
+      --red: #f43f5e;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background:
-        radial-gradient(circle at 85% 6%, rgba(239, 68, 68, 0.14) 0%, transparent 42%),
-        radial-gradient(circle at 10% 90%, rgba(56, 189, 248, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 12% 10%, rgba(34, 211, 238, 0.12), transparent 38%),
+        radial-gradient(circle at 88% 15%, rgba(168, 85, 247, 0.12), transparent 40%),
         var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
-      padding-bottom: 50px;
+      padding: 12px;
+      line-height: 1.45;
     }
+
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* TOP STUDIO HEADER */
     .topbar {
-      position: sticky; top: 0; z-index: 40;
-      display: flex; align-items: center; justify-content: space-between;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
       padding: 12px 16px;
-      background: rgba(5, 6, 10, 0.94);
+      background: var(--panel);
       backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-      gap: 10px; flex-wrap: wrap;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .logo {
-      width: 36px; height: 36px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--crimson), #991b1b);
-      box-shadow: 0 0 18px rgba(239, 68, 68, 0.35);
-      display: grid; place-items: center; font-weight: 900; font-size: 14px; color: #fff;
-    }
-    .pill-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .badge {
-      font-size: 11px; font-weight: 800; padding: 5px 11px; border-radius: 99px;
-      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.45);
-      color: var(--cyan);
-    }
-    .badge-red {
-      background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5;
-    }
-    .wrap { max-width: 1220px; margin: 16px auto; padding: 0 14px; display: grid; gap: 16px; }
-    .card {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
-    .hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap; }
-    .title { font-size: 12px; font-weight: 900; letter-spacing: 0.08em; color: var(--crimson); text-transform: uppercase; }
-    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
-    input[type="text"], select, textarea {
-      width: 100%; background: var(--input); color: var(--text);
-      border: 1px solid rgba(148, 163, 184, 0.24); border-radius: 9px;
-      padding: 10px 12px; font-size: 13px; outline: none; font-family: inherit;
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
-    input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--cyan); }
-    textarea {
-      min-height: 230px; resize: vertical; line-height: 1.45;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 14px var(--cyan);
     }
-    .grid-3 { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 780px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
-    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .btn {
-      padding: 11px 15px; border: none; border-radius: 9px;
-      font-size: 13px; font-weight: 800; cursor: pointer; text-decoration: none;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #ffffff, #67e8f9, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: linear-gradient(135deg, var(--crimson), #b91c1c); color: #fff; }
-    .btn-play { background: var(--cyan); color: #04070f; }
-    .btn-export { background: var(--emerald); color: #04070f; }
-    .btn-amber {
-      background: rgba(245, 158, 11, 0.16); color: #fcd34d;
-      border: 1px solid rgba(245, 158, 11, 0.48);
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
     }
-    .btn-dark { background: #1e293b; color: var(--text); border: 1px solid var(--border); }
-    .stage-box {
-      width: 100%; background: #000; border-radius: 12px; overflow: hidden;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      display: flex; justify-content: center; align-items: center;
-    }
-    canvas { width: 100%; max-height: 520px; object-fit: contain; display: block; background: #05060a; }
-    .controls {
-      display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center;
-      margin-top: 12px;
-    }
-    input[type="range"] { width: 100%; accent-color: var(--crimson); cursor: pointer; }
-    .time-lbl { font-family: monospace; font-size: 12px; color: var(--cyan); font-weight: 800; min-width: 105px; text-align: right; }
-    .bar { width: 100%; height: 9px; background: var(--input); border-radius: 99px; overflow: hidden; margin: 10px 0; }
-    .fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--crimson), var(--amber), var(--emerald)); transition: width 0.2s; }
-    .status { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 6px; }
-    .err {
-      margin-top: 10px; padding: 11px; border-radius: 9px;
-      background: rgba(239, 68, 68, 0.16); border: 1px solid var(--crimson);
-      color: #fecaca; font-size: 12px; font-weight: 700; display: none;
-    }
-    .asset-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 10px; margin-top: 10px;
-    }
-    .asset-card {
-      background: var(--input); border: 1px dashed rgba(239, 68, 68, 0.55);
-      border-radius: 11px; padding: 11px; display: flex; flex-direction: column; gap: 8px;
-    }
-    .asset-card.loaded { border-style: solid; border-color: rgba(16, 185, 129, 0.55); }
-    .asset-thumb { width: 100%; height: 110px; object-fit: cover; border-radius: 8px; background: #0f172a; }
-    .audio-box {
-      padding: 11px; border-radius: 10px; background: var(--input);
+
+    .pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
       border: 1px solid var(--border);
+      color: #cbd5e1;
+      letter-spacing: 0.3px;
     }
-    video { width: 100%; border-radius: 11px; margin-top: 12px; background: #000; border: 1px solid var(--border); }
+    .pill.cyan { border-color: rgba(34, 211, 238, 0.45); color: #67e8f9; }
+    .pill.gold { border-color: rgba(251, 191, 36, 0.45); color: #fde68a; }
+    .pill.green { border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+
+    /* STAGE CARD */
+    .card-box {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      background: #02040a;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(34, 211, 238, 0.22);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.7);
+    }
+
+    #stage {
+      width: 100%;
+      max-height: 62vh;
+      height: auto;
+      display: block;
+      object-fit: contain;
+    }
+
+    /* TIMELINE & TRANSPORT */
+    .transport {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .scrubber-wrap {
+      flex: 1;
+      min-width: 180px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .voice-meter {
+      width: 72px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-left: 6px;
+    }
+    #voice-meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--gold));
+      transition: width 0.05s linear;
+    }
+
+    /* SECTION HEADERS */
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sec-head h2 {
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-tag {
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      color: #020617;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    /* FORM CONTROLS */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .field input,
+    .field select,
+    textarea {
+      width: 100%;
+      background: rgba(5, 8, 18, 0.92);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    textarea:focus {
+      border-color: var(--cyan);
+    }
+
+    #json-editor {
+      min-height: 210px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      resize: vertical;
+      color: #bae6fd;
+    }
+
+    /* BUTTONS */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid transparent;
+      cursor: pointer;
+      color: #ffffff;
+      text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-play {
+      background: linear-gradient(135deg, #06b6d4, #2563eb);
+      box-shadow: 0 4px 16px rgba(6, 182, 212, 0.35);
+    }
+    .btn-ghost {
+      background: rgba(30, 41, 59, 0.85);
+      border-color: var(--border);
+      color: #e2e8f0;
+    }
+    .btn-amber {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #090d16;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.3);
+    }
+    .btn-purple {
+      background: linear-gradient(135deg, #9333ea, #ec4899);
+      box-shadow: 0 4px 16px rgba(147, 51, 234, 0.35);
+    }
+    .btn-export {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #022c22;
+      font-size: 13px;
+      padding: 11px 18px;
+      box-shadow: 0 6px 22px rgba(16, 185, 129, 0.38);
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #f43f5e, #be123c);
+    }
+
+    /* ASSET CHECKLIST GRID */
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .asset-card {
+      background: var(--panel-2);
+      border: 1px solid rgba(244, 63, 94, 0.38);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .asset-card.loaded {
+      border-color: rgba(16, 185, 129, 0.55);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.12);
+    }
+    .asset-thumb {
+      width: 100%;
+      height: 112px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #02040a;
+    }
+
+    /* AUDIO UPLOAD STRIP */
+    .audio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .audio-slot {
+      background: rgba(5, 8, 18, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* PROGRESS & ERRORS */
+    .prog-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 10px 0 8px;
+    }
+    #prog-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--purple), var(--gold));
+      transition: width 0.15s ease;
+    }
+
+    .err-box {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fda4af;
+      font-size: 12px;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .toggle-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+
+    #export-result video {
+      width: 100%;
+      max-height: 360px;
+      margin-top: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #000;
+    }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="logo">NX</div>
-      <div>
-        <div style="font-weight:900; font-size:15px;">NEXORA MOTION STUDIO PRO v29</div>
-        <div style="font-size:11px; color:var(--muted);">Unlimited Layers • Dynamic Multi-Style Backgrounds • Keyframe Camera • Studio Voice</div>
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>NEXORA MOTION STUDIO PRO v30</h1>
       </div>
-    </div>
-    <div class="pill-row">
-      <div class="badge" id="fps-badge">60 FPS GPU</div>
-      <div class="badge badge-red" id="sys-status">Checking Voice Server...</div>
-    </div>
-  </header>
+      <div class="badges">
+        <span class="pill green" id="sys-status">Checking Server...</span>
+        <span class="pill cyan" id="fps-badge">60 FPS GPU</span>
+        <span class="pill gold" id="stage-res-lbl">1280×720</span>
+      </div>
+    </header>
 
-  <main class="wrap">
-    <!-- STEP 1: AI DIRECTOR PROMPT & UNIVERSAL JSON BLUEPRINT -->
-    <section class="card">
-      <div class="hdr">
-        <div class="title">STEP 1: AI DIRECTOR BLUEPRINT (ZERO TEMPLATE LIMIT)</div>
+    <!-- LIVE GPU PREVIEW STAGE -->
+    <section class="card-box">
+      <div class="stage-wrap">
+        <canvas id="stage" width="1280" height="720"></canvas>
+      </div>
+
+      <div class="transport">
+        <button type="button" class="btn btn-play" id="btn-play" onclick="togglePlay()">▶ Play</button>
+        <button type="button" class="btn btn-ghost" onclick="restartPreview()">⏮ Restart</button>
+
+        <div class="scrubber-wrap">
+          <input type="range" id="scrubber" min="0" max="18" step="0.01" value="0" oninput="onScrub(this.value)" />
+          <div class="meta-row">
+            <span id="time-lbl">00.00 / 18.00s</span>
+            <span>
+              <span id="layer-count">0 Layers</span>
+              <span class="voice-meter" title="Voice-Reactive Glow Level"><span id="voice-meter-fill"></span></span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 1: JSON BLUEPRINT DIRECTOR -->
+    <section class="card-box">
+      <div class="sec-head">
+        <h2><span class="step-tag">STEP 1</span> AI Director JSON Blueprint</h2>
         <div class="btn-row">
-          <button type="button" class="btn btn-amber" id="btn-copy-master-prompt" onclick="copyMasterDirectorPrompt()">📋 Copy AI Director Master Prompt</button>
-          <button type="button" class="btn btn-dark" onclick="loadDefaultDemo()">↺ Load 18s Multi-BG Demo</button>
+          <button type="button" class="btn btn-purple" id="btn-copy-master-prompt" onclick="copyMasterDirectorPrompt()">📋 Copy v30 AI Director Prompt</button>
+          <button type="button" class="btn btn-ghost" onclick="loadDefaultDemo()">✨ Load v30 Kinetic Demo</button>
         </div>
       </div>
 
       <div class="grid-3">
-        <div>
-          <label for="proj-title">Video Project Title</label>
-          <input type="text" id="proj-title" value="NEXORA_PRO_VIDEO" placeholder="Enter project filename..." />
+        <div class="field">
+          <label for="proj-title">Video File Name</label>
+          <input type="text" id="proj-title" value="NEXORA_V30_KINETIC" />
         </div>
-        <div>
-          <label for="proj-aspect">Default Aspect Ratio</label>
+        <div class="field">
+          <label for="proj-aspect">Aspect Ratio</label>
           <select id="proj-aspect" onchange="updateAspectQuick()">
-            <option value="16:9" selected>16:9 YouTube Widescreen (1280×720)</option>
+            <option value="16:9">16:9 YouTube Landscape (1280×720)</option>
             <option value="9:16">9:16 Shorts / Reels (720×1280)</option>
           </select>
         </div>
-        <div>
-          <label for="proj-voice-mode">Studio Voice Engine (/api/tts)</label>
+        <div class="field">
+          <label for="proj-voice-mode">Studio Voice Engine</label>
           <select id="proj-voice-mode">
-            <option value="single_storyteller" selected>Deep Documentary Baritone (Madhur)</option>
-            <option value="builtin_multi">Multi-Character (Narrator + Male + Female)</option>
-            <option value="mute">Mute Auto-TTS (Use Uploaded Voiceover Only)</option>
+            <option value="single_storyteller">Broadcast Hindi Storyteller (Energetic +6%)</option>
+            <option value="builtin_multi">Multi-Speaker Hindi (Male + Female)</option>
+            <option value="mute">Mute Auto-TTS (Use Uploaded Voice / Offline)</option>
           </select>
         </div>
       </div>
 
-      <label for="json-editor">Paste AI-Generated JSON Scene Blueprint (Supports unlimited layers, backgrounds, camera, SFX &amp; voiceover)</label>
-      <textarea id="json-editor" spellcheck="false"></textarea>
-
-      <div class="btn-row" style="margin-top:10px;">
-        <button type="button" class="btn btn-primary" onclick="applyJsonFromEditor()">⚡ Step 1: Parse JSON &amp; Build Asset Checklist</button>
+      <textarea id="json-editor" spellcheck="false" placeholder="Paste your NEXORA v30 JSON Blueprint here..."></textarea>
+      <div class="btn-row" style="margin-top: 10px;">
+        <button type="button" class="btn btn-play" onclick="applyJsonFromEditor()">⚡ Parse & Apply JSON Blueprint</button>
       </div>
-      <div class="err" id="json-err"></div>
+      <div class="err-box" id="json-err"></div>
     </section>
 
-    <!-- STEP 2: AUTO-DETECTED ASSET CHECKLIST & AUDIO TRACKS -->
-    <section class="card">
-      <div class="hdr">
-        <div class="title">STEP 2: EXACT ASSET CHECKLIST &amp; AUDIO MIXER</div>
-        <span style="font-size:12px; color:var(--cyan); font-weight:800;" id="asset-summary">0 Assets Requested</span>
-      </div>
-
-      <div class="grid-2" style="margin-bottom:12px;">
-        <div class="audio-box">
-          <label for="custom-voice-file">Optional: Upload Full Custom Voiceover MP3 / WAV (Overrides Auto-TTS)</label>
-          <input type="file" id="custom-voice-file" accept=".mp3,.wav,.m4a,.ogg" style="font-size:12px;" onchange="loadCustomVoiceFile(this)" />
-          <div class="status" id="custom-voice-status">Using built-in Broadcast Studio TTS for JSON voiceover lines.</div>
-        </div>
-        <div class="audio-box">
-          <label for="bgm-file">Optional: Upload Custom Background Music MP3 (Auto-Ducked Under Voice)</label>
-          <input type="file" id="bgm-file" accept=".mp3,.wav,.m4a,.ogg" style="font-size:12px;" onchange="loadCustomBgmFile(this)" />
-          <div class="status" id="bgm-status">No BGM uploaded (SFX + Voice will play clean).</div>
-        </div>
+    <!-- STEP 2: AUTO ASSET CHECKLIST & AUDIO -->
+    <section class="card-box">
+      <div class="sec-head">
+        <h2><span class="step-tag">STEP 2</span> Visual Assets & Audio Tracks</h2>
+        <span class="pill cyan" id="asset-summary">0 Assets Required</span>
       </div>
 
       <div class="asset-grid" id="asset-grid"></div>
-    </section>
 
-    <!-- STEP 3: LIVE 60FPS GPU STAGE & HD VIDEO EXPORT -->
-    <section class="card">
-      <div class="hdr">
-        <div class="title">STEP 3: LIVE 60FPS GPU STAGE &amp; HD EXPORT</div>
-        <div style="font-size:11px; color:var(--muted); font-weight:700;">
-          <span id="stage-res-lbl">1280×720</span> • <span id="layer-count">0 Layers Active</span>
+      <div class="audio-grid">
+        <div class="audio-slot">
+          <div style="font-size:12px; font-weight:800; color:#e2e8f0;">🎙 Custom Voiceover MP3 (Optional)</div>
+          <div style="font-size:11px; color:var(--muted);" id="custom-voice-status">Using Built-in Broadcast TTS (or upload your own MP3)</div>
+          <label class="btn btn-ghost" style="margin-top:4px; width:fit-content;">
+            ⬆ Upload Voice MP3
+            <input type="file" accept="audio/*" style="display:none;" onchange="loadCustomVoiceFile(this)" />
+          </label>
+        </div>
+
+        <div class="audio-slot">
+          <div style="font-size:12px; font-weight:800; color:#e2e8f0;">🎵 Background Music MP3 (Auto-Ducked)</div>
+          <div style="font-size:11px; color:var(--muted);" id="bgm-status">Built-in Warm Cinematic Pad Active (or upload custom BGM)</div>
+          <label class="btn btn-ghost" style="margin-top:4px; width:fit-content;">
+            ⬆ Upload BGM MP3
+            <input type="file" accept="audio/*" style="display:none;" onchange="loadCustomBgmFile(this)" />
+          </label>
         </div>
       </div>
+    </section>
 
-      <div class="stage-box">
-        <canvas id="stage" width="1280" height="720"></canvas>
+    <!-- STEP 3: STUDIO EXPORT -->
+    <section class="card-box">
+      <div class="sec-head">
+        <h2><span class="step-tag">STEP 3</span> 60fps Studio Render & YouTube-Ready MP4</h2>
       </div>
 
-      <div class="controls">
-        <button type="button" class="btn btn-play" id="btn-play" onclick="togglePlay()">▶ Play</button>
-        <input type="range" id="scrubber" min="0" max="18" step="0.01" value="0" oninput="onScrub(this.value)" />
-        <div class="time-lbl" id="time-lbl">00.00 / 18.00s</div>
+      <label class="toggle-row">
+        <input type="checkbox" id="chk-fix-mp4" checked />
+        <span>Auto-Fix MP4 via Render FFmpeg (YouTube-Ready Header — No CapCut Needed!)</span>
+      </label>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-export" id="btn-export" onclick="exportStudioVideo()">🚀 Render & Download HD Video</button>
+        <button type="button" class="btn btn-danger" id="btn-cancel" style="display:none;" onclick="cancelExport()">✖ Cancel</button>
       </div>
 
-      <div class="bar"><div class="fill" id="prog-fill"></div></div>
-
-      <div class="btn-row" style="margin-top:8px;">
-        <button type="button" class="btn btn-dark" onclick="restartPreview()">⏮ Restart</button>
-        <button type="button" class="btn btn-export" id="btn-export" onclick="exportStudioVideo()">🚀 Render &amp; Download HD Video (60fps + Voice + SFX)</button>
-        <button type="button" class="btn btn-dark" id="btn-cancel" style="display:none;" onclick="cancelExport()">⏹ Stop Export</button>
-      </div>
-
-      <div class="status" id="status-txt">Ready. Click Play to preview the 18s Multi-Background Pro Demo.</div>
-      <div class="err" id="render-err"></div>
+      <div class="prog-track"><div id="prog-fill"></div></div>
+      <div style="font-size:12px; color:#cbd5e1; font-weight:600;" id="status-txt">Ready to preview or render.</div>
+      <div class="err-box" id="render-err"></div>
       <div id="export-result"></div>
     </section>
-  </main>
+  </div>
 
   <script>
     // ==================== PART 1 ENDS HERE — PASTE PART 2 DIRECTLY BELOW ====================
     // =========================================================================
-    // 1. GLOBAL ENGINE STATE & ASSET / VOICE REGISTRIES
+    // 1. GLOBAL ENGINE STATE, REGISTRIES & VOICE-REACTIVE ANALYSER
     // =========================================================================
     let blueprint = null;
     let currentTime = 0;
@@ -253,6 +559,10 @@
     let rafId = null;
     let lastWall = 0;
     let liveAudioCtx = null;
+    let liveAnalyser = null;
+    let exportAnalyser = null;
+    let analyserBuf = new Uint8Array(256);
+    let voiceEnergy = 0; // 0.0 to 1.0 live voice-reactive pulse
     let activeRecorder = null;
     let lastBlobUrl = null;
     let firedSfx = new Set();
@@ -268,18 +578,18 @@
     const canvas = document.getElementById("stage");
     const ctx = canvas.getContext("2d");
 
-    // Pre-seeded deterministic particle field for 60fps zero-GC rendering
-    const PARTICLE_SEED = Array.from({ length: 70 }, (_, i) => ({
+    // Pre-seeded deterministic particle field for 60fps zero-GC bokeh rendering
+    const PARTICLE_SEED = Array.from({ length: 80 }, (_, i) => ({
       x: (Math.sin(i * 78.233 + 1.3) * 0.5 + 0.5),
       y: (Math.cos(i * 45.164 + 0.7) * 0.5 + 0.5),
-      r: 1.1 + (i % 4) * 1.15,
+      r: 1.2 + (i % 4) * 1.2,
       vx: ((i % 7) - 3) * 0.0055,
       vy: -0.007 - (i % 5) * 0.0038,
-      a: 0.14 + (i % 5) * 0.10,
+      a: 0.16 + (i % 5) * 0.11,
       phase: i * 0.9
     }));
 
-    // Offscreen grain tile for crisp Paper / Editorial Texture backgrounds
+    // Offscreen grain tile for crisp Paper / Cinema Film Grain
     const GRAIN_TILE = (() => {
       const c = document.createElement("canvas");
       c.width = 140;
@@ -291,11 +601,32 @@
       for (let i = 0; i < d.length; i += 4) {
         seed = (seed * 16807) % 2147483647;
         const v = (seed & 255);
-        d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 18;
+        d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 20;
       }
       g.putImageData(img, 0, 0);
       return c;
     })();
+
+    function sampleVoiceEnergy(playingNow) {
+      const node = isExporting ? exportAnalyser : (playingNow ? liveAnalyser : null);
+      if (node) {
+        if (analyserBuf.length !== node.fftSize) analyserBuf = new Uint8Array(node.fftSize);
+        node.getByteTimeDomainData(analyserBuf);
+        let sum = 0;
+        for (let i = 0; i < analyserBuf.length; i++) {
+          const v = (analyserBuf[i] - 128) / 128;
+          sum += v * v;
+        }
+        const rms = Math.sqrt(sum / analyserBuf.length);
+        const target = Math.min(1, rms * 3.8);
+        voiceEnergy = voiceEnergy * 0.65 + target * 0.35;
+      } else {
+        voiceEnergy *= 0.85;
+      }
+      const fill = document.getElementById("voice-meter-fill");
+      if (fill) fill.style.width = `${Math.round(voiceEnergy * 100)}%`;
+      return voiceEnergy;
+    }
 
     // =========================================================================
     // 2. PHYSICS EASING & UNIVERSAL KEYFRAME INTERPOLATION ENGINE
@@ -307,6 +638,10 @@
       easeInOutCubic: t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
       easeInExpo: t => (t === 0 ? 0 : Math.pow(2, 10 * t - 10)),
       easeOutExpo: t => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t)),
+      easeInOutExpo: t => {
+        if (t === 0 || t === 1) return t;
+        return t < 0.5 ? Math.pow(2, 20 * t - 10) / 2 : (2 - Math.pow(2, -20 * t + 10)) / 2;
+      },
       easeOutBack: t => {
         const c1 = 1.70158, c3 = c1 + 1;
         return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
@@ -314,7 +649,7 @@
       spring: t => {
         if (t <= 0) return 0;
         if (t >= 1) return 1;
-        return 1 - Math.exp(-6.0 * t) * Math.cos(12.2 * t);
+        return 1 - Math.exp(-6.2 * t) * Math.cos(12.5 * t);
       },
       bounce: t => {
         const n1 = 7.5625, d1 = 2.75;
@@ -359,7 +694,7 @@
     }
 
     // =========================================================================
-    // 3. CANVAS GEOMETRY, COLOR & TYPOGRAPHY UTILITIES
+    // 3. CANVAS GEOMETRY, COLOR, SHIMMER & TYPOGRAPHY UTILITIES
     // =========================================================================
     function roundRectPath(c, x, y, w, h, r) {
       const rr = Math.max(0, Math.min(r || 0, Math.abs(w) / 2, Math.abs(h) / 2));
@@ -407,25 +742,48 @@
     }
 
     function hexToRgba(hex, alpha) {
-      if (!hex || !hex.startsWith("#")) return hex || `rgba(239,68,68,${alpha})`;
+      if (!hex || typeof hex !== "string" || !hex.startsWith("#")) return hex || `rgba(34,211,238,${alpha})`;
       let h = hex.slice(1);
       if (h.length === 3) h = h.split("").map(x => x + x).join("");
       const n = parseInt(h, 16);
       return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
     }
 
+    // Diagonal glass shimmer sweep (runs inside clipped card/button/badge)
+    function drawShimmerSweep(c, ax, ay, w, h, t, period = 3.2) {
+      const phase = (t % period) / period;
+      if (phase > 0.42) return;
+      const u = phase / 0.42;
+      const sweepX = ax - w * 0.45 + u * (w * 1.9);
+      const sw = Math.max(36, w * 0.24);
+      c.save();
+      const grad = c.createLinearGradient(sweepX - sw, ay, sweepX + sw, ay + h);
+      grad.addColorStop(0, "rgba(255,255,255,0)");
+      grad.addColorStop(0.5, "rgba(255,255,255,0.22)");
+      grad.addColorStop(1, "rgba(255,255,255,0)");
+      c.fillStyle = grad;
+      c.beginPath();
+      c.moveTo(sweepX - sw, ay);
+      c.lineTo(sweepX + sw * 0.4, ay);
+      c.lineTo(sweepX - sw * 0.2, ay + h);
+      c.lineTo(sweepX - sw * 1.6, ay + h);
+      c.closePath();
+      c.fill();
+      c.restore();
+    }
+
     // =========================================================================
-    // 4. DYNAMIC MULTI-STYLE BACKGROUND ENGINE (CHANGEABLE PER SCENE!)
-    // Styles: tech_grid | dot_matrix | paper_texture | cinematic_gradient |
+    // 4. VIBRANT 8-STYLE DYNAMIC BACKGROUND ENGINE (VOICE-REACTIVE LIFT!)
+    // Styles: cinematic_gradient | tech_grid | dot_matrix | paper_texture |
     //         radial_radar | diagonal_stripes | solid | media
     // =========================================================================
     function drawDynamicBackground(c, p, t, localT, W, H) {
-      const style = p.style || "tech_grid";
-      const baseColor = p.baseColor || "#05060a";
-      const accent = p.accentColor || "#ef4444";
-      const accent2 = p.accentColor2 || "#38bdf8";
+      const style = p.style || "cinematic_gradient";
+      const baseColor = p.baseColor || "#070b18";
+      const accent = p.accentColor || "#22d3ee";
+      const accent2 = p.accentColor2 || "#f43f5e";
+      const vBoost = p.voiceReactive !== false ? voiceEnergy * 0.16 : 0;
 
-      // Fill base canvas region
       c.fillStyle = baseColor;
       c.fillRect(-W, -H, W * 3, H * 3);
 
@@ -444,90 +802,82 @@
           c.drawImage(el, (W - sw * scale) / 2, (H - sh * scale) / 2, sw * scale, sh * scale);
           c.restore();
           if (p.tintOpacity !== 0) {
-            c.fillStyle = `rgba(5, 6, 12, ${p.tintOpacity ?? 0.48})`;
+            c.fillStyle = `rgba(5, 8, 18, ${p.tintOpacity ?? 0.42})`;
             c.fillRect(0, 0, W, H);
           }
         }
         return;
       }
 
-
       if (style === "cinematic_gradient") {
-        const mx = W * (0.25 + 0.18 * Math.sin(t * 0.55));
-        const my = H * (0.30 + 0.16 * Math.cos(t * 0.42));
+        const mx = W * (0.24 + 0.18 * Math.sin(t * 0.55));
+        const my = H * (0.28 + 0.16 * Math.cos(t * 0.42));
         const mx2 = W * (0.76 + 0.16 * Math.cos(t * 0.48));
-        const my2 = H * (0.70 + 0.14 * Math.sin(t * 0.52));
-        const mx3 = W * 0.5;
-        const my3 = H * 0.5;
+        const my2 = H * (0.72 + 0.14 * Math.sin(t * 0.52));
 
-        const g1 = c.createRadialGradient(mx, my, 10, mx, my, Math.max(W, H) * 0.72);
-        g1.addColorStop(0, hexToRgba(accent, 0.56));
-        g1.addColorStop(0.5, hexToRgba(accent, 0.18));
+        const g1 = c.createRadialGradient(mx, my, 10, mx, my, Math.max(W, H) * 0.74);
+        g1.addColorStop(0, hexToRgba(accent, Math.min(0.85, 0.58 + vBoost)));
+        g1.addColorStop(0.5, hexToRgba(accent, 0.20));
         g1.addColorStop(1, "rgba(0,0,0,0)");
         c.fillStyle = g1;
         c.fillRect(0, 0, W, H);
 
-        const g2 = c.createRadialGradient(mx2, my2, 10, mx2, my2, Math.max(W, H) * 0.68);
-        g2.addColorStop(0, hexToRgba(accent2, 0.48));
-        g2.addColorStop(0.5, hexToRgba(accent2, 0.14));
+        const g2 = c.createRadialGradient(mx2, my2, 10, mx2, my2, Math.max(W, H) * 0.70);
+        g2.addColorStop(0, hexToRgba(accent2, Math.min(0.82, 0.50 + vBoost)));
+        g2.addColorStop(0.5, hexToRgba(accent2, 0.16));
         g2.addColorStop(1, "rgba(0,0,0,0)");
         c.fillStyle = g2;
         c.fillRect(0, 0, W, H);
 
-        const g3 = c.createRadialGradient(mx3, my3, 20, mx3, my3, Math.max(W, H) * 0.55);
-        g3.addColorStop(0, hexToRgba(accent, 0.16));
+        const g3 = c.createRadialGradient(W * 0.5, H * 0.5, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.55);
+        g3.addColorStop(0, hexToRgba(accent, 0.18 + vBoost * 0.5));
         g3.addColorStop(1, "rgba(0,0,0,0)");
         c.fillStyle = g3;
         c.fillRect(0, 0, W, H);
         return;
       }
 
-
-
-
       if (style === "paper_texture") {
-        // Editorial Vox / DecodingYT Paper or Dark Parchment look
+        const rg = c.createRadialGradient(W * 0.5, H * 0.42, 30, W * 0.5, H * 0.42, Math.max(W, H) * 0.75);
+        rg.addColorStop(0, hexToRgba(accent, 0.24 + vBoost));
+        rg.addColorStop(1, "rgba(0,0,0,0.16)");
+        c.fillStyle = rg;
+        c.fillRect(0, 0, W, H);
+
         const pat = c.createPattern(GRAIN_TILE, "repeat");
         if (pat) {
           c.save();
-          const jitterX = Math.floor(t * 6) % 24;
-          const jitterY = Math.floor(t * 4) % 24;
-          c.translate(jitterX, jitterY);
+          const jx = Math.floor(t * 6) % 24;
+          const jy = Math.floor(t * 4) % 24;
+          c.translate(jx, jy);
           c.fillStyle = pat;
           c.fillRect(-40, -40, W + 80, H + 80);
           c.restore();
         }
-        // Subtle editorial ruled lines
-        const step = p.gridSize || 48;
-        c.strokeStyle = p.lineColor || "rgba(15, 23, 42, 0.08)";
+        const step = p.gridSize || 46;
+        c.strokeStyle = p.lineColor || "rgba(148, 163, 184, 0.09)";
         c.lineWidth = 1;
         c.beginPath();
         for (let y = 0; y < H; y += step) { c.moveTo(0, y); c.lineTo(W, y); }
         c.stroke();
-        // Warm corner glow
-        const rg = c.createRadialGradient(W * 0.5, H * 0.45, 30, W * 0.5, H * 0.45, Math.max(W, H) * 0.72);
-        rg.addColorStop(0, hexToRgba(accent, 0.12));
-        rg.addColorStop(1, "rgba(0,0,0,0.22)");
-        c.fillStyle = rg;
-        c.fillRect(0, 0, W, H);
         return;
       }
 
       if (style === "dot_matrix") {
-        const rg = c.createRadialGradient(W * 0.5, H * 0.46, 30, W * 0.5, H * 0.46, Math.max(W, H) * 0.65);
-        rg.addColorStop(0, hexToRgba(accent, 0.24));
+        const rg = c.createRadialGradient(W * 0.5, H * 0.46, 20, W * 0.5, H * 0.46, Math.max(W, H) * 0.68);
+        rg.addColorStop(0, hexToRgba(accent, 0.34 + vBoost));
         rg.addColorStop(1, "rgba(0,0,0,0)");
         c.fillStyle = rg;
         c.fillRect(0, 0, W, H);
 
         const step = p.gridSize || 38;
-        const ox = (t * (p.driftX ?? 10)) % step;
-        const oy = (t * (p.driftY ?? 6)) % step;
-        c.fillStyle = p.lineColor || "rgba(148, 163, 184, 0.22)";
+        const ox = (t * (p.driftX ?? 12)) % step;
+        const oy = (t * (p.driftY ?? 7)) % step;
+        c.fillStyle = p.lineColor || "rgba(148, 163, 184, 0.25)";
         for (let x = -step + ox; x < W + step; x += step) {
           for (let y = -step + oy; y < H + step; y += step) {
             c.beginPath();
-            c.arc(x, y, 1.5, 0, Math.PI * 2);
+            c.arc(x, y, 1.6, 0, Math.PI * 2);
             c.fill();
           }
         }
@@ -536,15 +886,15 @@
 
       if (style === "radial_radar") {
         const cx = W * 0.5, cy = H * 0.5;
-        const maxR = Math.max(W, H) * 0.62;
+        const maxR = Math.max(W, H) * 0.64;
         const rg = c.createRadialGradient(cx, cy, 10, cx, cy, maxR);
-        rg.addColorStop(0, hexToRgba(accent, 0.20));
+        rg.addColorStop(0, hexToRgba(accent, 0.30 + vBoost));
         rg.addColorStop(1, "rgba(0,0,0,0)");
         c.fillStyle = rg;
         c.fillRect(0, 0, W, H);
 
-        c.strokeStyle = p.lineColor || hexToRgba(accent, 0.20);
-        c.lineWidth = 1.2;
+        c.strokeStyle = p.lineColor || hexToRgba(accent, 0.24);
+        c.lineWidth = 1.3;
         const rings = 6;
         for (let i = 1; i <= rings; i++) {
           const r = ((i / rings) * maxR + (t * 28) % (maxR / rings));
@@ -552,16 +902,9 @@
           c.arc(cx, cy, r, 0, Math.PI * 2);
           c.stroke();
         }
-        // Crosshairs
-        c.strokeStyle = "rgba(148, 163, 184, 0.12)";
-        c.beginPath();
-        c.moveTo(0, cy); c.lineTo(W, cy);
-        c.moveTo(cx, 0); c.lineTo(cx, H);
-        c.stroke();
-        // Rotating radar sweep line
-        const ang = (t * 0.85) % (Math.PI * 2);
-        c.strokeStyle = hexToRgba(accent, 0.45);
-        c.lineWidth = 2;
+        const ang = (t * 0.9) % (Math.PI * 2);
+        c.strokeStyle = hexToRgba(accent, 0.52);
+        c.lineWidth = 2.2;
         c.beginPath();
         c.moveTo(cx, cy);
         c.lineTo(cx + Math.cos(ang) * maxR, cy + Math.sin(ang) * maxR);
@@ -570,15 +913,15 @@
       }
 
       if (style === "diagonal_stripes") {
-        const rg = c.createRadialGradient(W * 0.72, H * 0.25, 20, W * 0.72, H * 0.25, Math.max(W, H) * 0.65);
-        rg.addColorStop(0, hexToRgba(accent, 0.26));
+        const rg = c.createRadialGradient(W * 0.72, H * 0.25, 20, W * 0.72, H * 0.25, Math.max(W, H) * 0.68);
+        rg.addColorStop(0, hexToRgba(accent, 0.36 + vBoost));
         rg.addColorStop(1, "rgba(0,0,0,0)");
         c.fillStyle = rg;
         c.fillRect(0, 0, W, H);
 
         const step = p.gridSize || 46;
-        const off = (t * 16) % step;
-        c.strokeStyle = p.lineColor || "rgba(148, 163, 184, 0.08)";
+        const off = (t * 18) % step;
+        c.strokeStyle = p.lineColor || "rgba(148, 163, 184, 0.10)";
         c.lineWidth = 1.5;
         c.beginPath();
         for (let x = -H - step + off; x < W + H; x += step) {
@@ -593,13 +936,13 @@
       const step = p.gridSize || 52;
       const ox = (t * (p.driftX ?? 12)) % step;
       const oy = (t * (p.driftY ?? 8)) % step;
-      const rg = c.createRadialGradient(W * 0.5, H * 0.45, 20, W * 0.5, H * 0.45, Math.max(W, H) * 0.66);
-      rg.addColorStop(0, p.glowColor || hexToRgba(accent, 0.22));
+      const rg = c.createRadialGradient(W * 0.5, H * 0.45, 20, W * 0.5, H * 0.45, Math.max(W, H) * 0.70);
+      rg.addColorStop(0, p.glowColor || hexToRgba(accent, 0.34 + vBoost));
       rg.addColorStop(1, "rgba(0,0,0,0)");
       c.fillStyle = rg;
       c.fillRect(0, 0, W, H);
 
-      c.strokeStyle = p.lineColor || "rgba(148, 163, 184, 0.08)";
+      c.strokeStyle = p.lineColor || "rgba(148, 163, 184, 0.10)";
       c.lineWidth = 1;
       c.beginPath();
       for (let gx = -step + ox; gx < W + step; gx += step) { c.moveTo(gx, 0); c.lineTo(gx, H); }
@@ -608,25 +951,25 @@
     }
 
     // =========================================================================
-    // 5. PRO WEBAUDIO SFX, BROADCAST VOICE (/api/tts) & AUTO-DUCKING MIXER
+    // 5. PRO 16-SFX SYNTH ENGINE, BROADCAST VOICE RETRY & AUTO-DUCKING MIXER
     // =========================================================================
     function triggerSfx(actx, dest, type, when) {
       if (!actx || !dest) return;
-      if (type === "whoosh") {
-        const dur = 0.40;
+      if (type === "whoosh" || type === "whip") {
+        const dur = type === "whip" ? 0.24 : 0.40;
         const buf = actx.createBuffer(1, Math.floor(actx.sampleRate * dur), actx.sampleRate);
         const d = buf.getChannelData(0);
-        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.5;
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.55;
         const src = actx.createBufferSource();
         src.buffer = buf;
         const flt = actx.createBiquadFilter();
-        flt.type = "bandpass"; flt.Q.value = 1.7;
-        flt.frequency.setValueAtTime(190, when);
-        flt.frequency.exponentialRampToValueAtTime(1550, when + 0.19);
-        flt.frequency.exponentialRampToValueAtTime(240, when + dur);
+        flt.type = "bandpass"; flt.Q.value = type === "whip" ? 2.4 : 1.7;
+        flt.frequency.setValueAtTime(220, when);
+        flt.frequency.exponentialRampToValueAtTime(type === "whip" ? 2600 : 1650, when + dur * 0.45);
+        flt.frequency.exponentialRampToValueAtTime(260, when + dur);
         const g = actx.createGain();
         g.gain.setValueAtTime(0.001, when);
-        g.gain.linearRampToValueAtTime(0.22, when + 0.15);
+        g.gain.linearRampToValueAtTime(type === "whip" ? 0.28 : 0.22, when + dur * 0.35);
         g.gain.exponentialRampToValueAtTime(0.001, when + dur);
         src.connect(flt); flt.connect(g); g.connect(dest);
         src.start(when); src.stop(when + dur);
@@ -634,50 +977,62 @@
         const o = actx.createOscillator();
         const g = actx.createGain();
         o.type = "sine";
-        o.frequency.setValueAtTime(260, when);
-        o.frequency.exponentialRampToValueAtTime(640, when + 0.075);
+        o.frequency.setValueAtTime(280, when);
+        o.frequency.exponentialRampToValueAtTime(680, when + 0.07);
         g.gain.setValueAtTime(0.001, when);
-        g.gain.linearRampToValueAtTime(0.22, when + 0.015);
+        g.gain.linearRampToValueAtTime(0.24, when + 0.015);
         g.gain.exponentialRampToValueAtTime(0.001, when + 0.12);
         o.connect(g); g.connect(dest);
         o.start(when); o.stop(when + 0.14);
+      } else if (type === "thud") {
+        const o = actx.createOscillator();
+        const g = actx.createGain();
+        o.type = "triangle";
+        o.frequency.setValueAtTime(160, when);
+        o.frequency.exponentialRampToValueAtTime(48, when + 0.16);
+        g.gain.setValueAtTime(0.32, when);
+        g.gain.exponentialRampToValueAtTime(0.001, when + 0.18);
+        o.connect(g); g.connect(dest);
+        o.start(when); o.stop(when + 0.2);
       } else if (type === "click") {
         const o = actx.createOscillator();
         const g = actx.createGain();
         o.type = "triangle";
         o.frequency.setValueAtTime(1450, when);
         o.frequency.exponentialRampToValueAtTime(300, when + 0.04);
-        g.gain.setValueAtTime(0.28, when);
+        g.gain.setValueAtTime(0.26, when);
         g.gain.exponentialRampToValueAtTime(0.001, when + 0.05);
         o.connect(g); g.connect(dest);
         o.start(when); o.stop(when + 0.06);
-      } else if (type === "pen") {
-        const dur = 0.46;
+      } else if (type === "pen" || type === "paper") {
+        const dur = type === "paper" ? 0.30 : 0.44;
         const buf = actx.createBuffer(1, Math.floor(actx.sampleRate * dur), actx.sampleRate);
         const d = buf.getChannelData(0);
-        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.35;
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.38;
         const src = actx.createBufferSource();
         src.buffer = buf;
         const flt = actx.createBiquadFilter();
-        flt.type = "highpass"; flt.frequency.value = 1850;
+        flt.type = type === "paper" ? "bandpass" : "highpass";
+        flt.frequency.value = type === "paper" ? 1200 : 1900;
         const g = actx.createGain();
         g.gain.setValueAtTime(0.001, when);
-        g.gain.linearRampToValueAtTime(0.15, when + 0.08);
+        g.gain.linearRampToValueAtTime(0.18, when + 0.06);
         g.gain.exponentialRampToValueAtTime(0.001, when + dur);
         src.connect(flt); flt.connect(g); g.connect(dest);
         src.start(when); src.stop(when + dur);
-      } else if (type === "hit") {
+      } else if (type === "hit" || type === "bass_drop") {
+        const dur = type === "bass_drop" ? 0.95 : 0.44;
         const o = actx.createOscillator();
         const g = actx.createGain();
         o.type = "sine";
-        o.frequency.setValueAtTime(115, when);
-        o.frequency.exponentialRampToValueAtTime(32, when + 0.38);
-        g.gain.setValueAtTime(0.46, when);
-        g.gain.exponentialRampToValueAtTime(0.001, when + 0.44);
+        o.frequency.setValueAtTime(type === "bass_drop" ? 95 : 120, when);
+        o.frequency.exponentialRampToValueAtTime(28, when + dur * 0.85);
+        g.gain.setValueAtTime(type === "bass_drop" ? 0.55 : 0.44, when);
+        g.gain.exponentialRampToValueAtTime(0.001, when + dur);
         o.connect(g); g.connect(dest);
-        o.start(when); o.stop(when + 0.46);
+        o.start(when); o.stop(when + dur + 0.04);
       } else if (type === "riser") {
-        const dur = 1.25;
+        const dur = 1.2;
         const o = actx.createOscillator();
         const g = actx.createGain();
         o.type = "sawtooth";
@@ -692,6 +1047,46 @@
         g.gain.exponentialRampToValueAtTime(0.001, when + dur + 0.05);
         o.connect(flt); flt.connect(g); g.connect(dest);
         o.start(when); o.stop(when + dur + 0.08);
+      } else if (type === "coin") {
+        // Crisp metallic cash/coin clink for Money Psychology videos
+        [1567.98, 2093.0].forEach((f, idx) => {
+          const o = actx.createOscillator();
+          const g = actx.createGain();
+          o.type = "sine";
+          o.frequency.setValueAtTime(f, when + idx * 0.065);
+          g.gain.setValueAtTime(0.001, when + idx * 0.065);
+          g.gain.linearRampToValueAtTime(0.20, when + idx * 0.065 + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.001, when + idx * 0.065 + 0.36);
+          o.connect(g); g.connect(dest);
+          o.start(when + idx * 0.065); o.stop(when + idx * 0.065 + 0.38);
+        });
+      } else if (type === "clock") {
+        // Tension clock tick
+        const o = actx.createOscillator();
+        const g = actx.createGain();
+        o.type = "square";
+        o.frequency.setValueAtTime(1850, when);
+        o.frequency.exponentialRampToValueAtTime(750, when + 0.02);
+        g.gain.setValueAtTime(0.16, when);
+        g.gain.exponentialRampToValueAtTime(0.001, when + 0.03);
+        o.connect(g); g.connect(dest);
+        o.start(when); o.stop(when + 0.035);
+      } else if (type === "shutter") {
+        // Camera shutter snap for evidence/proof reveals
+        [0, 0.055].forEach(off => {
+          const buf = actx.createBuffer(1, Math.floor(actx.sampleRate * 0.03), actx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.6;
+          const src = actx.createBufferSource();
+          src.buffer = buf;
+          const flt = actx.createBiquadFilter();
+          flt.type = "highpass"; flt.frequency.value = 1400;
+          const g = actx.createGain();
+          g.gain.setValueAtTime(0.24, when + off);
+          g.gain.exponentialRampToValueAtTime(0.001, when + off + 0.03);
+          src.connect(flt); flt.connect(g); g.connect(dest);
+          src.start(when + off); src.stop(when + off + 0.035);
+        });
       } else if (type === "heartbeat") {
         [0, 0.28].forEach((off, i) => {
           const o = actx.createOscillator();
@@ -721,8 +1116,8 @@
         const o = actx.createOscillator();
         const g = actx.createGain();
         o.type = "square";
-        o.frequency.setValueAtTime(920, when);
-        g.gain.setValueAtTime(0.07, when);
+        o.frequency.setValueAtTime(980, when);
+        g.gain.setValueAtTime(0.08, when);
         g.gain.exponentialRampToValueAtTime(0.001, when + 0.025);
         o.connect(g); g.connect(dest);
         o.start(when); o.stop(when + 0.03);
@@ -754,17 +1149,30 @@
         }
 
         document.getElementById("status-txt").textContent = `🎙 Mastering Broadcast Voice (${i + 1}/${cues.length})...`;
-        document.getElementById("prog-fill").style.width = `${Math.round(((i + 1) / cues.length) * 32)}%`;
+        document.getElementById("prog-fill").style.width = `${Math.round(((i + 1) / cues.length) * 30)}%`;
 
-        const res = await fetch("/api/tts", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: txt, speaker: sp, voice_mode: voiceMode, emotion: emo })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.audio_b64) {
-          throw new Error(data.error || `Voice error on cue ${i + 1}`);
+        let data = null;
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          const res = await fetch("/api/tts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: txt, speaker: sp, voice_mode: voiceMode, emotion: emo })
+          });
+          const rawText = await res.text();
+          try {
+            data = JSON.parse(rawText);
+          } catch {
+            if (attempt < 3) {
+              document.getElementById("status-txt").textContent = `⏳ Voice server waking up... Retry ${attempt}/3`;
+              await new Promise(r => setTimeout(r, 2500));
+              continue;
+            }
+            throw new Error(`Voice server returned HTML (HTTP ${res.status}). Render live link use koro.`);
+          }
+          if (res.ok && data.audio_b64) break;
+          if (attempt === 3) throw new Error(data.error || `Voice error on cue ${i + 1}`);
         }
+
         const ab = base64ToArrayBuffer(data.audio_b64);
         const decoded = await actx.decodeAudioData(ab);
         VOICE_CACHE[key] = decoded;
@@ -775,7 +1183,7 @@
     function startBuiltInAmbientPad(actx, dest, t0, dur, voiceWindows) {
       const padGain = actx.createGain();
       const baseVol = 0.085;
-      const duckVol = 0.038;
+      const duckVol = 0.036;
       padGain.gain.setValueAtTime(baseVol, t0);
 
       for (const vw of voiceWindows) {
@@ -786,7 +1194,7 @@
 
       const flt = actx.createBiquadFilter();
       flt.type = "lowpass";
-      flt.frequency.value = 520;
+      flt.frequency.value = 540;
       flt.connect(padGain);
       padGain.connect(dest);
 
@@ -803,11 +1211,22 @@
       });
     }
 
-    async function scheduleFullAudioMix(actx, masterBus, t0, dur) {
+    async function scheduleFullAudioMix(actx, masterBus, voiceAnalyserNode, t0, dur) {
       const voiceMode = document.getElementById("proj-voice-mode").value;
       const voiceWindows = [];
       let requiredDur = dur;
 
+      // Connect voice bus through AnalyserNode so visuals react to narration volume!
+      const voiceBus = actx.createGain();
+      voiceBus.gain.value = 1.0;
+      if (voiceAnalyserNode) {
+        voiceBus.connect(voiceAnalyserNode);
+        voiceAnalyserNode.connect(masterBus);
+      } else {
+        voiceBus.connect(masterBus);
+      }
+
+      // 1. Voiceover Track with AUTOMATIC OVERLAP PREVENTION & SAFE TAIL
       if (customVoiceFile) {
         if (!customVoiceBuffer) {
           const ab = await customVoiceFile.arrayBuffer();
@@ -817,9 +1236,9 @@
         vSrc.buffer = customVoiceBuffer;
         const vGain = actx.createGain();
         vGain.gain.value = 1.15;
-        vSrc.connect(vGain); vGain.connect(masterBus);
+        vSrc.connect(vGain); vGain.connect(voiceBus);
         vSrc.start(t0);
-        requiredDur = Math.max(requiredDur, customVoiceBuffer.duration + 0.4);
+        requiredDur = Math.max(requiredDur, customVoiceBuffer.duration + 1.2);
         voiceWindows.push({ start: 0, end: customVoiceBuffer.duration });
       } else if (voiceMode !== "mute" && Array.isArray(blueprint.voiceover)) {
         let lastEnd = 0;
@@ -831,15 +1250,16 @@
           vSrc.buffer = cue._buffer;
           const vGain = actx.createGain();
           vGain.gain.value = 1.2;
-          vSrc.connect(vGain); vGain.connect(masterBus);
+          vSrc.connect(vGain); vGain.connect(voiceBus);
           vSrc.start(t0 + safeStart);
 
           lastEnd = safeStart + cue._buffer.duration;
           voiceWindows.push({ start: safeStart, end: lastEnd });
         }
-        requiredDur = Math.max(requiredDur, lastEnd + 0.6);
+        requiredDur = Math.max(requiredDur, lastEnd + 1.4);
       }
 
+      // 2. BGM Track (Uploaded MP3 OR Built-in Warm Ambient Pad)
       if (customBgmFile) {
         if (!customBgmBuffer) {
           const ab = await customBgmFile.arrayBuffer();
@@ -850,7 +1270,7 @@
         bSrc.loop = true;
         const bGain = actx.createGain();
         const baseVol = 0.24;
-        const duckVol = 0.09;
+        const duckVol = 0.085;
         bGain.gain.setValueAtTime(baseVol, t0);
         for (const vw of voiceWindows) {
           bGain.gain.setTargetAtTime(duckVol, t0 + Math.max(0, vw.start - 0.12), 0.08);
@@ -863,6 +1283,7 @@
         startBuiltInAmbientPad(actx, masterBus, t0, requiredDur, voiceWindows);
       }
 
+      // 3. Synchronized SFX Track
       (blueprint.sfx || []).forEach(s => {
         if (s.t >= 0 && s.t <= requiredDur) {
           triggerSfx(actx, masterBus, s.type, t0 + s.t);
@@ -872,12 +1293,9 @@
       return requiredDur;
     }
 
-
-
-
     // ==================== PART 2 ENDS HERE — PASTE PART 3 DIRECTLY BELOW ====================
     // =========================================================================
-    // 6. UNIVERSAL 16-PRIMITIVE MOTION LAYER RENDERER (ZERO TEMPLATE LIMIT)
+    // 6. UNIVERSAL 23-PRIMITIVE MOTION LAYER RENDERER (ZERO LIMITS v30)
     // =========================================================================
     function syncVideoAssetTime(asset, localT, playingNow) {
       if (!asset || asset.type !== "video" || !asset.el) return;
@@ -901,7 +1319,7 @@
       }
     }
 
-    function drawLayer(c, layer, t, W, H, playingNow) {
+    function drawLayer(c, layer, t, W, H, playingNow, cam = null) {
       const start = layer.start ?? 0;
       const end = layer.end ?? 9999;
       if (t < start || t > end) return;
@@ -928,9 +1346,21 @@
 
       c.save();
       c.globalAlpha = Math.max(0, Math.min(1, tr.opacity));
+      if (layer.blendMode) c.globalCompositeOperation = layer.blendMode;
       if (tr.blur > 0.2) c.filter = `blur(${tr.blur.toFixed(1)}px)`;
 
-      // Background & full-frame spotlight layers render in full canvas coordinates
+      // 3-Layer Parallax Depth Offset (world-space layers with parallax != 1)
+      let pxOff = 0, pyOff = 0;
+      if (!layer.screenSpace && cam && layer.parallax !== undefined && layer.parallax !== 1) {
+        const factor = 1 - layer.parallax;
+        pxOff = cam.x * factor;
+        pyOff = cam.y * factor;
+      }
+
+      // Optional Voice-Reactive Scale Pulse
+      const vrScale = layer.voiceReactive ? (1 + voiceEnergy * (p.voicePulse ?? 0.06)) : 1;
+
+      // --- FULL-FRAME / SCREEN-COORDINATE SPECIAL LAYERS ---
       if (type === "bg_layer") {
         if (p.style === "media" && p.assetId && ASSET_REGISTRY[p.assetId]) {
           syncVideoAssetTime(ASSET_REGISTRY[p.assetId], localT, playingNow);
@@ -940,24 +1370,61 @@
         return;
       }
 
+      if (type === "backdrop_blur") {
+        // Smoothly dims & softens everything behind kinetic text pops
+        const dim = (p.dimOpacity ?? 0.56) * Math.max(0, Math.min(1, tr.progress));
+        const tint = p.tintColor || "#040712";
+        c.fillStyle = hexToRgba(tint, dim);
+        c.fillRect(-W, -H, W * 3, H * 3);
+        if (p.glowColor) {
+          const rg = c.createRadialGradient(W * 0.5, H * 0.5, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.55);
+          rg.addColorStop(0, hexToRgba(p.glowColor, 0.22 * tr.progress));
+          rg.addColorStop(1, "rgba(0,0,0,0)");
+          c.fillStyle = rg;
+          c.fillRect(0, 0, W, H);
+        }
+        c.restore();
+        return;
+      }
+
+      if (type === "light_leak") {
+        // Cinema light leak flash (uses screen/lighter blend mode for rich glow)
+        c.globalCompositeOperation = layer.blendMode || "screen";
+        const col1 = p.color1 || "#fbbf24";
+        const col2 = p.color2 || "#22d3ee";
+        const prog = Math.max(0, Math.min(1, tr.progress));
+        const sweepX = W * (-0.2 + prog * 1.4);
+        const sweepY = H * (0.25 + 0.3 * Math.sin(prog * Math.PI));
+
+        const g1 = c.createRadialGradient(sweepX, sweepY, 10, sweepX, sweepY, Math.max(W, H) * 0.65);
+        g1.addColorStop(0, hexToRgba(col1, 0.72));
+        g1.addColorStop(0.45, hexToRgba(col2, 0.34));
+        g1.addColorStop(1, "rgba(0,0,0,0)");
+        c.fillStyle = g1;
+        c.fillRect(0, 0, W, H);
+        c.restore();
+        return;
+      }
+
       if (type === "spotlight") {
-        // DecodingYT Focus Cutout: darkens everything outside the glowing focus area
         const shape = p.shape || "rect";
         const dim = p.dimOpacity ?? 0.72;
-        const borderCol = p.borderColor || "#ef4444";
+        const borderCol = p.borderColor || "#22d3ee";
         const rx = (p.w || 420) * tr.scale * tr.scaleX;
         const ry = (p.h || 220) * tr.scale * tr.scaleY;
         const rad = (p.r || 150) * tr.scale;
+        const sxCenter = tr.x + pxOff;
+        const syCenter = tr.y + pyOff;
 
-        c.fillStyle = `rgba(3, 5, 10, ${dim})`;
+        c.fillStyle = `rgba(3, 5, 12, ${dim})`;
         c.beginPath();
         c.rect(-W, -H, W * 3, H * 3);
         if (shape === "circle") {
-          c.moveTo(tr.x + rad, tr.y);
-          c.arc(tr.x, tr.y, rad, 0, Math.PI * 2, true);
+          c.moveTo(sxCenter + rad, syCenter);
+          c.arc(sxCenter, syCenter, rad, 0, Math.PI * 2, true);
         } else {
-          const sx = tr.x - rx / 2;
-          const sy = tr.y - ry / 2;
+          const sx = sxCenter - rx / 2;
+          const sy = syCenter - ry / 2;
           const cr = Math.min(p.radius ?? 16, rx / 2, ry / 2);
           c.moveTo(sx + cr, sy);
           c.lineTo(sx, sy + cr);
@@ -971,18 +1438,17 @@
         }
         c.fill("evenodd");
 
-        // Glowing rim around the spotlight cutout
         if (p.showBorder !== false) {
           c.strokeStyle = borderCol;
-          c.lineWidth = p.lineWidth || 3;
+          c.lineWidth = p.lineWidth || 3.5;
           c.shadowColor = borderCol;
-          c.shadowBlur = 18;
+          c.shadowBlur = 22;
           if (shape === "circle") {
             c.beginPath();
-            c.arc(tr.x, tr.y, rad, 0, Math.PI * 2);
+            c.arc(sxCenter, syCenter, rad, 0, Math.PI * 2);
             c.stroke();
           } else {
-            roundRectPath(c, tr.x - rx / 2, tr.y - ry / 2, rx, ry, p.radius ?? 16);
+            roundRectPath(c, sxCenter - rx / 2, syCenter - ry / 2, rx, ry, p.radius ?? 16);
             c.stroke();
           }
         }
@@ -990,22 +1456,33 @@
         return;
       }
 
-      // Standard Transform for all other layers
-      c.translate(tr.x, tr.y);
+      // --- STANDARD WORLD/SCREEN TRANSFORM ---
+      c.translate(tr.x + pxOff, tr.y + pyOff);
       if (tr.rotation !== 0) c.rotate((tr.rotation * Math.PI) / 180);
-      c.scale(tr.scale * tr.scaleX, tr.scale * tr.scaleY);
+      c.scale(tr.scale * tr.scaleX * vrScale, tr.scale * tr.scaleY * vrScale);
 
       switch (type) {
+        // 1. PARENT-CHILD GROUP (After Effects Null Object)
+        case "group": {
+          const children = Array.isArray(layer.children) ? layer.children : [];
+          for (const child of children) {
+            drawLayer(c, child, localT, W, H, playingNow, null);
+          }
+          break;
+        }
+
+        // 2. GLOWING BOKEH PARTICLES
         case "particles": {
-          const count = Math.min(PARTICLE_SEED.length, p.count || 42);
+          const count = Math.min(PARTICLE_SEED.length, p.count || 44);
           const col = p.color || "253, 224, 71";
           const speed = p.speed ?? 1.0;
+          const vPulse = 1 + voiceEnergy * 0.35;
           for (let i = 0; i < count; i++) {
             const pt = PARTICLE_SEED[i];
             const px = (((pt.x + pt.vx * t * speed) % 1) + 1) % 1 * W;
             const py = (((pt.y + pt.vy * t * speed) % 1) + 1) % 1 * H;
             const twinkle = 0.55 + 0.45 * Math.sin(t * 2.8 + pt.phase);
-            const rad = pt.r * (p.sizeScale || 1.4) * 2.2;
+            const rad = pt.r * (p.sizeScale || 1.35) * 2.2 * vPulse;
             const bg = c.createRadialGradient(px, py, 0, px, py, rad * 2.4);
             bg.addColorStop(0, `rgba(${col}, ${(pt.a * twinkle * 1.4).toFixed(3)})`);
             bg.addColorStop(0.5, `rgba(${col}, ${(pt.a * twinkle * 0.45).toFixed(3)})`);
@@ -1018,6 +1495,7 @@
           break;
         }
 
+        // 3. GLASSMORPHIC NEON CARD WITH SHIMMER SWEEP
         case "card": {
           const w = p.w || 320;
           const h = p.h || 160;
@@ -1030,7 +1508,7 @@
           c.translate(0, floatY);
 
           if (p.shadow !== false) {
-            c.shadowColor = glowCol ? hexToRgba(glowCol, 0.48) : (p.shadowColor || "rgba(0,0,0,0.65)");
+            c.shadowColor = glowCol ? hexToRgba(glowCol, 0.48 + voiceEnergy * 0.2) : (p.shadowColor || "rgba(0,0,0,0.65)");
             c.shadowBlur = glowCol ? 36 : (p.shadowBlur ?? 32);
             c.shadowOffsetY = glowCol ? 0 : (p.shadowY ?? 12);
           }
@@ -1040,16 +1518,19 @@
           c.shadowBlur = 0;
           c.shadowOffsetY = 0;
 
-          if (h > 40) {
+          if (h > 30) {
             c.save();
             roundRectPath(c, ax, ay, w, h, r);
             c.clip();
             const sheen = c.createLinearGradient(ax, ay, ax, ay + h * 0.55);
-            sheen.addColorStop(0, "rgba(255, 255, 255, 0.11)");
+            sheen.addColorStop(0, "rgba(255, 255, 255, 0.12)");
             sheen.addColorStop(1, "rgba(255, 255, 255, 0.0)");
             c.fillStyle = sheen;
             c.fillRect(ax, ay, w, h * 0.55);
 
+            if (p.shimmer !== false) {
+              drawShimmerSweep(c, ax, ay, w, h, t + (layer.zIndex || 0) * 0.7, p.shimmerPeriod || 3.4);
+            }
             if (p.topAccent) {
               c.fillStyle = p.topAccent;
               c.fillRect(ax, ay, w, p.topAccentHeight || 5);
@@ -1062,13 +1543,14 @@
             c.strokeStyle = p.stroke;
             c.lineWidth = p.lineWidth || 2;
             c.shadowColor = p.stroke;
-            c.shadowBlur = 14;
+            c.shadowBlur = 14 + voiceEnergy * 10;
             c.stroke();
             c.shadowBlur = 0;
           }
           break;
         }
 
+        // 4. PRO TEXT (SUPPORTS MASKED SLIDE-UP, TYPEWRITER & GRADIENT GLOW)
         case "text": {
           const weight = p.weight || 800;
           const size = p.size || 42;
@@ -1076,6 +1558,26 @@
           c.font = `${weight} ${size}px ${family}`;
           c.textAlign = p.align || "center";
           c.textBaseline = p.baseline || "middle";
+
+          let txt = String(p.text || "");
+          if (p.reveal === "typewriter") {
+            const chars = Math.floor(txt.length * Math.max(0, Math.min(1, tr.progress)));
+            txt = txt.slice(0, chars);
+          }
+
+          const lines = p.maxWidth ? wrapText(c, txt, p.maxWidth) : [txt];
+          const lh = p.lineHeight || size * 1.25;
+          const totalH = lines.length * lh;
+
+          // Masked Slide-Up Reveal (After Effects style!)
+          if (p.reveal === "mask_up") {
+            const prog = EASINGS.easeOutExpo(Math.max(0, Math.min(1, tr.progress)));
+            c.save();
+            c.beginPath();
+            c.rect(-W, -totalH * 0.65, W * 2, totalH * 1.3);
+            c.clip();
+            c.translate(0, (1 - prog) * (totalH * 0.95));
+          }
 
           const autoGlow = p.glowColor || (size >= 34 ? (p.color && p.color !== "#ffffff" ? p.color : "#38bdf8") : null);
           if (autoGlow) {
@@ -1087,7 +1589,12 @@
             c.shadowOffsetY = p.shadowY ?? 3;
           }
 
-          if (size >= 36 && (!p.color || p.color === "#ffffff")) {
+          if (p.gradient && Array.isArray(p.gradient) && p.gradient.length >= 2) {
+            const tg = c.createLinearGradient(0, -size * 0.65, 0, size * 0.65);
+            tg.addColorStop(0, p.gradient[0]);
+            tg.addColorStop(1, p.gradient[1]);
+            c.fillStyle = tg;
+          } else if (size >= 36 && (!p.color || p.color === "#ffffff")) {
             const tg = c.createLinearGradient(0, -size * 0.6, 0, size * 0.6);
             tg.addColorStop(0, "#ffffff");
             tg.addColorStop(1, "#bae6fd");
@@ -1096,24 +1603,131 @@
             c.fillStyle = p.color || "#ffffff";
           }
 
-          let txt = String(p.text || "");
-          if (p.reveal === "typewriter") {
-            const chars = Math.floor(txt.length * Math.max(0, Math.min(1, tr.progress)));
-            txt = txt.slice(0, chars);
-          }
+          const sy = -((lines.length - 1) * lh) / 2;
+          lines.forEach((l, i) => {
+            if (p.strokeColor) {
+              c.strokeStyle = p.strokeColor;
+              c.lineWidth = p.strokeWidth || 4;
+              c.strokeText(l, 0, sy + i * lh);
+            }
+            c.fillText(l, 0, sy + i * lh);
+          });
 
-          if (p.maxWidth) {
-            const lines = wrapText(c, txt, p.maxWidth);
-            const lh = p.lineHeight || size * 1.25;
-            const sy = -((lines.length - 1) * lh) / 2;
-            lines.forEach((l, i) => c.fillText(l, 0, sy + i * lh));
-          } else {
-            c.fillText(txt, 0, 0);
-          }
+          if (p.reveal === "mask_up") c.restore();
           break;
         }
 
+        // 5. KINETIC TYPOGRAPHY (DECODINGYT WORD-BY-WORD BEAT SYNC + HERO KEYWORDS)
+        case "kinetic_text": {
+          // props.words: [{ text, t: localSec, color?, size?, highlightBg?, scale? }, ...]
+          // OR simple props.text + props.step (auto-splits words across beat intervals!)
+          const baseSize = p.size || 54;
+          const weight = p.weight || 900;
+          const family = p.font || '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+          const maxW = p.maxWidth || 980;
+          const gapX = p.wordGap ?? 18;
+          const lineGap = p.lineHeight || baseSize * 1.32;
 
+          let wordObjs = [];
+          if (Array.isArray(p.words) && p.words.length) {
+            wordObjs = p.words.map((w, idx) =>
+              typeof w === "string"
+                ? { text: w, t: idx * (p.step || 0.24) }
+                : { text: w.text || "", t: w.t ?? idx * (p.step || 0.24), color: w.color, size: w.size, highlightBg: w.highlightBg, glow: w.glow }
+            );
+          } else {
+            const parts = String(p.text || "").split(/\s+/).filter(Boolean);
+            const hlSet = new Set((p.highlights || []).map(x => String(x).toUpperCase()));
+            wordObjs = parts.map((w, idx) => {
+              const clean = w.replace(/[^a-zA-Z0-9₹%]/g, "").toUpperCase();
+              const isHero = hlSet.has(clean) || hlSet.has(w.toUpperCase());
+              return {
+                text: w,
+                t: idx * (p.step || 0.22),
+                color: isHero ? (p.highlightColor || "#fbbf24") : (p.color || "#ffffff"),
+                size: isHero ? Math.round(baseSize * 1.16) : baseSize,
+                highlightBg: isHero ? p.highlightBg : null,
+                glow: isHero ? (p.highlightColor || "#fbbf24") : (p.glowColor || "#38bdf8")
+              };
+            });
+          }
+
+          // Measure & wrap into centered rows
+          const rows = [];
+          let curRow = [];
+          let curW = 0;
+          for (const wo of wordObjs) {
+            const sz = wo.size || baseSize;
+            c.font = `${weight} ${sz}px ${family}`;
+            const mw = c.measureText(wo.text).width + (wo.highlightBg ? 24 : 0);
+            if (curRow.length && curW + gapX + mw > maxW) {
+              rows.push({ items: curRow, width: curW });
+              curRow = [];
+              curW = 0;
+            }
+            curRow.push({ ...wo, sz, mw });
+            curW += (curRow.length > 1 ? gapX : 0) + mw;
+          }
+          if (curRow.length) rows.push({ items: curRow, width: curW });
+
+          const startY = -((rows.length - 1) * lineGap) / 2;
+
+          rows.forEach((row, rIdx) => {
+            let cursorX = -row.width / 2;
+            const rowY = startY + rIdx * lineGap;
+
+            row.items.forEach(item => {
+              const dt = localT - item.t;
+              const cx = cursorX + item.mw / 2;
+              cursorX += item.mw + gapX;
+              if (dt < 0) return;
+
+              const animDur = p.animDur || 0.34;
+              const u = Math.max(0, Math.min(1, dt / animDur));
+              const springU = EASINGS.spring(u);
+              const expoU = EASINGS.easeOutExpo(u);
+
+              c.save();
+              c.translate(cx, rowY);
+
+              // Masked Slide-Up + Micro-Scale Pop
+              c.beginPath();
+              c.rect(-item.mw * 0.75, -item.sz * 0.85, item.mw * 1.5, item.sz * 1.7);
+              c.clip();
+
+              c.globalAlpha *= Math.min(1, u * 2.5);
+              c.translate(0, (1 - expoU) * (item.sz * 0.85));
+              const sc = 0.84 + 0.16 * springU;
+              c.scale(sc, sc);
+
+              if (item.highlightBg) {
+                roundRectPath(c, -item.mw / 2, -item.sz * 0.56, item.mw, item.sz * 1.12, 10);
+                c.fillStyle = item.highlightBg;
+                c.fill();
+              }
+
+              c.font = `${weight} ${item.sz}px ${family}`;
+              c.textAlign = "center";
+              c.textBaseline = "middle";
+              c.shadowColor = hexToRgba(item.glow || "#38bdf8", 0.72);
+              c.shadowBlur = 22;
+
+              if (!item.color || item.color === "#ffffff") {
+                const tg = c.createLinearGradient(0, -item.sz * 0.55, 0, item.sz * 0.55);
+                tg.addColorStop(0, "#ffffff");
+                tg.addColorStop(1, "#e0f2fe");
+                c.fillStyle = tg;
+              } else {
+                c.fillStyle = item.color;
+              }
+              c.fillText(item.text, 0, 0);
+              c.restore();
+            });
+          });
+          break;
+        }
+
+        // 6. ANIMATED HIGHLIGHTER
         case "highlighter": {
           const fullW = p.w || 320;
           const w = fullW * Math.max(0, Math.min(1, tr.progress));
@@ -1121,17 +1735,18 @@
           const r = p.radius ?? 6;
           if (w > 1) {
             const ax = p.anchor === "center" ? -fullW / 2 : 0;
-            if (p.glow) {
-              c.shadowColor = p.color || "#ef4444";
-              c.shadowBlur = 16;
+            if (p.glow !== false) {
+              c.shadowColor = p.color || "#fbbf24";
+              c.shadowBlur = 18;
             }
             roundRectPath(c, ax, -h / 2, w, h, r);
-            c.fillStyle = p.color || "rgba(16, 185, 129, 0.36)";
+            c.fillStyle = p.color || "rgba(251, 191, 36, 0.36)";
             c.fill();
           }
           break;
         }
 
+        // 7. CURVED BEZIER ARROW
         case "arrow": {
           const prog = Math.max(0, Math.min(1, tr.progress));
           if (prog <= 0.01) break;
@@ -1141,13 +1756,13 @@
             y: p.cy ?? ((p.y1 || 0) + (p.y2 || 0)) / 2 - 65
           };
           const p2 = { x: p.x2 || 160, y: p.y2 || 0 };
-          const col = p.color || "#ef4444";
+          const col = p.color || "#fbbf24";
 
           c.strokeStyle = col;
           c.lineWidth = p.lineWidth || 5;
           c.lineCap = "round";
           if (p.dashed) c.setLineDash([12, 8]);
-          if (p.glow !== false) { c.shadowColor = col; c.shadowBlur = 14; }
+          if (p.glow !== false) { c.shadowColor = col; c.shadowBlur = 16; }
 
           const steps = 44;
           const maxI = Math.max(1, Math.floor(steps * prog));
@@ -1173,32 +1788,116 @@
           break;
         }
 
+        // 8. ANIMATED RING / CIRCLE
         case "circle": {
           const prog = Math.max(0, Math.min(1, tr.progress));
           if (prog <= 0.01) break;
           const rx = p.rx || p.r || 60;
           const ry = p.ry || p.r || 60;
-          const col = p.color || "#ef4444";
+          const col = p.color || "#fbbf24";
           c.strokeStyle = col;
           c.lineWidth = p.lineWidth || 5;
           c.lineCap = "round";
-          if (p.glow !== false) { c.shadowColor = col; c.shadowBlur = 16; }
+          if (p.glow !== false) { c.shadowColor = col; c.shadowBlur = 18; }
           c.beginPath();
           c.ellipse(0, 0, rx, ry, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog);
           c.stroke();
           break;
         }
 
+        // 9. HAND-DRAWN CROSS-OUT ("X") OR SCRIBBLE UNDERLINE
+        case "cross_out": {
+          const prog = Math.max(0, Math.min(1, tr.progress));
+          if (prog <= 0.01) break;
+          const w = p.w || 220;
+          const h = p.h || 80;
+          const col = p.color || "#f43f5e";
+          c.strokeStyle = col;
+          c.lineWidth = p.lineWidth || 7;
+          c.lineCap = "round";
+          c.lineJoin = "round";
+          c.shadowColor = col;
+          c.shadowBlur = 18;
+
+          if (p.style === "scribble") {
+            const segs = 40;
+            const maxI = Math.max(1, Math.floor(segs * prog));
+            c.beginPath();
+            for (let i = 0; i <= maxI; i++) {
+              const u = i / segs;
+              const sx = -w / 2 + u * w;
+              const sy = Math.sin(u * Math.PI * 7) * (p.amp || 7);
+              if (i === 0) c.moveTo(sx, sy);
+              else c.lineTo(sx, sy);
+            }
+            c.stroke();
+          } else {
+            // Animated 2-stroke red X
+            const p1 = Math.min(1, prog * 2);
+            c.beginPath();
+            c.moveTo(-w / 2, -h / 2);
+            c.lineTo(-w / 2 + w * p1, -h / 2 + h * p1);
+            c.stroke();
+
+            if (prog > 0.5) {
+              const p2 = Math.min(1, (prog - 0.5) * 2);
+              c.beginPath();
+              c.moveTo(w / 2, -h / 2);
+              c.lineTo(w / 2 - w * p2, -h / 2 + h * p2);
+              c.stroke();
+            }
+          }
+          break;
+        }
+
+        // 10. UNLIMITED CUSTOM SVG PATH VECTOR (BRAIN, ₹ COIN, LOCK, MAP, ANYTHING!)
+        case "svg_path": {
+          if (!p.d) break;
+          const prog = Math.max(0, Math.min(1, tr.progress));
+          const path = new Path2D(p.d);
+          const vb = p.viewBoxSize || 24;
+          const targetSize = p.size || 96;
+          const sc = targetSize / vb;
+          const col = p.color || "#22d3ee";
+
+          c.save();
+          c.scale(sc, sc);
+          c.translate(-vb / 2, -vb / 2);
+
+          if (p.glow !== false) {
+            c.shadowColor = p.glowColor || col;
+            c.shadowBlur = (p.glowBlur ?? 18) + voiceEnergy * 14;
+          }
+          if (p.fill) {
+            c.fillStyle = p.fill;
+            c.fill(path);
+          }
+          if (p.stroke !== false) {
+            c.strokeStyle = col;
+            c.lineWidth = (p.lineWidth || 2) / sc * (targetSize / 64);
+            c.lineCap = "round";
+            c.lineJoin = "round";
+            if (prog < 0.999) {
+              const approxLen = p.pathLength || 120;
+              c.setLineDash([approxLen * prog, approxLen]);
+            }
+            c.stroke(path);
+            c.setLineDash([]);
+          }
+          c.restore();
+          break;
+        }
+
+        // 11. ANIMATED LINE CHART
         case "chart": {
           const w = p.w || 680;
           const h = p.h || 260;
           const data = p.points || [0.18, 0.26, 0.42, 0.36, 0.72, 0.90, 0.86];
           const prog = Math.max(0, Math.min(1, tr.progress));
-          const col = p.color || "#ef4444";
+          const col = p.color || "#22d3ee";
           const x0 = -w / 2;
           const y0 = -h / 2;
 
-          // Subtle grid lines
           c.strokeStyle = p.gridColor || "rgba(148, 163, 184, 0.16)";
           c.lineWidth = 1;
           for (let r = 0; r <= 4; r++) {
@@ -1224,9 +1923,8 @@
               });
             }
 
-            // Area fill gradient
             const ag = c.createLinearGradient(0, y0, 0, y0 + h);
-            ag.addColorStop(0, p.areaColor || hexToRgba(col, 0.32));
+            ag.addColorStop(0, p.areaColor || hexToRgba(col, 0.36));
             ag.addColorStop(1, "rgba(0,0,0,0)");
             c.beginPath();
             c.moveTo(pts[0].x, y0 + h);
@@ -1236,21 +1934,19 @@
             c.fillStyle = ag;
             c.fill();
 
-            // Glowing line
             c.beginPath();
             pts.forEach((pt, idx) => (idx === 0 ? c.moveTo(pt.x, pt.y) : c.lineTo(pt.x, pt.y)));
             c.strokeStyle = col;
             c.lineWidth = p.lineWidth || 5;
             c.lineJoin = "round";
             c.shadowColor = col;
-            c.shadowBlur = 16;
+            c.shadowBlur = 18;
             c.stroke();
 
-            // Pulsing tip beacon
             const tip = pts[pts.length - 1];
-            const pulse = 10 + 5 * Math.sin(t * 9);
+            const pulse = 10 + 5 * Math.sin(t * 9) + voiceEnergy * 6;
             c.shadowBlur = 0;
-            c.fillStyle = hexToRgba(col, 0.35);
+            c.fillStyle = hexToRgba(col, 0.38);
             c.beginPath(); c.arc(tip.x, tip.y, pulse, 0, Math.PI * 2); c.fill();
             c.fillStyle = "#ffffff";
             c.beginPath(); c.arc(tip.x, tip.y, 5.5, 0, Math.PI * 2); c.fill();
@@ -1258,13 +1954,14 @@
           break;
         }
 
+        // 12. ANIMATED BAR CHART
         case "bar_chart": {
           const w = p.w || 620;
           const h = p.h || 260;
           const items = p.bars || [
-            { label: "DAY 1", value: 0.25, color: "#64748b" },
-            { label: "DAY 7", value: 0.55, color: "#38bdf8" },
-            { label: "DAY 30", value: 0.92, color: "#10b981" }
+            { label: "DAY 1", value: 0.25, color: "#f43f5e", tag: "25%" },
+            { label: "DAY 7", value: 0.55, color: "#38bdf8", tag: "55%" },
+            { label: "DAY 30", value: 0.92, color: "#10b981", tag: "92%" }
           ];
           const prog = Math.max(0, Math.min(1, tr.progress));
           const x0 = -w / 2;
@@ -1272,7 +1969,6 @@
           const gap = 24;
           const barW = (w - gap * (items.length - 1)) / Math.max(1, items.length);
 
-          // Baseline
           c.strokeStyle = "rgba(148, 163, 184, 0.32)";
           c.lineWidth = 2;
           c.beginPath(); c.moveTo(x0, y0 + h); c.lineTo(x0 + w, y0 + h); c.stroke();
@@ -1283,10 +1979,10 @@
             const bh = Math.max(4, (item.value || 0.5) * (h - 36) * eased);
             const bx = x0 + idx * (barW + gap);
             const by = y0 + h - bh;
-            const bCol = item.color || "#ef4444";
+            const bCol = item.color || "#22d3ee";
 
-            c.shadowColor = hexToRgba(bCol, 0.4);
-            c.shadowBlur = 14;
+            c.shadowColor = hexToRgba(bCol, 0.5);
+            c.shadowBlur = 18;
             roundRectPath(c, bx, by, barW, bh, 8);
             c.fillStyle = bCol;
             c.fill();
@@ -1306,27 +2002,29 @@
           break;
         }
 
+        // 13. LIVE NUMBER COUNTER (SUPPORTS ₹ RUPEE & DECIMAL)
         case "counter": {
           const size = p.size || 56;
           c.font = `900 ${size}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
-          c.fillStyle = p.color || "#10b981";
+          c.fillStyle = p.color || "#fbbf24";
           c.textAlign = p.align || "center";
           c.textBaseline = "middle";
-          if (p.glow !== false) { c.shadowColor = p.color || "#10b981"; c.shadowBlur = 18; }
+          if (p.glow !== false) { c.shadowColor = p.color || "#fbbf24"; c.shadowBlur = 22; }
           c.fillText(formatCounter(tr.value, p), 0, 0);
           break;
         }
 
+        // 14. ANIMATED MOUSE CURSOR + CLICK RIPPLE
         case "cursor": {
           const clicks = p.clickAt || [];
           for (const ct of clicks) {
             const dt = localT - ct;
             if (dt >= 0 && dt <= 0.48) {
               const u = dt / 0.48;
-              c.strokeStyle = `rgba(56, 189, 248, ${(1 - u).toFixed(2)})`;
+              c.strokeStyle = `rgba(34, 211, 238, ${(1 - u).toFixed(2)})`;
               c.lineWidth = 3;
               c.beginPath();
-              c.arc(0, 0, 8 + u * 38, 0, Math.PI * 2);
+              c.arc(0, 0, 8 + u * 40, 0, Math.PI * 2);
               c.stroke();
             }
           }
@@ -1349,18 +2047,19 @@
           break;
         }
 
+        // 15. ANIMATED CHECKLIST CARD
         case "checklist": {
-          const items = p.items || ["Point 1", "Point 2", "Point 3"];
+          const items = p.items || ["Step 1", "Step 2", "Step 3"];
           const w = p.w || 460;
-          const rowH = p.rowH || 54;
+          const rowH = p.rowH || 58;
           const h = items.length * rowH + 34;
           const ax = -w / 2;
           const ay = -h / 2;
           const activeIdx = tr.activeIndex >= 0 ? Math.floor(tr.activeIndex) : Math.floor(tr.progress * items.length);
-          const hlColor = p.highlightColor || "#ef4444";
+          const hlColor = p.highlightColor || "#10b981";
 
-          c.shadowColor = "rgba(0,0,0,0.55)";
-          c.shadowBlur = 30;
+          c.shadowColor = hexToRgba(hlColor, 0.35);
+          c.shadowBlur = 34;
           roundRectPath(c, ax, ay, w, h, 18);
           c.fillStyle = p.cardBg || "rgba(248, 250, 252, 0.97)";
           c.fill();
@@ -1376,15 +2075,14 @@
               c.fillStyle = hexToRgba(hlColor, 0.16);
               c.fill();
               c.strokeStyle = hlColor;
-              c.lineWidth = 1.6;
+              c.lineWidth = 1.8;
               c.stroke();
             }
 
-            // Checkbox circle
             const cx = ax + 38;
             const cy = ry + (rowH - 8) / 2;
             c.beginPath();
-            c.arc(cx, cy, 11, 0, Math.PI * 2);
+            c.arc(cx, cy, 12, 0, Math.PI * 2);
             c.fillStyle = isDone ? "#10b981" : (isActive ? hlColor : "#cbd5e1");
             c.fill();
 
@@ -1402,24 +2100,32 @@
           break;
         }
 
+        // 16. REALISTIC NOTIFICATION / CHAT POP-UP WITH SHIMMER
         case "chat_bubble": {
           const w = p.w || 520;
-          const h = p.h || 140;
+          const h = p.h || 132;
           const ax = -w / 2;
           const ay = -h / 2;
-          const accent = p.accentColor || "#ef4444";
+          const accent = p.accentColor || "#f43f5e";
 
-          c.shadowColor = "rgba(0,0,0,0.68)";
+          c.shadowColor = hexToRgba(accent, 0.45);
           c.shadowBlur = 32;
           roundRectPath(c, ax, ay, w, h, 20);
           c.fillStyle = p.bg || "rgba(15, 23, 42, 0.96)";
           c.fill();
           c.shadowBlur = 0;
-          c.strokeStyle = hexToRgba(accent, 0.65);
-          c.lineWidth = 1.8;
+
+          c.save();
+          roundRectPath(c, ax, ay, w, h, 20);
+          c.clip();
+          drawShimmerSweep(c, ax, ay, w, h, t, 3.6);
+          c.restore();
+
+          roundRectPath(c, ax, ay, w, h, 20);
+          c.strokeStyle = hexToRgba(accent, 0.72);
+          c.lineWidth = 2;
           c.stroke();
 
-          // Avatar badge
           c.fillStyle = accent;
           c.beginPath();
           c.arc(ax + 34, ay + 34, 12, 0, Math.PI * 2);
@@ -1429,11 +2135,11 @@
           c.textBaseline = "middle";
           c.fillStyle = "#f8fafc";
           c.font = "800 14px -apple-system, BlinkMacSystemFont, sans-serif";
-          c.fillText(p.sender || "UNKNOWN CONTACT", ax + 56, ay + 28);
+          c.fillText(p.sender || "ALERT", ax + 56, ay + 28);
 
           c.fillStyle = "#94a3b8";
           c.font = "600 11px -apple-system, BlinkMacSystemFont, sans-serif";
-          c.fillText(p.time || "02:14 AM • NOW", ax + 56, ay + 45);
+          c.fillText(p.time || "JUST NOW", ax + 56, ay + 45);
 
           c.fillStyle = "#f8fafc";
           c.font = "700 19px -apple-system, BlinkMacSystemFont, sans-serif";
@@ -1442,39 +2148,146 @@
           break;
         }
 
+        // 17. VOICE-REACTIVE AUDIO WAVEFORM
         case "waveform": {
           const w = p.w || 420;
           const h = p.h || 70;
           const bars = p.bars || 28;
-          const col = p.color || "#38bdf8";
+          const col = p.color || "#22d3ee";
           const gap = 6;
           const bw = (w - gap * (bars - 1)) / bars;
           const x0 = -w / 2;
+          const ampBoost = 0.55 + voiceEnergy * 0.95;
 
           c.fillStyle = col;
-          if (p.glow !== false) { c.shadowColor = col; c.shadowBlur = 12; }
+          if (p.glow !== false) { c.shadowColor = col; c.shadowBlur = 14; }
           for (let i = 0; i < bars; i++) {
             const wave = Math.abs(Math.sin(t * 7.5 + i * 0.55) * Math.cos(t * 3.2 - i * 0.25));
-            const bh = Math.max(6, h * (0.18 + 0.82 * wave));
+            const bh = Math.max(6, Math.min(h, h * (0.16 + 0.84 * wave * ampBoost)));
             roundRectPath(c, x0 + i * (bw + gap), -bh / 2, bw, bh, bw / 2);
             c.fill();
           }
           break;
         }
+
+        // 18. BEFORE / AFTER SPLIT WIPE COMPARISON
+        case "split_wipe": {
+          const w = p.w || 760;
+          const h = p.h || 400;
+          const r = p.radius ?? 20;
+          const ax = -w / 2;
+          const ay = -h / 2;
+          const splitX = ax + w * Math.max(0.05, Math.min(0.95, tr.progress));
+
+          c.shadowColor = "rgba(34, 211, 238, 0.35)";
+          c.shadowBlur = 32;
+          roundRectPath(c, ax, ay, w, h, r);
+          c.fillStyle = "#090f20";
+          c.fill();
+          c.shadowBlur = 0;
+
+          // Left Panel (Before / Wrong)
+          c.save();
+          roundRectPath(c, ax, ay, w, h, r);
+          c.clip();
+          c.beginPath();
+          c.rect(ax, ay, splitX - ax, h);
+          c.clip();
+
+          const leftAsset = p.leftAssetId ? ASSET_REGISTRY[p.leftAssetId] : null;
+          if (leftAsset && leftAsset.el) {
+            syncVideoAssetTime(leftAsset, localT, playingNow);
+            const sw = leftAsset.type === "video" ? leftAsset.el.videoWidth : leftAsset.el.naturalWidth;
+            const sh = leftAsset.type === "video" ? leftAsset.el.videoHeight : leftAsset.el.naturalHeight;
+            if (sw > 0 && sh > 0) {
+              const s = Math.max(w / sw, h / sh);
+              c.drawImage(leftAsset.el, (-sw * s) / 2, (-sh * s) / 2, sw * s, sh * s);
+            }
+          } else {
+            c.fillStyle = p.leftBg || "#2a0a18";
+            c.fillRect(ax, ay, w, h);
+            c.fillStyle = p.leftColor || "#fda4af";
+            c.font = "900 30px -apple-system, BlinkMacSystemFont, sans-serif";
+            c.textAlign = "center";
+            c.textBaseline = "middle";
+            c.fillText(p.leftLabel || "BEFORE", -w * 0.25, 0);
+          }
+          c.restore();
+
+          // Right Panel (After / Right)
+          c.save();
+          roundRectPath(c, ax, ay, w, h, r);
+          c.clip();
+          c.beginPath();
+          c.rect(splitX, ay, ax + w - splitX, h);
+          c.clip();
+
+          const rightAsset = p.rightAssetId ? ASSET_REGISTRY[p.rightAssetId] : null;
+          if (rightAsset && rightAsset.el) {
+            syncVideoAssetTime(rightAsset, localT, playingNow);
+            const sw = rightAsset.type === "video" ? rightAsset.el.videoWidth : rightAsset.el.naturalWidth;
+            const sh = rightAsset.type === "video" ? rightAsset.el.videoHeight : rightAsset.el.naturalHeight;
+            if (sw > 0 && sh > 0) {
+              const s = Math.max(w / sw, h / sh);
+              c.drawImage(rightAsset.el, (-sw * s) / 2, (-sh * s) / 2, sw * s, sh * s);
+            }
+          } else {
+            c.fillStyle = p.rightBg || "#052e2b";
+            c.fillRect(ax, ay, w, h);
+            c.fillStyle = p.rightColor || "#6ee7b7";
+            c.font = "900 30px -apple-system, BlinkMacSystemFont, sans-serif";
+            c.textAlign = "center";
+            c.textBaseline = "middle";
+            c.fillText(p.rightLabel || "AFTER", w * 0.25, 0);
+          }
+          c.restore();
+
+          // Glowing Vertical Divider Handle
+          c.save();
+          roundRectPath(c, ax, ay, w, h, r);
+          c.clip();
+          c.strokeStyle = p.dividerColor || "#fbbf24";
+          c.lineWidth = 4;
+          c.shadowColor = p.dividerColor || "#fbbf24";
+          c.shadowBlur = 16;
+          c.beginPath();
+          c.moveTo(splitX, ay);
+          c.lineTo(splitX, ay + h);
+          c.stroke();
+
+          c.fillStyle = p.dividerColor || "#fbbf24";
+          c.beginPath();
+          c.arc(splitX, 0, 16, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#090d16";
+          c.font = "900 14px sans-serif";
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.fillText("⇄", splitX, 1);
+          c.restore();
+
+          roundRectPath(c, ax, ay, w, h, r);
+          c.strokeStyle = p.stroke || "rgba(255,255,255,0.22)";
+          c.lineWidth = 2;
+          c.stroke();
+          break;
+        }
+
+        // 19. MEDIA / PHOTO / FLOW VIDEO WITH NEON GLOW & KEN BURNS ZOOM
         case "media": {
           const asset = ASSET_REGISTRY[p.assetId];
           const w = p.w || 440;
           const h = p.h || 250;
-          const r = p.radius ?? 14;
+          const r = p.radius ?? 16;
           const ax = -w / 2;
           const ay = -h / 2;
-          const glowCol = p.glowColor || p.stroke || "#38bdf8";
+          const glowCol = p.glowColor || p.stroke || "#22d3ee";
 
-          const floatY = Math.sin(t * 1.8 + (layer.zIndex || 0)) * 4;
+          const floatY = p.float !== false ? Math.sin(t * 1.8 + (layer.zIndex || 0)) * 4 : 0;
           c.translate(0, floatY);
 
           if (p.shadow !== false) {
-            c.shadowColor = hexToRgba(glowCol, 0.55);
+            c.shadowColor = hexToRgba(glowCol, 0.55 + voiceEnergy * 0.2);
             c.shadowBlur = 38;
             c.shadowOffsetY = 0;
             roundRectPath(c, ax, ay, w, h, r);
@@ -1493,20 +2306,20 @@
             const sw = asset.type === "video" ? el.videoWidth : el.naturalWidth;
             const sh = asset.type === "video" ? el.videoHeight : el.naturalHeight;
             if (sw > 0 && sh > 0) {
-              const kb = 1.0 + Math.min(0.10, localT * 0.008);
+              const kb = p.kenBurns === false ? 1.0 : (1.0 + Math.min(0.12, localT * 0.01));
               const s = (p.fit === "contain" ? Math.min(w / sw, h / sh) : Math.max(w / sw, h / sh)) * kb;
               c.drawImage(el, (-sw * s) / 2, (-sh * s) / 2, sw * s, sh * s);
             }
           } else {
             c.fillStyle = "rgba(15, 23, 42, 0.94)";
             c.fillRect(ax, ay, w, h);
-            c.strokeStyle = "rgba(239, 68, 68, 0.72)";
+            c.strokeStyle = "rgba(244, 63, 94, 0.72)";
             c.lineWidth = 2;
             c.setLineDash([8, 6]);
             c.strokeRect(ax + 6, ay + 6, w - 12, h - 12);
             c.setLineDash([]);
 
-            c.fillStyle = "#fca5a5";
+            c.fillStyle = "#fda4af";
             c.font = "900 15px monospace";
             c.textAlign = "center";
             c.textBaseline = "middle";
@@ -1530,14 +2343,13 @@
           }
           break;
         }
-
       }
 
       c.restore();
     }
 
     // =========================================================================
-    // 7. MAIN CAMERA COMPOSITOR & 60FPS FRAME RENDERER
+    // 7. MAIN CAMERA COMPOSITOR (3-LAYER PARALLAX + WHIP-PAN MOTION BLUR)
     // =========================================================================
     function renderFrame(t, playingNow = false) {
       if (!blueprint) return;
@@ -1550,30 +2362,40 @@
         document.getElementById("stage-res-lbl").textContent = `${W}×${H}`;
       }
 
-      ctx.fillStyle = blueprint.project?.background || "#05060a";
+      sampleVoiceEnergy(playingNow);
+
+      ctx.fillStyle = blueprint.project?.background || "#05070e";
       ctx.fillRect(0, 0, W, H);
 
-      // Evaluate Global Keyframed Camera
+      // Evaluate Global Keyframed Camera + Velocity for Auto Whip-Pan Motion Blur
       const cam = evalProps(blueprint.camera, t, {
         x: 0, y: 0, zoom: 1, rotation: 0, shake: 0
       });
+      const prevCam = evalProps(blueprint.camera, Math.max(0, t - 0.03), {
+        x: 0, y: 0, zoom: 1, rotation: 0, shake: 0
+      });
+      const camSpeed = Math.hypot(cam.x - prevCam.x, cam.y - prevCam.y) / 0.03;
+      const whipBlur = blueprint.project?.whipBlur !== false && camSpeed > 900
+        ? Math.min(7, (camSpeed - 900) / 380)
+        : 0;
+
       const shakeX = cam.shake > 0 ? Math.sin(t * 58) * cam.shake : 0;
       const shakeY = cam.shake > 0 ? Math.cos(t * 64) * cam.shake : 0;
 
       const sorted = [...(blueprint.layers || [])].sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0));
-
       let activeCnt = 0;
 
-      // PASS 1: Screen-Space Backdrops (zIndex < 0) — Smoothly Crossfading Dynamic Backgrounds!
+      // PASS 1: Screen-Space Backdrops (zIndex < 0)
       for (const layer of sorted) {
         if (layer.screenSpace && (layer.zIndex || 0) < 0) {
           if (t >= (layer.start ?? 0) && t <= (layer.end ?? 9999)) activeCnt++;
-          drawLayer(ctx, layer, t, W, H, playingNow);
+          drawLayer(ctx, layer, t, W, H, playingNow, cam);
         }
       }
 
-      // PASS 2: World-Space Layers (Affected by Global Camera Pan / Zoom / Rotation / Shake)
+      // PASS 2: World-Space Layers (Camera Pan / Zoom / Rotation / Shake + Parallax + Whip Blur)
       ctx.save();
+      if (whipBlur > 0.3) ctx.filter = `blur(${whipBlur.toFixed(1)}px)`;
       ctx.translate(W / 2 + shakeX, H / 2 + shakeY);
       ctx.scale(cam.zoom, cam.zoom);
       if (cam.rotation !== 0) ctx.rotate((cam.rotation * Math.PI) / 180);
@@ -1582,25 +2404,37 @@
       for (const layer of sorted) {
         if (!layer.screenSpace) {
           if (t >= (layer.start ?? 0) && t <= (layer.end ?? 9999)) activeCnt++;
-          drawLayer(ctx, layer, t, W, H, playingNow);
+          drawLayer(ctx, layer, t, W, H, playingNow, cam);
         }
       }
       ctx.restore();
 
-      // PASS 3: Screen-Space Foreground / HUD Overlays (zIndex >= 0)
+      // PASS 3: Screen-Space Foreground / Kinetic Overlays / Light Leaks / HUD (zIndex >= 0)
       for (const layer of sorted) {
         if (layer.screenSpace && (layer.zIndex || 0) >= 0) {
           if (t >= (layer.start ?? 0) && t <= (layer.end ?? 9999)) activeCnt++;
-          drawLayer(ctx, layer, t, W, H, playingNow);
+          drawLayer(ctx, layer, t, W, H, playingNow, cam);
         }
       }
 
-      // Subtle Cinematic Edge Vignette (optional via project.vignette !== false)
+      // Subtle Animated Cinema Film Grain (Optional: project.filmGrain !== false)
+      if (blueprint.project?.filmGrain !== false) {
+        const pat = ctx.createPattern(GRAIN_TILE, "repeat");
+        if (pat) {
+          ctx.save();
+          ctx.globalAlpha = 0.22;
+          ctx.translate((Math.floor(t * 24) * 37) % 140, (Math.floor(t * 24) * 53) % 140);
+          ctx.fillStyle = pat;
+          ctx.fillRect(-140, -140, W + 280, H + 280);
+          ctx.restore();
+        }
+      }
+
+      // Gentle Edge Vignette (keeps vibrant colors bright!)
       if (blueprint.project?.vignette !== false) {
-        const vig = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.44, W / 2, H / 2, Math.max(W, H) * 0.76);
+        const vig = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.45, W / 2, H / 2, Math.max(W, H) * 0.78);
         vig.addColorStop(0, "rgba(0,0,0,0)");
         vig.addColorStop(1, "rgba(0,0,0,0.24)");
-
         ctx.fillStyle = vig;
         ctx.fillRect(0, 0, W, H);
       }
@@ -1615,11 +2449,11 @@
 
     // ==================== PART 3 ENDS HERE — PASTE PART 4 DIRECTLY BELOW ====================
     // =========================================================================
-    // 8. AUTO ASSET CHECKLIST BUILDER & MEDIA BINDING
+    // 8. AUTO ASSET CHECKLIST BUILDER & ORIGIN-SAFE MEDIA BINDING (v30)
     // =========================================================================
     function collectRequiredAssets(bp) {
       const map = new Map();
-      // 1. Explicit asset instructions from AI Director JSON
+
       if (Array.isArray(bp?.assets)) {
         for (const a of bp.assets) {
           if (!a || !a.id) continue;
@@ -1631,20 +2465,40 @@
           });
         }
       }
-      // 2. Auto-detect any media slots referenced inside layers
-      for (const layer of (bp?.layers || [])) {
-        const p = layer.props || {};
-        if ((layer.type === "media" || (layer.type === "bg_layer" && p.style === "media")) && p.assetId) {
-          if (!map.has(p.assetId)) {
-            map.set(p.assetId, {
-              id: p.assetId,
-              type: layer.type === "bg_layer" ? "background image/video" : "image/video/png",
-              hint: p.hint || `Used in layer "${layer.id || p.assetId}"`,
-              prompt: p.prompt || ""
+
+      function scanLayers(list) {
+        if (!Array.isArray(list)) return;
+        for (const layer of list) {
+          const p = layer.props || {};
+          if ((layer.type === "media" || (layer.type === "bg_layer" && p.style === "media")) && p.assetId) {
+            if (!map.has(p.assetId)) {
+              map.set(p.assetId, {
+                id: p.assetId,
+                type: layer.type === "bg_layer" ? "background image/video" : "image/video/png",
+                hint: p.hint || `Used in layer "${layer.id || p.assetId}"`,
+                prompt: p.prompt || ""
+              });
+            }
+          }
+          if (layer.type === "split_wipe") {
+            ["leftAssetId", "rightAssetId"].forEach(k => {
+              if (p[k] && !map.has(p[k])) {
+                map.set(p[k], {
+                  id: p[k],
+                  type: "image/video",
+                  hint: `Split Wipe comparison slot (${k})`,
+                  prompt: ""
+                });
+              }
             });
+          }
+          if (layer.type === "group" && Array.isArray(layer.children)) {
+            scanLayers(layer.children);
           }
         }
       }
+
+      scanLayers(bp?.layers);
       return Array.from(map.values());
     }
 
@@ -1665,7 +2519,6 @@
       const isVid = file.type.startsWith("video/");
       if (isVid) {
         document.getElementById("status-txt").textContent = `⏳ Loading video "${file.name}" into origin-safe memory...`;
-        // Gallery content:// handle theke pure in-memory Blob banano, jate canvas lock na hoy
         const ab = await file.arrayBuffer();
         const safeBlob = new Blob([ab], { type: file.type || "video/mp4" });
         const url = URL.createObjectURL(safeBlob);
@@ -1697,7 +2550,6 @@
       }
     }
 
-
     function buildAssetChecklist() {
       const grid = document.getElementById("asset-grid");
       const reqs = collectRequiredAssets(blueprint);
@@ -1728,14 +2580,14 @@
         const safePrompt = (req.prompt || req.hint || "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
         card.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-            <span style="font-size:11px; font-weight:900; color:${bound ? "#34d399" : "#fca5a5"};">
+            <span style="font-size:11px; font-weight:900; color:${bound ? "#34d399" : "#fda4af"};">
               #${idx + 1} ${req.id} ${bound ? "✅ READY" : "📌 NEEDED"}
             </span>
             <span style="font-size:10px; color:var(--muted); text-transform:uppercase;">${req.type}</span>
           </div>
           ${thumbHtml}
           <div style="font-size:11px; color:#e2e8f0; line-height:1.4;">${req.hint}</div>
-          ${req.prompt ? `<div style="font-size:10px; color:#fcd34d; background:rgba(245,158,11,0.08); padding:6px; border-radius:6px;"><b>Exact Prompt:</b> ${req.prompt}</div>` : ""}
+          ${req.prompt ? `<div style="font-size:10px; color:#fde68a; background:rgba(245,158,11,0.08); padding:6px; border-radius:6px;"><b>Exact Prompt:</b> ${req.prompt}</div>` : ""}
           <div class="btn-row" style="margin-top:auto;">
             ${req.prompt ? `<button type="button" class="btn btn-amber" style="padding:7px 10px; font-size:11px;" onclick="copyTextBtn('${safePrompt}', this)">📋 Copy Prompt</button>` : ""}
             <label class="btn btn-play" style="padding:7px 10px; font-size:11px; margin:0; flex:1;">
@@ -1767,11 +2619,16 @@
     }
 
     // =========================================================================
-    // 9. PLAYBACK ENGINE & 60FPS HD VIDEO EXPORTER
+    // 9. LIVE 60FPS PLAYBACK ENGINE & AUTO-FIXED YOUTUBE MP4 EXPORTER
     // =========================================================================
     function ensureLiveAudioCtx() {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (!liveAudioCtx || liveAudioCtx.state === "closed") liveAudioCtx = new AC();
+      if (!liveAudioCtx || liveAudioCtx.state === "closed") {
+        liveAudioCtx = new AC();
+        liveAnalyser = liveAudioCtx.createAnalyser();
+        liveAnalyser.fftSize = 256;
+        liveAnalyser.connect(liveAudioCtx.destination);
+      }
       if (liveAudioCtx.state === "suspended") liveAudioCtx.resume();
       return liveAudioCtx;
     }
@@ -1793,7 +2650,7 @@
         fpsLastCheck = now;
       }
 
-      const dur = blueprint?.project?.duration || 18;
+      const dur = blueprint?.project?.duration || 15;
       if (currentTime >= dur) {
         currentTime = dur;
         renderFrame(currentTime, false);
@@ -1801,24 +2658,24 @@
         return;
       }
 
-      // Trigger SFX cues during live preview
+      // Live SFX playback
       if (liveAudioCtx && Array.isArray(blueprint.sfx)) {
         blueprint.sfx.forEach((s, idx) => {
           if (!firedSfx.has(idx) && currentTime >= s.t) {
             firedSfx.add(idx);
-            triggerSfx(liveAudioCtx, liveAudioCtx.destination, s.type, liveAudioCtx.currentTime);
+            triggerSfx(liveAudioCtx, liveAnalyser || liveAudioCtx.destination, s.type, liveAudioCtx.currentTime);
           }
         });
       }
 
-      // Trigger pre-fetched voiceover cues during live preview if available
+      // Live Voice playback (if cached from previous export)
       if (liveAudioCtx && Array.isArray(blueprint.voiceover)) {
         blueprint.voiceover.forEach((v, idx) => {
           if (!firedVoice.has(idx) && v._buffer && currentTime >= (v.t || 0)) {
             firedVoice.add(idx);
             const src = liveAudioCtx.createBufferSource();
             src.buffer = v._buffer;
-            src.connect(liveAudioCtx.destination);
+            src.connect(liveAnalyser || liveAudioCtx.destination);
             src.start(liveAudioCtx.currentTime);
           }
         });
@@ -1834,7 +2691,7 @@
       if (isPlaying) {
         stopPlay();
       } else {
-        const dur = blueprint.project?.duration || 18;
+        const dur = blueprint.project?.duration || 15;
         if (currentTime >= dur - 0.05) {
           currentTime = 0;
           firedSfx.clear();
@@ -1879,10 +2736,10 @@
 
     function pickBestMime() {
       const list = [
-        "video/mp4;codecs=avc1,mp4a.40.2",
-        "video/mp4",
         "video/webm;codecs=vp9,opus",
         "video/webm;codecs=vp8,opus",
+        "video/mp4;codecs=avc1,mp4a.40.2",
+        "video/mp4",
         "video/webm"
       ];
       for (const m of list) {
@@ -1918,25 +2775,27 @@
       try {
         if (recCtx.state === "suspended") await recCtx.resume();
 
-        // 1. Fetch & Master Broadcast Studio Voices from /api/tts
+        // 1. Fetch & Master Broadcast Studio Voices
         await fetchBlueprintVoices(recCtx);
         if (!isExporting) return;
 
-        // 2. Build Master Audio Mix (Voice + Auto-Ducked BGM + Synced SFX)
+        // 2. Build Master Audio Mix + Live Export Analyser for Voice-Reactive Glow
         const dest = recCtx.createMediaStreamDestination();
         const master = recCtx.createGain();
         master.gain.value = 1.0;
         master.connect(dest);
         master.connect(recCtx.destination);
 
+        exportAnalyser = recCtx.createAnalyser();
+        exportAnalyser.fftSize = 256;
 
-        const dur = blueprint.project?.duration || 18;
+        const dur = blueprint.project?.duration || 15;
         const t0 = recCtx.currentTime + 0.15;
-        const finalDur = await scheduleFullAudioMix(recCtx, master, t0, dur);
+        const finalDur = await scheduleFullAudioMix(recCtx, master, exportAnalyser, t0, dur);
         if (!isExporting) return;
 
         // 3. Record 60fps GPU Canvas + Master Audio Stream
-        document.getElementById("status-txt").textContent = "🎬 Recording 60fps GPU Motion Graphics + Studio Audio (Keep this tab open)...";
+        document.getElementById("status-txt").textContent = "🎬 Recording 60fps GPU Kinetic Engine + Studio Audio (Keep this tab open)...";
         const mime = pickBestMime();
         const stream = new MediaStream([
           ...canvas.captureStream(60).getVideoTracks(),
@@ -1945,7 +2804,7 @@
         const chunks = [];
         activeRecorder = new MediaRecorder(
           stream,
-          mime ? { mimeType: mime, videoBitsPerSecond: 6500000 } : { videoBitsPerSecond: 6500000 }
+          mime ? { mimeType: mime, videoBitsPerSecond: 7000000 } : { videoBitsPerSecond: 7000000 }
         );
         activeRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
         activeRecorder.start(200);
@@ -1961,14 +2820,12 @@
             const safeT = Math.max(0, elapsed);
             const visualT = Math.min(Math.max(0, dur - 0.02), safeT);
             renderFrame(visualT, true);
-            const pct = Math.min(99, Math.round(35 + (safeT / finalDur) * 64));
+            const pct = Math.min(88, Math.round(32 + (safeT / finalDur) * 56));
             document.getElementById("prog-fill").style.width = `${pct}%`;
             requestAnimationFrame(step);
           }
           requestAnimationFrame(step);
         });
-
-
 
         Object.values(ASSET_REGISTRY).forEach(a => {
           if (a.type === "video" && a.el && !a.el.paused) a.el.pause();
@@ -1979,16 +2836,40 @@
         }
 
         if (isExporting && chunks.length) {
-          const ext = mime.includes("mp4") ? "mp4" : "webm";
-          const blob = new Blob(chunks, { type: mime || "video/webm" });
-          if (lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
-          lastBlobUrl = URL.createObjectURL(blob);
+          let finalBlob = new Blob(chunks, { type: mime || "video/webm" });
+          let ext = (mime || "").includes("mp4") ? "mp4" : "webm";
 
-          const slug = (document.getElementById("proj-title").value.trim() || "NEXORA_PRO")
+          // 4. Auto-Fix MP4 Header via Render FFmpeg (YouTube-Ready — Zero CapCut!)
+          const wantFix = document.getElementById("chk-fix-mp4").checked;
+          if (wantFix) {
+            document.getElementById("status-txt").textContent = "🛠 Fixing MP4 Header via Render FFmpeg for 100% YouTube Compatibility...";
+            document.getElementById("prog-fill").style.width = "93%";
+            try {
+              const fd = new FormData();
+              fd.append("video", finalBlob, `raw.${ext}`);
+              const fixRes = await fetch("/api/fix_mp4", { method: "POST", body: fd });
+              if (fixRes.ok) {
+                const ct = fixRes.headers.get("content-type") || "";
+                if (ct.includes("video")) {
+                  finalBlob = await fixRes.blob();
+                  ext = "mp4";
+                }
+              } else {
+                document.getElementById("status-txt").textContent = "⚠️ FFmpeg repair skipped (downloading raw recording)...";
+              }
+            } catch {
+              document.getElementById("status-txt").textContent = "⚠️ Offline mode: downloading raw browser recording...";
+            }
+          }
+
+          if (lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
+          lastBlobUrl = URL.createObjectURL(finalBlob);
+
+          const slug = (document.getElementById("proj-title").value.trim() || "NEXORA_V30")
             .replace(/[^a-zA-Z0-9_-]+/g, "_")
             .slice(0, 36);
           const fname = `${slug}.${ext}`;
-          const mb = (blob.size / (1024 * 1024)).toFixed(2);
+          const mb = (finalBlob.size / (1024 * 1024)).toFixed(2);
 
           const a = document.createElement("a");
           a.href = lastBlobUrl;
@@ -1998,7 +2879,7 @@
           document.body.removeChild(a);
 
           document.getElementById("prog-fill").style.width = "100%";
-          document.getElementById("status-txt").textContent = `✅ Exported ${fname} (${mb} MB) & Downloaded!`;
+          document.getElementById("status-txt").textContent = `✅ Exported ${fname} (${mb} MB) — Ready for YouTube!`;
           document.getElementById("export-result").innerHTML = `
             <a class="btn btn-export" style="margin-top:10px;" href="${lastBlobUrl}" download="${fname}">⬇ Download Again (${fname} • ${mb} MB)</a>
             <video src="${lastBlobUrl}" controls playsinline></video>
@@ -2008,6 +2889,7 @@
         errEl.style.display = "block";
         errEl.textContent = "❌ Export Error: " + (err.message || String(err));
       } finally {
+        exportAnalyser = null;
         try { await recCtx.close(); } catch {}
         isExporting = false;
         document.getElementById("btn-export").disabled = false;
@@ -2016,7 +2898,7 @@
     }
 
     // =========================================================================
-    // 10. JSON PARSER, ASPECT SWITCH & AI DIRECTOR MASTER PROMPT
+    // 10. JSON PARSER, ASPECT SWITCH & v30 3-SECOND PACING AI DIRECTOR PROMPT
     // =========================================================================
     function applyJsonFromEditor() {
       const err = document.getElementById("json-err");
@@ -2054,57 +2936,65 @@
       const w = asp === "9:16" ? 720 : 1280;
       const h = asp === "9:16" ? 1280 : 720;
 
-      const prompt = `You are a World-Class Motion Graphics Director (DecodingYT / Vox / Documentary style).
-Generate ONLY a valid, pure JSON blueprint (no markdown, no explanation) for the NEXORA UNIVERSAL MOTION ENGINE v29.
+      const prompt = `You are a World-Class Motion Graphics Director (DecodingYT / Vox / MindDecode style).
+Generate ONLY a valid, pure JSON blueprint (no markdown fences, no commentary) for NEXORA MOTION STUDIO PRO v30.
 
-### CANVAS & STRUCTURE
+### GOLDEN RETENTION RULE (ZERO BOREDOM — 3-SECOND VISUAL PACING)
+- NEVER let the screen stay static for more than 3 seconds!
+- Whenever narration continues over a scene, trigger a KINETIC TYPOGRAPHY beat ("kinetic_text" + "backdrop_blur"), a hand-drawn "cross_out", a "split_wipe", a glowing "svg_path" icon, a "chart"/"counter", or a fast whip-pan ("easeInOutExpo" + "whip" SFX + "light_leak").
+- NEVER use boring bottom subtitles/captions. Use bold centered Kinetic Typography with glowing hero keywords!
+- Use vibrant, rich multi-color palettes (Midnight Indigo + Cyan + Gold, Royal Purple + Coral + Amber, Emerald + Gold) — NEVER flat dull black.
+
+### JSON STRUCTURE
 {
-  "project": { "title": "Story_Title", "width": ${w}, "height": ${h}, "fps": 60, "duration": <total_sec>, "background": "#05060a", "vignette": true },
+  "project": { "title": "MindDecode_Topic", "width": ${w}, "height": ${h}, "fps": 60, "duration": <sec>, "background": "#05070e", "vignette": true, "filmGrain": true, "whipBlur": true },
   "assets": [
-    { "id": "asset_1", "type": "image/video/logo_png", "hint": "Clear instruction of what to upload & exact text inside image", "prompt": "Detailed AI image/video generation prompt matching the exact voiceover" }
+    { "id": "clip_1", "type": "image/video", "hint": "Short instruction", "prompt": "Vibrant realistic cinematic prompt, no text" }
   ],
   "camera": {
-    "x": [ {"t":0,"v":0}, {"t":5,"v":1280,"ease":"easeInOutCubic"} ],
+    "x": [ {"t":0,"v":0}, {"t":4.8,"v":0}, {"t":5.35,"v":1280,"ease":"easeInOutExpo"} ],
     "y": [ {"t":0,"v":0} ],
-    "zoom": [ {"t":0,"v":1}, {"t":4,"v":1.08,"ease":"easeOutCubic"} ],
+    "zoom": [ {"t":0,"v":1}, {"t":4.5,"v":1.07,"ease":"easeOutCubic"} ],
     "shake": [ {"t":0,"v":0} ]
   },
   "voiceover": [
-    { "t": 0.2, "speaker": "narrator", "emotion": "documentary", "text": "Expressive Hindi line in Devanagari Hindi" }
+    { "t": 0.2, "speaker": "narrator", "emotion": "documentary|urgent", "text": "Crisp conversational Hindi in Devanagari" }
   ],
   "sfx": [
-    { "t": 0.2, "type": "hit|whoosh|pop|click|pen|riser|heartbeat|chime|type" }
+    { "t": 0.2, "type": "hit|bass_drop|whoosh|whip|pop|thud|click|pen|paper|riser|coin|clock|shutter|heartbeat|chime|type" }
   ],
   "layers": [ ... ]
 }
 
-### AVAILABLE UNIVERSAL LAYER TYPES (COMBINE FREELY — NO LIMITS!)
-1. "bg_layer" (screenSpace: true, zIndex: -10 to -1): CHANGE BACKGROUND PER SCENE using opacity crossfades!
-   props.style: "tech_grid" | "dot_matrix" | "paper_texture" | "cinematic_gradient" | "radial_radar" | "diagonal_stripes" | "solid" | "media"
-   props: { style, baseColor, accentColor, accentColor2, gridSize, lineColor, assetId, bgBlur, tintOpacity }
-2. "particles" (screenSpace: true, zIndex: -1): props: { count, color: "248,250,252", speed, sizeScale }
-3. "card": props: { w, h, radius, fill, stroke, lineWidth, topAccent, shadow }
-4. "text": props: { text, size, weight, color, align, maxWidth, lineHeight, shadow, glowColor, reveal: "typewriter" }
-5. "highlighter": animated marker sweep via keyframes.progress (0->1). props: { w, h, radius, color, anchor: "left"|"center", glow }
-6. "arrow": curved Bezier arrow via keyframes.progress (0->1). props: { x1, y1, cx, cy, x2, y2, color, lineWidth, headSize, dashed }
-7. "circle": animated ring via keyframes.progress (0->1). props: { r, rx, ry, color, lineWidth }
-8. "chart": animated line graph via keyframes.progress (0->1). props: { w, h, color, areaColor, points: [0..1] }
-9. "bar_chart": animated bar chart via keyframes.progress (0->1). props: { w, h, bars: [{label, value, color, tag}] }
-10. "counter": live number counter via keyframes.value. props: { size, color, prefix, suffix, decimals }
-11. "cursor": animated mouse pointer. props: { clickAt: [localT_seconds] }
-12. "media": displays uploaded image/PNG/logo/video! props: { assetId, w, h, radius, fit: "cover"|"contain", stroke, hint, prompt }
-13. "checklist": animated checklist card via keyframes.activeIndex. props: { w, rowH, items: [...], highlightColor, cardBg, textColor }
-14. "chat_bubble": realistic dark notification/message pop-up. props: { w, h, sender, time, message, accentColor }
-15. "spotlight": darkens outside focus cutout! props: { shape: "rect"|"circle", w, h, r, dimOpacity, borderColor }
-16. "waveform": animated audio visualizer bars. props: { w, h, bars, color }
+### UNIVERSAL LAYER MODIFIERS (WORK ON ANY LAYER — ZERO LIMITS!)
+- parallax: 0.5 (slow background depth), 1.0 (normal), 1.35 (fast foreground depth)
+- blendMode: "screen" | "lighter" | "overlay"
+- voiceReactive: true (pulses glow & micro-scale live with narration volume!)
+- keyframes: { x, y, scale, scaleX, scaleY, rotation, opacity, blur, progress, value, activeIndex }
+- easings: "linear", "easeOutCubic", "easeInOutCubic", "easeOutExpo", "easeInOutExpo", "easeOutBack", "spring", "bounce", "step"
 
-### KEYFRAME RULES
-- Keyframes are relative to each layer's "start" time: keyframes: { x, y, scale, scaleX, scaleY, rotation, opacity, blur, progress, value, activeIndex }
-- Easings: "linear", "easeOutCubic", "easeInOutCubic", "easeOutExpo", "easeOutBack", "spring", "bounce", "step"
-- NEVER use bottom subtitles/captions! Show punchy visual keywords, comparisons, checklists, graphs, and real uploaded media instead.
-- ALWAYS switch "bg_layer" styles smoothly across different scenes (e.g. dark tech_grid -> warm paper_texture -> radial_radar -> cinematic_gradient) so the video feels alive and studio-grade!
+### ALL 19+ LAYER PRIMITIVES
+1. "bg_layer" (screenSpace: true, zIndex: -10..-2): props.style = "cinematic_gradient" | "tech_grid" | "dot_matrix" | "paper_texture" | "radial_radar" | "diagonal_stripes" | "solid" | "media"
+2. "particles" (screenSpace: true, zIndex: -1): glowing bokeh orbs. props: { count, color: "253,224,71", speed, sizeScale }
+3. "kinetic_text": DecodingYT word-by-word masked slide-up! props: { text, highlights: ["₹10L","TRAP"], highlightColor: "#fbbf24", highlightBg: "rgba(244,63,94,0.28)", size: 58, step: 0.22, maxWidth: 960 }
+4. "backdrop_blur" (screenSpace: true): dims/softens behind kinetic text. keyframes.progress (0->1). props: { dimOpacity: 0.62, tintColor: "#040712", glowColor: "#22d3ee" }
+5. "light_leak" (screenSpace: true): cinema transition flash. keyframes.progress (0->1). props: { color1: "#fbbf24", color2: "#22d3ee" }
+6. "svg_path": UNLIMITED vector icons via SVG path string "d"! props: { d, viewBoxSize: 24, size: 110, color: "#fbbf24", fill, lineWidth, pathLength: 120 }
+7. "cross_out": hand-drawn red X or scribble underline! keyframes.progress (0->1). props: { style: "x"|"scribble", w, h, color: "#f43f5e", lineWidth: 7 }
+8. "split_wipe": animated Before/After slider! keyframes.progress (0.15->0.85). props: { w, h, leftLabel, rightLabel, leftAssetId, rightAssetId, leftBg, rightBg, dividerColor }
+9. "group": parent-child container! Move/scale/rotate all "children": [...] together.
+10. "text": props: { text, size, weight, color, gradient: ["#fff","#67e8f9"], reveal: "mask_up"|"typewriter", maxWidth, glowColor }
+11. "card": glassmorphic neon card with auto shimmer sweep! props: { w, h, radius, fill, stroke, topAccent, shimmer: true }
+12. "highlighter": animated marker sweep. props: { w, h, color, anchor: "left"|"center" }
+13. "arrow": curved Bezier arrow. props: { x1, y1, cx, cy, x2, y2, color, lineWidth }
+14. "circle": animated ring. props: { r, rx, ry, color, lineWidth }
+15. "chart": glowing line graph. props: { w, h, color, points: [0..1] }
+16. "bar_chart": animated bar chart. props: { w, h, bars: [{label, value, color, tag}] }
+17. "counter": animated counter (supports ₹). props: { size, color, prefix: "₹", suffix, decimals }
+18. "cursor": animated pointer. props: { clickAt: [localSec] }
+19. "checklist", "chat_bubble", "spotlight", "waveform", "media" (with auto Ken Burns zoom + neon glow).
 
-MY TOPIC / STORY IDEA:
+MY MINDDECODE VIDEO TOPIC:
 [WRITE YOUR TOPIC OR SCRIPT HERE]`;
 
       copyTextBtn(prompt, document.getElementById("btn-copy-master-prompt"));
@@ -2114,243 +3004,282 @@ MY TOPIC / STORY IDEA:
       try {
         const r = await fetch("/api/health");
         const d = await r.json();
-        document.getElementById("sys-status").textContent = d.ok ? "Voice Server Ready (/api/tts)" : "Voice Offline";
+        document.getElementById("sys-status").textContent = d.ok
+          ? `Server Ready (${d.engine || "v30"} • FFmpeg ${d.ffmpeg ? "ON" : "OFF"})`
+          : "Voice Offline";
       } catch {
-        document.getElementById("sys-status").textContent = "Offline Mode (Local Preview Ready)";
+        document.getElementById("sys-status").textContent = "Offline Mode (Local Preview)";
       }
     }
 
     // =========================================================================
-    // 11. 18-SECOND MULTI-BACKGROUND PRO DEMO (3 DIFFERENT BACKGROUNDS!)
+    // 11. 15-SECOND MINDDECODE v30 KINETIC DEMO (3-SECOND PACING SHOWCASE!)
     // =========================================================================
     const DEMO_BLUEPRINT = {
       project: {
-        title: "NEXORA_MULTI_BG_DEMO",
+        title: "MindDecode_v30_Money_Trap_Demo",
         width: 1280,
         height: 720,
         fps: 60,
-        duration: 18.0,
-        background: "#05060a",
-        vignette: true
+        duration: 15.0,
+        background: "#05070e",
+        vignette: true,
+        filmGrain: true,
+        whipBlur: true
       },
-      assets: [
-        {
-          id: "hero_visual",
-          type: "image/video",
-          hint: "Upload any thumbnail, screenshot, or short MP4 clip for Scene 2 Spotlight",
-          prompt: "Dramatic moody dark desk setup with glowing red monitor, 35mm documentary lighting"
-        }
-      ],
+      assets: [],
       camera: {
         x: [
           { t: 0.0, v: 0 },
-          { t: 5.2, v: 0 },
-          { t: 6.1, v: 1280, ease: "easeInOutCubic" },
-          { t: 11.2, v: 1280 },
-          { t: 12.1, v: 2560, ease: "easeInOutCubic" },
-          { t: 18.0, v: 2560 }
+          { t: 4.85, v: 0 },
+          { t: 5.35, v: 1280, ease: "easeInOutExpo" },
+          { t: 9.85, v: 1280 },
+          { t: 10.35, v: 2560, ease: "easeInOutExpo" },
+          { t: 15.0, v: 2560 }
         ],
         y: [{ t: 0, v: 0 }],
         zoom: [
           { t: 0.0, v: 1.0 },
-          { t: 5.0, v: 1.06, ease: "easeOutCubic" },
-          { t: 5.7, v: 0.94, ease: "easeInOutCubic" },
-          { t: 6.3, v: 1.0, ease: "easeOutCubic" },
-          { t: 11.0, v: 1.05, ease: "linear" },
-          { t: 12.1, v: 1.0, ease: "easeOutCubic" },
-          { t: 15.2, v: 1.12, ease: "easeInOutCubic" },
-          { t: 18.0, v: 1.03, ease: "easeOutCubic" }
+          { t: 4.6, v: 1.07, ease: "easeOutCubic" },
+          { t: 5.1, v: 0.94, ease: "easeInOutCubic" },
+          { t: 5.5, v: 1.0, ease: "easeOutCubic" },
+          { t: 9.6, v: 1.06, ease: "linear" },
+          { t: 10.1, v: 0.94, ease: "easeInOutCubic" },
+          { t: 10.5, v: 1.0, ease: "easeOutCubic" },
+          { t: 14.5, v: 1.08, ease: "easeOutCubic" }
         ],
         shake: [
-          { t: 0.0, v: 0 },
-          { t: 14.95, v: 0 },
-          { t: 15.05, v: 6, ease: "step" },
-          { t: 15.45, v: 0, ease: "easeOutCubic" }
+          { t: 0, v: 0 },
+          { t: 7.55, v: 0 },
+          { t: 7.62, v: 7, ease: "step" },
+          { t: 7.95, v: 0, ease: "easeOutCubic" }
         ]
       },
       voiceover: [
-        { t: 0.3, speaker: "narrator", emotion: "documentary", text: "ज़्यादातर वीडियो इसलिए फेल हो जाते हैं क्योंकि उनका विज़ुअल हर सीन में एक जैसा बोरिंग रहता है।" },
-        { t: 6.2, speaker: "narrator", emotion: "documentary", text: "लेकिन जब हर सीन में बैकग्राउंड, चेकलिस्ट और स्पॉटलाइट स्मूथ तरीके से बदलता है, तो दर्शक आख़िर तक जुड़े रहते हैं।" },
-        { t: 12.3, speaker: "narrator", emotion: "urgent", text: "और यही वह सीक्रेट सिस्टम है जो किसी भी चैनल के ग्राफ़ को रॉकेट की तरह ऊपर ले जाता है।" }
+        {
+          t: 0.25,
+          speaker: "narrator",
+          emotion: "documentary",
+          text: "निन्यानवे प्रतिशत लोग इसलिए गरीब नहीं रहते क्योंकि उनकी सैलरी कम है..."
+        },
+        {
+          t: 5.4,
+          speaker: "narrator",
+          emotion: "urgent",
+          text: "बल्कि इसलिए, क्योंकि वे कमाने से पहले ही अपने पैसे गलत आदतों में उड़ा देते हैं!"
+        },
+        {
+          t: 10.5,
+          speaker: "narrator",
+          emotion: "documentary",
+          text: "सिर्फ अपनी सोच बदलकर आप हर महीने बचत को दस गुना बढ़ा सकते हैं।"
+        }
       ],
       sfx: [
-        { t: 0.2, type: "hit" },
-        { t: 1.5, type: "pop" },
-        { t: 1.9, type: "pop" },
-        { t: 2.3, type: "pop" },
-        { t: 5.5, type: "whoosh" },
-        { t: 7.5, type: "pop" },
-        { t: 8.8, type: "click" },
-        { t: 11.5, type: "whoosh" },
-        { t: 14.0, type: "riser" },
-        { t: 15.05, type: "hit" },
-        { t: 15.6, type: "chime" }
+        { t: 0.2, type: "bass_drop" },
+        { t: 0.8, type: "pop" },
+        { t: 1.4, type: "coin" },
+        { t: 2.8, type: "thud" },
+        { t: 4.95, type: "whip" },
+        { t: 5.5, type: "pop" },
+        { t: 7.6, type: "pen" },
+        { t: 7.65, type: "hit" },
+        { t: 9.95, type: "whip" },
+        { t: 10.8, type: "coin" },
+        { t: 13.0, type: "chime" }
       ],
       layers: [
-        // --- DYNAMIC MULTI-STYLE BACKGROUNDS (SMOOTHLY CROSSFADING!) ---
+        // --- VIBRANT MULTI-STYLE BACKGROUNDS ---
         {
-          id: "bg_scene_1", type: "bg_layer", start: 0, end: 6.4, zIndex: -10, screenSpace: true,
-          keyframes: { opacity: [{ t: 0, v: 1 }, { t: 5.4, v: 1 }, { t: 6.3, v: 0, ease: "easeInOutCubic" }] },
-          props: { style: "tech_grid", baseColor: "#05060a", accentColor: "#ef4444", gridSize: 54 }
+          id: "bg_1", type: "bg_layer", start: 0, end: 5.6, zIndex: -10, screenSpace: true,
+          keyframes: { opacity: [{ t: 0, v: 1 }, { t: 4.8, v: 1 }, { t: 5.5, v: 0, ease: "easeInOutCubic" }] },
+          props: { style: "cinematic_gradient", baseColor: "#081024", accentColor: "#22d3ee", accentColor2: "#a855f7" }
         },
         {
-          id: "bg_scene_2", type: "bg_layer", start: 5.4, end: 12.4, zIndex: -9, screenSpace: true,
+          id: "bg_2", type: "bg_layer", start: 4.8, end: 10.6, zIndex: -9, screenSpace: true,
           keyframes: {
             opacity: [
-              { t: 0, v: 0 }, { t: 0.9, v: 1, ease: "easeInOutCubic" },
-              { t: 6.0, v: 1 }, { t: 6.9, v: 0, ease: "easeInOutCubic" }
+              { t: 0, v: 0 }, { t: 0.7, v: 1, ease: "easeInOutCubic" },
+              { t: 5.0, v: 1 }, { t: 5.7, v: 0, ease: "easeInOutCubic" }
             ]
           },
-          props: { style: "paper_texture", baseColor: "#141824", accentColor: "#f59e0b", lineColor: "rgba(248, 250, 252, 0.06)", gridSize: 44 }
+          props: { style: "paper_texture", baseColor: "#1b0b22", accentColor: "#f43f5e", lineColor: "rgba(251,113,133,0.08)" }
         },
         {
-          id: "bg_scene_3", type: "bg_layer", start: 11.4, end: 18.0, zIndex: -8, screenSpace: true,
-          keyframes: { opacity: [{ t: 0, v: 0 }, { t: 0.9, v: 1, ease: "easeInOutCubic" }] },
-          props: { style: "radial_radar", baseColor: "#040b14", accentColor: "#10b981" }
+          id: "bg_3", type: "bg_layer", start: 9.8, end: 15.0, zIndex: -8, screenSpace: true,
+          keyframes: { opacity: [{ t: 0, v: 0 }, { t: 0.7, v: 1, ease: "easeInOutCubic" }] },
+          props: { style: "cinematic_gradient", baseColor: "#04201c", accentColor: "#fbbf24", accentColor2: "#10b981" }
         },
         {
-          id: "ambient_particles", type: "particles", start: 0, end: 18, zIndex: -1, screenSpace: true,
-          props: { count: 42, color: "248, 250, 252", speed: 1.0 }
-        },
-
-        // === SCENE 1 (0s - 6s, X=0): DARK TECH GRID + KINETIC HOOK + 3 SPRING CARDS ===
-        {
-          id: "s1_pill", type: "card", start: 0.15, end: 6.1, zIndex: 5,
-          keyframes: { x: 640, y: [{ t: 0, v: 130 }, { t: 0.6, v: 160, ease: "spring" }], scale: [{ t: 0, v: 0.6 }, { t: 0.6, v: 1, ease: "spring" }] },
-          props: { w: 320, h: 36, radius: 18, fill: "rgba(239, 68, 68, 0.18)", stroke: "#ef4444" }
-        },
-        {
-          id: "s1_pill_txt", type: "text", start: 0.15, end: 6.1, zIndex: 6,
-          keyframes: { x: 640, y: [{ t: 0, v: 130 }, { t: 0.6, v: 160, ease: "spring" }] },
-          props: { text: "DYNAMIC BACKGROUND • ZERO LIMITS", size: 13, weight: 900, color: "#fca5a5" }
-        },
-        {
-          id: "s1_title", type: "text", start: 0.3, end: 6.1, zIndex: 6,
-          keyframes: { x: 640, y: [{ t: 0, v: 290 }, { t: 0.7, v: 250, ease: "easeOutExpo" }], opacity: [{ t: 0, v: 0 }, { t: 0.35, v: 1 }] },
-          props: { text: "WHY VISUAL VARIETY WINS", size: 56, weight: 900, color: "#ffffff", shadow: true }
-        },
-        {
-          id: "s1_hl", type: "highlighter", start: 0.55, end: 6.1, zIndex: 5,
-          keyframes: { x: 640, y: 290, progress: [{ t: 0, v: 0 }, { t: 0.75, v: 1, ease: "easeOutExpo" }] },
-          props: { w: 460, h: 7, radius: 4, color: "#ef4444", anchor: "center", glow: true }
-        },
-        {
-          id: "s1_c1", type: "card", start: 1.5, end: 6.1, zIndex: 7,
-          keyframes: { x: 340, y: [{ t: 0, v: 530 }, { t: 0.65, v: 455, ease: "spring" }], scale: [{ t: 0, v: 0.55 }, { t: 0.65, v: 1, ease: "spring" }] },
-          props: { w: 260, h: 120, radius: 16, fill: "rgba(15, 23, 42, 0.94)", stroke: "#38bdf8", topAccent: "#38bdf8" }
-        },
-        {
-          id: "s1_c1_t", type: "text", start: 1.5, end: 6.1, zIndex: 8,
-          keyframes: { x: 340, y: [{ t: 0, v: 530 }, { t: 0.65, v: 455, ease: "spring" }] },
-          props: { text: "8 BG STYLES", size: 22, weight: 900, color: "#38bdf8" }
-        },
-        {
-          id: "s1_c2", type: "card", start: 1.9, end: 6.1, zIndex: 7,
-          keyframes: { x: 640, y: [{ t: 0, v: 530 }, { t: 0.65, v: 455, ease: "spring" }], scale: [{ t: 0, v: 0.55 }, { t: 0.65, v: 1, ease: "spring" }] },
-          props: { w: 260, h: 120, radius: 16, fill: "rgba(15, 23, 42, 0.94)", stroke: "#f59e0b", topAccent: "#f59e0b" }
-        },
-        {
-          id: "s1_c2_t", type: "text", start: 1.9, end: 6.1, zIndex: 8,
-          keyframes: { x: 640, y: [{ t: 0, v: 530 }, { t: 0.65, v: 455, ease: "spring" }] },
-          props: { text: "16 LAYERS", size: 22, weight: 900, color: "#fbbf24" }
-        },
-        {
-          id: "s1_c3", type: "card", start: 2.3, end: 6.1, zIndex: 7,
-          keyframes: { x: 940, y: [{ t: 0, v: 530 }, { t: 0.65, v: 455, ease: "spring" }], scale: [{ t: 0, v: 0.55 }, { t: 0.65, v: 1, ease: "spring" }] },
-          props: { w: 260, h: 120, radius: 16, fill: "rgba(15, 23, 42, 0.94)", stroke: "#10b981", topAccent: "#10b981" }
-        },
-        {
-          id: "s1_c3_t", type: "text", start: 2.3, end: 6.1, zIndex: 8,
-          keyframes: { x: 940, y: [{ t: 0, v: 530 }, { t: 0.65, v: 455, ease: "spring" }] },
-          props: { text: "STUDIO VOICE", size: 22, weight: 900, color: "#34d399" }
+          id: "bokeh_bg", type: "particles", start: 0, end: 15.0, zIndex: -1, screenSpace: true,
+          props: { count: 48, color: "253, 224, 71", speed: 1.0, sizeScale: 1.3 }
         },
 
-        // === SCENE 2 (5.8s - 12.1s, X=1280): EDITORIAL PAPER BG + CHECKLIST + ASSET SLOT + CURSOR ===
+        // === SCENE 1 (0s - 5s, X=0): VOICE-REACTIVE SVG ICON + KINETIC TYPOGRAPHY + PARALLAX ===
         {
-          id: "s2_checklist", type: "checklist", start: 6.0, end: 12.2, zIndex: 6,
+          id: "s1_svg_badge", type: "svg_path", start: 0.2, end: 5.2, zIndex: 5, parallax: 0.75, voiceReactive: true,
           keyframes: {
-            x: 1620, y: 360,
-            scale: [{ t: 0, v: 0.85 }, { t: 0.6, v: 1, ease: "spring" }],
-            activeIndex: [{ t: 0, v: 0 }, { t: 1.5, v: 1, ease: "step" }, { t: 3.0, v: 2, ease: "step" }, { t: 4.5, v: 3, ease: "step" }]
+            x: 640, y: 175,
+            scale: [{ t: 0, v: 0.4 }, { t: 0.65, v: 1, ease: "spring" }],
+            progress: [{ t: 0, v: 0 }, { t: 1.1, v: 1, ease: "easeOutExpo" }]
           },
           props: {
-            w: 440, rowH: 58, highlightColor: "#ef4444",
-            items: ["01. Dynamic Scene Backgrounds", "02. Exact Asset Checklist", "03. Physics Keyframe Motion", "04. Broadcast Studio Voice"]
+            d: "M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5",
+            viewBoxSize: 24, size: 84, color: "#22d3ee", lineWidth: 2.2, pathLength: 140
           }
         },
         {
-          id: "s2_media", type: "media", start: 6.2, end: 12.2, zIndex: 6,
-          keyframes: { x: 2210, y: 310, scale: [{ t: 0, v: 0.88 }, { t: 0.6, v: 1, ease: "spring" }] },
-          props: { assetId: "hero_visual", w: 480, h: 270, radius: 16, stroke: "#f59e0b" }
-        },
-        {
-          id: "s2_chat", type: "chat_bubble", start: 7.4, end: 12.2, zIndex: 8,
-          keyframes: { x: 2210, y: [{ t: 0, v: 610 }, { t: 0.6, v: 535, ease: "spring" }] },
-          props: { w: 480, h: 120, sender: "YOUTUBE ANALYTICS", time: "LIVE UPDATE", message: "Average View Duration jumped +48%!", accentColor: "#10b981" }
-        },
-        {
-          id: "s2_cursor", type: "cursor", start: 8.0, end: 12.2, zIndex: 15,
+          id: "s1_kinetic_1", type: "kinetic_text", start: 0.35, end: 2.8, zIndex: 7,
           keyframes: {
-            x: [{ t: 0, v: 2450 }, { t: 0.75, v: 2210, ease: "easeInOutCubic" }],
-            y: [{ t: 0, v: 640 }, { t: 0.75, v: 530, ease: "easeInOutCubic" }]
+            x: 640, y: 370,
+            opacity: [{ t: 0, v: 1 }, { t: 2.2, v: 1 }, { t: 2.45, v: 0 }]
           },
-          props: { clickAt: [0.8] }
-        },
-
-        // === SCENE 3 (11.8s - 18.0s, X=2560): RADIAL RADAR BG + BAR CHART + LINE CHART + COUNTER ===
-        {
-          id: "s3_card", type: "card", start: 11.9, end: 18.0, zIndex: 5,
-          keyframes: { x: 3200, y: 360, scale: [{ t: 0, v: 0.9 }, { t: 0.6, v: 1, ease: "spring" }] },
-          props: { w: 940, h: 450, radius: 22, fill: "rgba(9, 14, 24, 0.92)", stroke: "rgba(16, 185, 129, 0.45)" }
-        },
-        {
-          id: "s3_title", type: "text", start: 12.1, end: 18.0, zIndex: 6,
-          keyframes: { x: 3200, y: 185, opacity: [{ t: 0, v: 0 }, { t: 0.35, v: 1 }] },
-          props: { text: "CHANNEL GROWTH TRAJECTORY", size: 24, weight: 900, color: "#f8fafc" }
-        },
-        {
-          id: "s3_bars", type: "bar_chart", start: 12.3, end: 18.0, zIndex: 7,
-          keyframes: { x: 2970, y: 385, progress: [{ t: 0, v: 0 }, { t: 2.0, v: 1, ease: "easeOutCubic" }] },
           props: {
-            w: 360, h: 240,
-            bars: [
-              { label: "OLD APP", value: 0.22, color: "#64748b", tag: "1.2K" },
-              { label: "HYBRID", value: 0.56, color: "#38bdf8", tag: "45K" },
-              { label: "PRO v29", value: 0.94, color: "#10b981", tag: "1.4M" }
-            ]
+            text: "99% PEOPLE STAY BROKE",
+            highlights: ["99%", "BROKE"],
+            highlightColor: "#fbbf24",
+            highlightBg: "rgba(244, 63, 94, 0.28)",
+            size: 62, step: 0.22, maxWidth: 960
           }
         },
         {
-          id: "s3_line", type: "chart", start: 12.6, end: 18.0, zIndex: 7,
-          keyframes: { x: 3430, y: 385, progress: [{ t: 0, v: 0 }, { t: 2.4, v: 1, ease: "easeOutCubic" }] },
-          props: { w: 380, h: 240, color: "#10b981", points: [0.15, 0.22, 0.34, 0.48, 0.65, 0.88, 0.96] }
+          id: "s1_blur_pop", type: "backdrop_blur", start: 2.7, end: 5.0, zIndex: 8, screenSpace: true,
+          keyframes: { progress: [{ t: 0, v: 0 }, { t: 0.25, v: 1 }, { t: 2.0, v: 1 }, { t: 2.3, v: 0 }] },
+          props: { dimOpacity: 0.52, tintColor: "#040816", glowColor: "#fbbf24" }
         },
         {
-          id: "s3_circle", type: "circle", start: 15.0, end: 18.0, zIndex: 9,
-          keyframes: { x: 3615, y: 274, progress: [{ t: 0, v: 0 }, { t: 0.55, v: 1, ease: "easeOutCubic" }] },
-          props: { r: 38, color: "#fbbf24", lineWidth: 4.5 }
+          id: "s1_kinetic_2", type: "kinetic_text", start: 2.8, end: 5.1, zIndex: 9,
+          keyframes: { x: 640, y: 375 },
+          props: {
+            text: "NOT BECAUSE OF LOW SALARY!",
+            highlights: ["NOT", "SALARY!"],
+            highlightColor: "#22d3ee",
+            size: 58, step: 0.20, maxWidth: 1000
+          }
+        },
+
+        // --- CINEMA LIGHT LEAK TRANSITION 1 ---
+        {
+          id: "leak_1", type: "light_leak", start: 4.85, end: 5.55, zIndex: 18, screenSpace: true,
+          keyframes: {
+            progress: [{ t: 0, v: 0 }, { t: 0.7, v: 1, ease: "easeInOutCubic" }],
+            opacity: [{ t: 0, v: 0 }, { t: 0.3, v: 0.9 }, { t: 0.7, v: 0 }]
+          },
+          props: { color1: "#fbbf24", color2: "#f43f5e" }
+        },
+
+        // === SCENE 2 (5s - 10s, X=1280): GROUPED MONEY TRAP CARD + HAND-DRAWN RED CROSS-OUT ===
+        {
+          id: "s2_title", type: "text", start: 5.2, end: 10.2, zIndex: 6,
+          keyframes: {
+            x: 1920, y: 120,
+            progress: [{ t: 0, v: 0 }, { t: 0.65, v: 1, ease: "easeOutExpo" }]
+          },
+          props: {
+            text: "THE HIDDEN MONEY TRAP",
+            size: 48, weight: 900, reveal: "mask_up",
+            gradient: ["#ffffff", "#fda4af"], glowColor: "#f43f5e"
+          }
         },
         {
-          id: "s3_arrow", type: "arrow", start: 15.2, end: 18.0, zIndex: 9,
-          keyframes: { x: 0, y: 0, progress: [{ t: 0, v: 0 }, { t: 0.5, v: 1, ease: "easeOutCubic" }] },
-          props: { x1: 3340, y1: 270, cx: 3465, cy: 225, x2: 3568, y2: 268, color: "#fbbf24", lineWidth: 4 }
+          id: "s2_trap_group", type: "group", start: 5.4, end: 10.2, zIndex: 7,
+          keyframes: {
+            x: 1920,
+            y: [{ t: 0, v: 460 }, { t: 0.65, v: 385, ease: "spring" }],
+            scale: [{ t: 0, v: 0.78 }, { t: 0.65, v: 1, ease: "spring" }]
+          },
+          children: [
+            {
+              id: "g_card", type: "card", start: 0, end: 10, zIndex: 1,
+              props: { w: 680, h: 260, radius: 24, fill: "rgba(24, 12, 34, 0.92)", stroke: "#f43f5e", topAccent: "#fbbf24", shimmer: true }
+            },
+            {
+              id: "g_lbl", type: "text", start: 0.1, end: 10, zIndex: 2,
+              keyframes: { x: 0, y: -55 },
+              props: { text: "IMPULSE SPENDING FIRST", size: 32, weight: 900, color: "#fde68a" }
+            },
+            {
+              id: "g_cnt", type: "counter", start: 0.2, end: 10, zIndex: 2,
+              keyframes: { x: 0, y: 35, value: [{ t: 0, v: 50000 }, { t: 2.0, v: 1200, ease: "easeOutExpo" }] },
+              props: { size: 58, color: "#fb7185", prefix: "₹", suffix: " LEFT" }
+            }
+          ]
         },
         {
-          id: "s3_counter", type: "counter", start: 15.3, end: 18.0, zIndex: 10,
-          keyframes: { x: 3200, y: 265, value: [{ t: 0, v: 10000 }, { t: 1.8, v: 1450000, ease: "easeOutExpo" }] },
-          props: { size: 42, color: "#fbbf24", prefix: "+", suffix: " VIEWS" }
+          id: "s2_cross_x", type: "cross_out", start: 7.6, end: 10.2, zIndex: 10,
+          keyframes: {
+            x: 1920, y: 385,
+            progress: [{ t: 0, v: 0 }, { t: 0.55, v: 1, ease: "easeOutExpo" }]
+          },
+          props: { style: "x", w: 540, h: 190, color: "#f43f5e", lineWidth: 12 }
+        },
+
+        // --- CINEMA LIGHT LEAK TRANSITION 2 ---
+        {
+          id: "leak_2", type: "light_leak", start: 9.85, end: 10.55, zIndex: 18, screenSpace: true,
+          keyframes: {
+            progress: [{ t: 0, v: 0 }, { t: 0.7, v: 1, ease: "easeInOutCubic" }],
+            opacity: [{ t: 0, v: 0 }, { t: 0.3, v: 0.9 }, { t: 0.7, v: 0 }]
+          },
+          props: { color1: "#22d3ee", color2: "#10b981" }
+        },
+
+        // === SCENE 3 (10s - 15s, X=2560): BEFORE/AFTER SPLIT WIPE + 10X COUNTER ===
+        {
+          id: "s3_title", type: "text", start: 10.2, end: 15.0, zIndex: 6,
+          keyframes: {
+            x: 3200, y: 105,
+            progress: [{ t: 0, v: 0 }, { t: 0.6, v: 1, ease: "easeOutExpo" }]
+          },
+          props: {
+            text: "THE 10X MINDSET SHIFT",
+            size: 48, weight: 900, reveal: "mask_up",
+            gradient: ["#ffffff", "#6ee7b7"], glowColor: "#10b981"
+          }
+        },
+        {
+          id: "s3_wipe", type: "split_wipe", start: 10.4, end: 15.0, zIndex: 7,
+          keyframes: {
+            x: 3200, y: 375,
+            scale: [{ t: 0, v: 0.85 }, { t: 0.55, v: 1, ease: "spring" }],
+            progress: [
+              { t: 0.0, v: 0.75 },
+              { t: 0.7, v: 0.75 },
+              { t: 2.3, v: 0.22, ease: "easeInOutCubic" }
+            ]
+          },
+          props: {
+            w: 820, h: 350, radius: 22,
+            leftLabel: "SPEND FIRST", rightLabel: "INVEST FIRST (10X)",
+            leftBg: "#2e0b1a", rightBg: "#06332c",
+            leftColor: "#fda4af", rightColor: "#6ee7b7",
+            dividerColor: "#fbbf24"
+          }
+        },
+        {
+          id: "s3_scribble", type: "cross_out", start: 12.8, end: 15.0, zIndex: 9,
+          keyframes: {
+            x: 3200, y: 615,
+            progress: [{ t: 0, v: 0 }, { t: 0.6, v: 1, ease: "easeOutCubic" }]
+          },
+          props: { style: "scribble", w: 380, color: "#fbbf24", lineWidth: 5, amp: 6 }
+        },
+        {
+          id: "s3_footer", type: "text", start: 12.6, end: 15.0, zIndex: 10,
+          keyframes: { x: 3200, y: 590, opacity: [{ t: 0, v: 0 }, { t: 0.35, v: 1 }] },
+          props: { text: "MINDDECODE • UPGRADE DAILY", size: 22, weight: 900, color: "#fde68a" }
         },
 
         // --- TOP SCREEN-SPACE PROGRESS BAR ---
         {
-          id: "hud_bg", type: "card", start: 0, end: 18, zIndex: 20, screenSpace: true,
-          keyframes: { x: 640, y: 16 },
-          props: { w: 1200, h: 4, radius: 2, fill: "rgba(255,255,255,0.12)", shadow: false }
+          id: "hud_bg", type: "card", start: 0, end: 15, zIndex: 20, screenSpace: true,
+          keyframes: { x: 640, y: 14 },
+          props: { w: 1200, h: 4, radius: 2, fill: "rgba(255,255,255,0.12)", shadow: false, shimmer: false }
         },
         {
-          id: "hud_fill", type: "highlighter", start: 0, end: 18, zIndex: 21, screenSpace: true,
-          keyframes: { x: 40, y: 16, progress: [{ t: 0, v: 0 }, { t: 18, v: 1, ease: "linear" }] },
-          props: { w: 1200, h: 4, radius: 2, color: "#ef4444", glow: true }
+          id: "hud_fill", type: "highlighter", start: 0, end: 15, zIndex: 21, screenSpace: true,
+          keyframes: { x: 40, y: 14, progress: [{ t: 0, v: 0 }, { t: 15, v: 1, ease: "linear" }] },
+          props: { w: 1200, h: 4, radius: 2, color: "#22d3ee", glow: true }
         }
       ]
     };
@@ -2360,7 +3289,7 @@ MY TOPIC / STORY IDEA:
       applyJsonFromEditor();
     }
 
-    // Boot Studio
+    // Boot Studio v30
     checkServerHealth();
     loadDefaultDemo();
   </script>
