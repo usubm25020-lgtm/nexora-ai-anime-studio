@@ -3,80 +3,87 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NEXORA MOTION STUDIO PRO v30 — Unlimited Kinetic Engine</title>
+  <title>NEXORA STUDIO v31 — MindDecode Signature Editorial Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #05070e;
-      --panel: rgba(13, 18, 34, 0.86);
-      --panel-2: rgba(20, 27, 48, 0.9);
-      --border: rgba(148, 163, 184, 0.16);
-      --cyan: #22d3ee;
-      --blue: #3b82f6;
-      --purple: #a855f7;
-      --gold: #fbbf24;
-      --green: #10b981;
-      --red: #f43f5e;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --bg: #08090d;
+      --surface: #0f1118;
+      --surface-2: #151822;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(229, 185, 76, 0.32);
+      --gold: #e5b94c;
+      --gold-soft: rgba(229, 185, 76, 0.14);
+      --crimson: #e11d48;
+      --emerald: #10b981;
+      --slate: #94a3b8;
+      --text: #f4f4f6;
+      --muted: #8b92a5;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background:
-        radial-gradient(circle at 12% 10%, rgba(34, 211, 238, 0.12), transparent 38%),
-        radial-gradient(circle at 88% 15%, rgba(168, 85, 247, 0.12), transparent 40%),
+        radial-gradient(circle at 15% 0%, rgba(229, 185, 76, 0.06), transparent 40%),
+        radial-gradient(circle at 85% 10%, rgba(255, 255, 255, 0.03), transparent 36%),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 12px;
-      line-height: 1.45;
+      padding: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
 
     .app-shell {
-      max-width: 1180px;
+      max-width: 1160px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
 
-    /* TOP STUDIO HEADER */
+    /* EDITORIAL TOP BAR */
     .topbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 12px 16px;
-      background: var(--panel);
-      backdrop-filter: blur(14px);
+      padding: 14px 18px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      border-radius: 14px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
     }
 
-    .brand-dot {
-      width: 12px;
-      height: 12px;
+    .brand-mark {
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
-      background: var(--cyan);
-      box-shadow: 0 0 14px var(--cyan);
+      background: var(--gold);
+      box-shadow: 0 0 12px rgba(229, 185, 76, 0.55);
     }
 
     .brand h1 {
-      font-size: 16px;
-      font-weight: 900;
-      letter-spacing: 0.5px;
-      background: linear-gradient(90deg, #ffffff, #67e8f9, #fbbf24);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--text);
+    }
+    .brand h1 em {
+      font-family: "Playfair Display", Georgia, serif;
+      font-style: italic;
+      font-weight: 600;
+      color: var(--gold);
+      letter-spacing: 0.2px;
     }
 
     .badges {
@@ -87,40 +94,36 @@
     }
 
     .pill {
+      font-family: "JetBrains Mono", monospace;
       font-size: 11px;
-      font-weight: 800;
+      font-weight: 600;
       padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.9);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
       border: 1px solid var(--border);
       color: #cbd5e1;
-      letter-spacing: 0.3px;
     }
-    .pill.cyan { border-color: rgba(34, 211, 238, 0.45); color: #67e8f9; }
-    .pill.gold { border-color: rgba(251, 191, 36, 0.45); color: #fde68a; }
-    .pill.green { border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+    .pill.gold { border-color: var(--border-strong); color: var(--gold); background: var(--gold-soft); }
+    .pill.green { border-color: rgba(16, 185, 129, 0.35); color: #6ee7b7; background: rgba(16, 185, 129, 0.08); }
 
-    /* STAGE CARD */
+    /* PANEL CARDS */
     .card-box {
-      background: var(--panel);
-      backdrop-filter: blur(14px);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+      border-radius: 14px;
+      padding: 16px;
     }
 
     .stage-wrap {
       position: relative;
       width: 100%;
-      background: #02040a;
-      border-radius: 12px;
+      background: #040508;
+      border-radius: 10px;
       overflow: hidden;
-      border: 1px solid rgba(34, 211, 238, 0.22);
+      border: 1px solid var(--border);
       display: flex;
       justify-content: center;
       align-items: center;
-      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.7);
     }
 
     #stage {
@@ -131,7 +134,7 @@
       object-fit: contain;
     }
 
-    /* TIMELINE & TRANSPORT */
+    /* TRANSPORT BAR */
     .transport {
       margin-top: 12px;
       display: flex;
@@ -150,7 +153,7 @@
 
     input[type="range"] {
       width: 100%;
-      accent-color: var(--cyan);
+      accent-color: var(--gold);
       cursor: pointer;
     }
 
@@ -160,13 +163,13 @@
       align-items: center;
       font-size: 11px;
       color: var(--muted);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-family: "JetBrains Mono", monospace;
     }
 
     .voice-meter {
-      width: 72px;
-      height: 6px;
-      background: rgba(255, 255, 255, 0.1);
+      width: 68px;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.08);
       border-radius: 99px;
       overflow: hidden;
       display: inline-block;
@@ -176,7 +179,7 @@
     #voice-meter-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--cyan), var(--gold));
+      background: var(--gold);
       transition: width 0.05s linear;
     }
 
@@ -187,15 +190,16 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 12px;
-      padding-bottom: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
     }
 
     .sec-head h2 {
-      font-size: 14px;
-      font-weight: 900;
-      letter-spacing: 0.4px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
       color: #e2e8f0;
       display: flex;
       align-items: center;
@@ -203,20 +207,29 @@
     }
 
     .step-tag {
-      background: linear-gradient(135deg, var(--cyan), var(--blue));
-      color: #020617;
+      background: var(--gold-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--gold);
+      font-family: "JetBrains Mono", monospace;
       font-size: 10px;
-      font-weight: 900;
+      font-weight: 700;
       padding: 2px 7px;
       border-radius: 6px;
     }
 
-    /* FORM CONTROLS */
+    /* FORM GRID */
     .grid-3 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 10px;
       margin-bottom: 12px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
     }
 
     .field label {
@@ -226,18 +239,19 @@
       color: var(--muted);
       margin-bottom: 5px;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.45px;
     }
 
     .field input,
     .field select,
     textarea {
       width: 100%;
-      background: rgba(5, 8, 18, 0.92);
+      background: #090b10;
       border: 1px solid var(--border);
       color: var(--text);
       padding: 9px 11px;
-      border-radius: 10px;
+      border-radius: 9px;
+      font-family: inherit;
       font-size: 13px;
       outline: none;
       transition: border-color 0.2s;
@@ -246,19 +260,19 @@
     .field input:focus,
     .field select:focus,
     textarea:focus {
-      border-color: var(--cyan);
+      border-color: var(--gold);
     }
 
     #json-editor {
       min-height: 210px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-family: "JetBrains Mono", monospace;
       font-size: 12px;
-      line-height: 1.5;
+      line-height: 1.55;
       resize: vertical;
-      color: #bae6fd;
+      color: #e2e8f0;
     }
 
-    /* BUTTONS */
+    /* EDITORIAL BUTTONS */
     .btn-row {
       display: flex;
       flex-wrap: wrap;
@@ -272,48 +286,59 @@
       justify-content: center;
       gap: 6px;
       padding: 9px 14px;
-      border-radius: 10px;
+      border-radius: 9px;
+      font-family: inherit;
       font-size: 12px;
-      font-weight: 800;
-      border: 1px solid transparent;
+      font-weight: 700;
+      border: 1px solid var(--border);
       cursor: pointer;
-      color: #ffffff;
+      color: var(--text);
+      background: var(--surface-2);
       text-decoration: none;
-      transition: transform 0.12s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.1s ease;
     }
-    .btn:active { transform: scale(0.97); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn:hover { border-color: rgba(255, 255, 255, 0.22); }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
 
-    .btn-play {
-      background: linear-gradient(135deg, #06b6d4, #2563eb);
-      box-shadow: 0 4px 16px rgba(6, 182, 212, 0.35);
+    .btn-gold {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #090a0f;
+      font-weight: 800;
     }
-    .btn-ghost {
-      background: rgba(30, 41, 59, 0.85);
-      border-color: var(--border);
-      color: #e2e8f0;
-    }
-    .btn-amber {
-      background: linear-gradient(135deg, #f59e0b, #ea580c);
-      color: #090d16;
-      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.3);
-    }
-    .btn-purple {
-      background: linear-gradient(135deg, #9333ea, #ec4899);
-      box-shadow: 0 4px 16px rgba(147, 51, 234, 0.35);
-    }
+    .btn-gold:hover { background: #efc65e; border-color: #efc65e; }
+
     .btn-export {
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #022c22;
+      background: #f4f4f6;
+      border-color: #f4f4f6;
+      color: #08090d;
       font-size: 13px;
-      padding: 11px 18px;
-      box-shadow: 0 6px 22px rgba(16, 185, 129, 0.38);
+      font-weight: 800;
+      padding: 11px 20px;
     }
+    .btn-export:hover { background: #ffffff; }
+
     .btn-danger {
-      background: linear-gradient(135deg, #f43f5e, #be123c);
+      background: rgba(225, 29, 72, 0.14);
+      border-color: rgba(225, 29, 72, 0.45);
+      color: #fda4af;
     }
 
-    /* ASSET CHECKLIST GRID */
+    /* API VAULT PANEL */
+    .api-box {
+      background: rgba(229, 185, 76, 0.04);
+      border: 1px solid rgba(229, 185, 76, 0.18);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .api-hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* ASSET CHECKLIST */
     .asset-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -322,40 +347,38 @@
     }
 
     .asset-card {
-      background: var(--panel-2);
-      border: 1px solid rgba(244, 63, 94, 0.38);
-      border-radius: 12px;
-      padding: 10px;
+      background: var(--surface-2);
+      border: 1px solid rgba(225, 29, 72, 0.35);
+      border-radius: 10px;
+      padding: 11px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
     .asset-card.loaded {
-      border-color: rgba(16, 185, 129, 0.55);
-      box-shadow: 0 0 18px rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.48);
     }
     .asset-thumb {
       width: 100%;
       height: 112px;
       object-fit: cover;
-      border-radius: 8px;
-      background: #02040a;
+      border-radius: 7px;
+      background: #040508;
     }
 
-    /* AUDIO UPLOAD STRIP */
     .audio-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 10px;
       margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--border);
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
     }
     .audio-slot {
-      background: rgba(5, 8, 18, 0.72);
+      background: #090b10;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px;
+      padding: 11px;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -364,16 +387,16 @@
     /* PROGRESS & ERRORS */
     .prog-track {
       width: 100%;
-      height: 8px;
-      background: rgba(255, 255, 255, 0.08);
+      height: 6px;
+      background: rgba(255, 255, 255, 0.06);
       border-radius: 99px;
       overflow: hidden;
-      margin: 10px 0 8px;
+      margin: 12px 0 8px;
     }
     #prog-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--cyan), var(--purple), var(--gold));
+      background: linear-gradient(90deg, var(--gold), #f4f4f6);
       transition: width 0.15s ease;
     }
 
@@ -381,12 +404,12 @@
       display: none;
       margin-top: 10px;
       padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(244, 63, 94, 0.14);
-      border: 1px solid rgba(244, 63, 94, 0.45);
+      border-radius: 9px;
+      background: rgba(225, 29, 72, 0.12);
+      border: 1px solid rgba(225, 29, 72, 0.4);
       color: #fda4af;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
       word-break: break-word;
     }
 
@@ -395,23 +418,23 @@
       align-items: center;
       gap: 8px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
       color: #cbd5e1;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       cursor: pointer;
     }
     .toggle-row input {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--green);
+      width: 15px;
+      height: 15px;
+      accent-color: var(--gold);
       cursor: pointer;
     }
 
     #export-result video {
       width: 100%;
       max-height: 360px;
-      margin-top: 10px;
-      border-radius: 12px;
+      margin-top: 12px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: #000;
     }
@@ -422,13 +445,13 @@
     <!-- TOP BAR -->
     <header class="topbar">
       <div class="brand">
-        <span class="brand-dot"></span>
-        <h1>NEXORA MOTION STUDIO PRO v30</h1>
+        <span class="brand-mark"></span>
+        <h1>NEXORA v31 &nbsp;·&nbsp; <em>MindDecode Editorial</em></h1>
       </div>
       <div class="badges">
-        <span class="pill green" id="sys-status">Checking Server...</span>
-        <span class="pill cyan" id="fps-badge">60 FPS GPU</span>
-        <span class="pill gold" id="stage-res-lbl">1280×720</span>
+        <span class="pill green" id="sys-status">Connecting Server...</span>
+        <span class="pill gold" id="fps-badge">60 FPS GPU</span>
+        <span class="pill" id="stage-res-lbl">1280×720</span>
       </div>
     </header>
 
@@ -439,36 +462,74 @@
       </div>
 
       <div class="transport">
-        <button type="button" class="btn btn-play" id="btn-play" onclick="togglePlay()">▶ Play</button>
-        <button type="button" class="btn btn-ghost" onclick="restartPreview()">⏮ Restart</button>
+        <button type="button" class="btn btn-gold" id="btn-play" onclick="togglePlay()">▶ Play</button>
+        <button type="button" class="btn" onclick="restartPreview()">⏮ Restart</button>
 
         <div class="scrubber-wrap">
-          <input type="range" id="scrubber" min="0" max="18" step="0.01" value="0" oninput="onScrub(this.value)" />
+          <input type="range" id="scrubber" min="0" max="15" step="0.01" value="0" oninput="onScrub(this.value)" />
           <div class="meta-row">
-            <span id="time-lbl">00.00 / 18.00s</span>
+            <span id="time-lbl">00.00 / 15.00s</span>
             <span>
               <span id="layer-count">0 Layers</span>
-              <span class="voice-meter" title="Voice-Reactive Glow Level"><span id="voice-meter-fill"></span></span>
+              <span class="voice-meter" title="Voice-Reactive Energy"><span id="voice-meter-fill"></span></span>
             </span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- STEP 1: JSON BLUEPRINT DIRECTOR -->
+    <!-- API KEY & VOICE VAULT (EASY 1-CLICK SAVE FOR SARVAM + HF) -->
     <section class="card-box">
       <div class="sec-head">
-        <h2><span class="step-tag">STEP 1</span> AI Director JSON Blueprint</h2>
+        <h2><span class="step-tag">VOICE VAULT</span> Sarvam AI &amp; Cloning API Settings</h2>
+        <span class="pill gold" id="vault-status">Checking Keys...</span>
+      </div>
+
+      <div class="api-box">
+        <div class="grid-3" style="margin-bottom: 8px;">
+          <div class="field">
+            <label for="inp-sarvam-key">Sarvam AI API Key (Saved Locally)</label>
+            <input type="password" id="inp-sarvam-key" placeholder="Paste sk_... key here" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="inp-hf-token">Hugging Face Token (For Cloning)</label>
+            <input type="password" id="inp-hf-token" placeholder="Paste hf_... token tomorrow" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="proj-speaker">Default Documentary Voice</label>
+            <select id="proj-speaker">
+              <option value="abhilash">Abhilash — Deep Editorial Male (Best)</option>
+              <option value="karun">Karun — Bold &amp; Sharp Male</option>
+              <option value="hitesh">Hitesh — Calm Storyteller Male</option>
+              <option value="anushka">Anushka — Crisp Documentary Female</option>
+              <option value="vidya">Vidya — Warm Narrative Female</option>
+            </select>
+          </div>
+        </div>
+
         <div class="btn-row">
-          <button type="button" class="btn btn-purple" id="btn-copy-master-prompt" onclick="copyMasterDirectorPrompt()">📋 Copy v30 AI Director Prompt</button>
-          <button type="button" class="btn btn-ghost" onclick="loadDefaultDemo()">✨ Load v30 Kinetic Demo</button>
+          <button type="button" class="btn btn-gold" onclick="saveApiVault()">💾 Save API Keys</button>
+          <button type="button" class="btn" onclick="toggleKeyVisibility()">👁 Show / Hide Keys</button>
+          <button type="button" class="btn btn-danger" onclick="clearApiVault()">🗑 Clear Saved Keys</button>
+        </div>
+        <div class="api-hint">Tip: Keys saved here stay privately in your browser (or set SARVAM_API_KEY in Render Environment). Use "Free Preview" while editing visuals to save Sarvam credits!</div>
+      </div>
+    </section>
+
+    <!-- STEP 1: EDITORIAL JSON BLUEPRINT -->
+    <section class="card-box">
+      <div class="sec-head">
+        <h2><span class="step-tag">STEP 1</span> MindDecode Editorial JSON Blueprint</h2>
+        <div class="btn-row">
+          <button type="button" class="btn btn-gold" id="btn-copy-master-prompt" onclick="copyMasterDirectorPrompt()">📋 Copy v31 Editorial Prompt</button>
+          <button type="button" class="btn" onclick="loadDefaultDemo()">✨ Load Signature Demo</button>
         </div>
       </div>
 
       <div class="grid-3">
         <div class="field">
           <label for="proj-title">Video File Name</label>
-          <input type="text" id="proj-title" value="NEXORA_V30_KINETIC" />
+          <input type="text" id="proj-title" value="MindDecode_Editorial_v31" />
         </div>
         <div class="field">
           <label for="proj-aspect">Aspect Ratio</label>
@@ -478,45 +539,46 @@
           </select>
         </div>
         <div class="field">
-          <label for="proj-voice-mode">Studio Voice Engine</label>
+          <label for="proj-voice-mode">Voice Engine Mode</label>
           <select id="proj-voice-mode">
-            <option value="single_storyteller">Broadcast Hindi Storyteller (Energetic +6%)</option>
-            <option value="builtin_multi">Multi-Speaker Hindi (Male + Female)</option>
-            <option value="mute">Mute Auto-TTS (Use Uploaded Voice / Offline)</option>
+            <option value="sarvam_pro">Sarvam AI Pro (Bulbul v2 — Final Render)</option>
+            <option value="auto_switcher">Auto-Switcher (Cloning → Sarvam AI)</option>
+            <option value="edge_preview">Free Preview Voice (0 Credits — Testing)</option>
+            <option value="mute">Mute Auto-TTS (Use Uploaded Voice MP3)</option>
           </select>
         </div>
       </div>
 
-      <textarea id="json-editor" spellcheck="false" placeholder="Paste your NEXORA v30 JSON Blueprint here..."></textarea>
+      <textarea id="json-editor" spellcheck="false" placeholder="Paste your NEXORA v31 Editorial JSON Blueprint here..."></textarea>
       <div class="btn-row" style="margin-top: 10px;">
-        <button type="button" class="btn btn-play" onclick="applyJsonFromEditor()">⚡ Parse & Apply JSON Blueprint</button>
+        <button type="button" class="btn btn-gold" onclick="applyJsonFromEditor()">⚡ Parse &amp; Apply Blueprint</button>
       </div>
       <div class="err-box" id="json-err"></div>
     </section>
 
-    <!-- STEP 2: AUTO ASSET CHECKLIST & AUDIO -->
+    <!-- STEP 2: VISUAL ASSETS & AUDIO -->
     <section class="card-box">
       <div class="sec-head">
-        <h2><span class="step-tag">STEP 2</span> Visual Assets & Audio Tracks</h2>
-        <span class="pill cyan" id="asset-summary">0 Assets Required</span>
+        <h2><span class="step-tag">STEP 2</span> Visual Assets &amp; Audio Tracks</h2>
+        <span class="pill" id="asset-summary">0 Assets Required</span>
       </div>
 
       <div class="asset-grid" id="asset-grid"></div>
 
       <div class="audio-grid">
         <div class="audio-slot">
-          <div style="font-size:12px; font-weight:800; color:#e2e8f0;">🎙 Custom Voiceover MP3 (Optional)</div>
-          <div style="font-size:11px; color:var(--muted);" id="custom-voice-status">Using Built-in Broadcast TTS (or upload your own MP3)</div>
-          <label class="btn btn-ghost" style="margin-top:4px; width:fit-content;">
+          <div style="font-size:12px; font-weight:700; color:var(--text);">🎙 Custom Voiceover MP3 (Optional)</div>
+          <div style="font-size:11px; color:var(--muted);" id="custom-voice-status">Using Sarvam AI Pro (or upload your own studio voice)</div>
+          <label class="btn" style="margin-top:4px; width:fit-content;">
             ⬆ Upload Voice MP3
             <input type="file" accept="audio/*" style="display:none;" onchange="loadCustomVoiceFile(this)" />
           </label>
         </div>
 
         <div class="audio-slot">
-          <div style="font-size:12px; font-weight:800; color:#e2e8f0;">🎵 Background Music MP3 (Auto-Ducked)</div>
-          <div style="font-size:11px; color:var(--muted);" id="bgm-status">Built-in Warm Cinematic Pad Active (or upload custom BGM)</div>
-          <label class="btn btn-ghost" style="margin-top:4px; width:fit-content;">
+          <div style="font-size:12px; font-weight:700; color:var(--text);">🎵 Background Music MP3 (Auto-Ducked)</div>
+          <div style="font-size:11px; color:var(--muted);" id="bgm-status">Built-in Minimal Dark Documentary Pad Active</div>
+          <label class="btn" style="margin-top:4px; width:fit-content;">
             ⬆ Upload BGM MP3
             <input type="file" accept="audio/*" style="display:none;" onchange="loadCustomBgmFile(this)" />
           </label>
@@ -527,16 +589,16 @@
     <!-- STEP 3: STUDIO EXPORT -->
     <section class="card-box">
       <div class="sec-head">
-        <h2><span class="step-tag">STEP 3</span> 60fps Studio Render & YouTube-Ready MP4</h2>
+        <h2><span class="step-tag">STEP 3</span> 60fps Editorial Render &amp; YouTube-Ready MP4</h2>
       </div>
 
       <label class="toggle-row">
         <input type="checkbox" id="chk-fix-mp4" checked />
-        <span>Auto-Fix MP4 via Render FFmpeg (YouTube-Ready Header — No CapCut Needed!)</span>
+        <span>Auto-Fix MP4 via Render FFmpeg (100% YouTube-Ready Header — Zero CapCut)</span>
       </label>
 
       <div class="btn-row">
-        <button type="button" class="btn btn-export" id="btn-export" onclick="exportStudioVideo()">🚀 Render & Download HD Video</button>
+        <button type="button" class="btn btn-export" id="btn-export" onclick="exportStudioVideo()">🚀 Render &amp; Download HD Video</button>
         <button type="button" class="btn btn-danger" id="btn-cancel" style="display:none;" onclick="cancelExport()">✖ Cancel</button>
       </div>
 
@@ -550,8 +612,15 @@
   <script>
     // ==================== PART 1 ENDS HERE — PASTE PART 2 DIRECTLY BELOW ====================
     // =========================================================================
-    // 1. GLOBAL ENGINE STATE, REGISTRIES & VOICE-REACTIVE ANALYSER
+    // 1. GLOBAL ENGINE STATE, API VAULT & VOICE-REACTIVE ANALYSER (v31)
     // =========================================================================
+    const VAULT_KEYS = {
+      sarvam: "nexora_v31_sarvam_key",
+      hf: "nexora_v31_hf_token",
+      speaker: "nexora_v31_speaker"
+    };
+
+    let serverEnvFlags = { sarvam: false, hf: false };
     let blueprint = null;
     let currentTime = 0;
     let isPlaying = false;
@@ -562,14 +631,14 @@
     let liveAnalyser = null;
     let exportAnalyser = null;
     let analyserBuf = new Uint8Array(256);
-    let voiceEnergy = 0; // 0.0 to 1.0 live voice-reactive pulse
+    let voiceEnergy = 0;
     let activeRecorder = null;
     let lastBlobUrl = null;
     let firedSfx = new Set();
     let firedVoice = new Set();
 
     const ASSET_REGISTRY = {};     // { assetId: { type: 'image'|'video', el, url, name } }
-    const VOICE_CACHE = {};        // { cacheKey: AudioBuffer }
+    const VOICE_CACHE = {};        // { cacheKey: AudioBuffer } — prevents double credit usage!
     let customVoiceFile = null;
     let customVoiceBuffer = null;
     let customBgmFile = null;
@@ -578,34 +647,106 @@
     const canvas = document.getElementById("stage");
     const ctx = canvas.getContext("2d");
 
-    // Pre-seeded deterministic particle field for 60fps zero-GC bokeh rendering
-    const PARTICLE_SEED = Array.from({ length: 80 }, (_, i) => ({
+    // Pre-seeded subtle dust/ambient particle field (matte editorial — low distraction)
+    const PARTICLE_SEED = Array.from({ length: 64 }, (_, i) => ({
       x: (Math.sin(i * 78.233 + 1.3) * 0.5 + 0.5),
       y: (Math.cos(i * 45.164 + 0.7) * 0.5 + 0.5),
-      r: 1.2 + (i % 4) * 1.2,
-      vx: ((i % 7) - 3) * 0.0055,
-      vy: -0.007 - (i % 5) * 0.0038,
-      a: 0.16 + (i % 5) * 0.11,
+      r: 0.9 + (i % 3) * 0.85,
+      vx: ((i % 7) - 3) * 0.0032,
+      vy: -0.0045 - (i % 5) * 0.0022,
+      a: 0.10 + (i % 4) * 0.06,
       phase: i * 0.9
     }));
 
-    // Offscreen grain tile for crisp Paper / Cinema Film Grain
+    // Crisp cinema film grain tile
     const GRAIN_TILE = (() => {
       const c = document.createElement("canvas");
-      c.width = 140;
-      c.height = 140;
+      c.width = 160;
+      c.height = 160;
       const g = c.getContext("2d");
-      const img = g.createImageData(140, 140);
+      const img = g.createImageData(160, 160);
       const d = img.data;
-      let seed = 1337;
+      let seed = 4207;
       for (let i = 0; i < d.length; i += 4) {
         seed = (seed * 16807) % 2147483647;
-        const v = (seed & 255);
-        d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 20;
+        const v = seed & 255;
+        d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 16;
       }
       g.putImageData(img, 0, 0);
       return c;
     })();
+
+    // --- API VAULT MANAGEMENT ---
+    function loadApiVault() {
+      try {
+        const sv = localStorage.getItem(VAULT_KEYS.sarvam) || "";
+        const hf = localStorage.getItem(VAULT_KEYS.hf) || "";
+        const sp = localStorage.getItem(VAULT_KEYS.speaker) || "abhilash";
+        document.getElementById("inp-sarvam-key").value = sv;
+        document.getElementById("inp-hf-token").value = hf;
+        document.getElementById("proj-speaker").value = sp;
+      } catch {}
+      refreshVaultBadge();
+    }
+
+    function saveApiVault() {
+      try {
+        const sv = document.getElementById("inp-sarvam-key").value.trim();
+        const hf = document.getElementById("inp-hf-token").value.trim();
+        const sp = document.getElementById("proj-speaker").value;
+        localStorage.setItem(VAULT_KEYS.sarvam, sv);
+        localStorage.setItem(VAULT_KEYS.hf, hf);
+        localStorage.setItem(VAULT_KEYS.speaker, sp);
+        refreshVaultBadge();
+        document.getElementById("status-txt").textContent = "✅ API Keys & Voice preferences saved locally.";
+      } catch (e) {
+        document.getElementById("status-txt").textContent = "⚠️ Could not access browser storage.";
+      }
+    }
+
+    function clearApiVault() {
+      try {
+        localStorage.removeItem(VAULT_KEYS.sarvam);
+        localStorage.removeItem(VAULT_KEYS.hf);
+        document.getElementById("inp-sarvam-key").value = "";
+        document.getElementById("inp-hf-token").value = "";
+      } catch {}
+      refreshVaultBadge();
+      document.getElementById("status-txt").textContent = "🗑 Local API keys cleared.";
+    }
+
+    function toggleKeyVisibility() {
+      ["inp-sarvam-key", "inp-hf-token"].forEach(id => {
+        const el = document.getElementById(id);
+        el.type = el.type === "password" ? "text" : "password";
+      });
+    }
+
+    function getActiveKeys() {
+      return {
+        sarvam: (document.getElementById("inp-sarvam-key")?.value || "").trim(),
+        hf: (document.getElementById("inp-hf-token")?.value || "").trim(),
+        speaker: document.getElementById("proj-speaker")?.value || "abhilash"
+      };
+    }
+
+    function refreshVaultBadge() {
+      const k = getActiveKeys();
+      const hasSv = Boolean(k.sarvam || serverEnvFlags.sarvam);
+      const hasHf = Boolean(k.hf || serverEnvFlags.hf);
+      const badge = document.getElementById("vault-status");
+      if (!badge) return;
+      if (hasSv && hasHf) {
+        badge.textContent = "Sarvam AI + HF Cloning Ready";
+        badge.className = "pill green";
+      } else if (hasSv) {
+        badge.textContent = "Sarvam AI Pro Active";
+        badge.className = "pill green";
+      } else {
+        badge.textContent = "Add Sarvam Key (Free Preview Mode)";
+        badge.className = "pill gold";
+      }
+    }
 
     function sampleVoiceEnergy(playingNow) {
       const node = isExporting ? exportAnalyser : (playingNow ? liveAnalyser : null);
@@ -618,8 +759,8 @@
           sum += v * v;
         }
         const rms = Math.sqrt(sum / analyserBuf.length);
-        const target = Math.min(1, rms * 3.8);
-        voiceEnergy = voiceEnergy * 0.65 + target * 0.35;
+        const target = Math.min(1, rms * 3.4);
+        voiceEnergy = voiceEnergy * 0.70 + target * 0.30;
       } else {
         voiceEnergy *= 0.85;
       }
@@ -629,10 +770,14 @@
     }
 
     // =========================================================================
-    // 2. PHYSICS EASING & UNIVERSAL KEYFRAME INTERPOLATION ENGINE
+    // 2. SNAPPY EDITORIAL PHYSICS EASINGS & KEYFRAME INTERPOLATION
+    //    (Zero cartoonish wobble — crisp After Effects exponential deceleration)
     // =========================================================================
     const EASINGS = {
       linear: t => t,
+      editorial: t => 1 - Math.pow(1 - t, 4), // Signature MindDecode smooth snap
+      easeOutQuart: t => 1 - Math.pow(1 - t, 4),
+      easeOutQuint: t => 1 - Math.pow(1 - t, 5),
       easeInCubic: t => t * t * t,
       easeOutCubic: t => 1 - Math.pow(1 - t, 3),
       easeInOutCubic: t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
@@ -643,20 +788,15 @@
         return t < 0.5 ? Math.pow(2, 20 * t - 10) / 2 : (2 - Math.pow(2, -20 * t + 10)) / 2;
       },
       easeOutBack: t => {
-        const c1 = 1.70158, c3 = c1 + 1;
+        // Subtle editorial overshoot (much cleaner than cartoonish bounce)
+        const c1 = 0.85, c3 = c1 + 1;
         return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
       },
       spring: t => {
+        // Tightly damped luxury spring (critically damped — settles smoothly)
         if (t <= 0) return 0;
         if (t >= 1) return 1;
-        return 1 - Math.exp(-6.2 * t) * Math.cos(12.5 * t);
-      },
-      bounce: t => {
-        const n1 = 7.5625, d1 = 2.75;
-        if (t < 1 / d1) return n1 * t * t;
-        if (t < 2 / d1) return n1 * (t -= 1.5 / d1) * t + 0.75;
-        if (t < 2.5 / d1) return n1 * (t -= 2.25 / d1) * t + 0.9375;
-        return n1 * (t -= 2.625 / d1) * t + 0.984375;
+        return 1 - Math.exp(-8.5 * t) * Math.cos(6.0 * t);
       },
       step: t => (t >= 1 ? 1 : 0)
     };
@@ -675,7 +815,7 @@
         if (t >= a.t && t <= b.t) {
           const span = Math.max(0.0001, b.t - a.t);
           const u = Math.max(0, Math.min(1, (t - a.t) / span));
-          const fn = EASINGS[b.ease || a.ease || "easeOutCubic"] || EASINGS.easeOutCubic;
+          const fn = EASINGS[b.ease || a.ease || "editorial"] || EASINGS.editorial;
           return a.v + (b.v - a.v) * fn(u);
         }
       }
@@ -694,8 +834,12 @@
     }
 
     // =========================================================================
-    // 3. CANVAS GEOMETRY, COLOR, SHIMMER & TYPOGRAPHY UTILITIES
+    // 3. EDITORIAL GEOMETRY, COLOR & SUBTLE LIGHT SWEEP UTILITIES
     // =========================================================================
+    const FONT_SANS = '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    const FONT_SERIF = '"Playfair Display", Georgia, serif';
+    const FONT_MONO = '"JetBrains Mono", ui-monospace, monospace';
+
     function roundRectPath(c, x, y, w, h, r) {
       const rr = Math.max(0, Math.min(r || 0, Math.abs(w) / 2, Math.abs(h) / 2));
       c.beginPath();
@@ -742,24 +886,24 @@
     }
 
     function hexToRgba(hex, alpha) {
-      if (!hex || typeof hex !== "string" || !hex.startsWith("#")) return hex || `rgba(34,211,238,${alpha})`;
+      if (!hex || typeof hex !== "string" || !hex.startsWith("#")) return hex || `rgba(229,185,76,${alpha})`;
       let h = hex.slice(1);
       if (h.length === 3) h = h.split("").map(x => x + x).join("");
       const n = parseInt(h, 16);
       return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
     }
 
-    // Diagonal glass shimmer sweep (runs inside clipped card/button/badge)
-    function drawShimmerSweep(c, ax, ay, w, h, t, period = 3.2) {
+    // Ultra-subtle luxury glass light sweep (never flashy or cartoonish)
+    function drawEditorialShimmer(c, ax, ay, w, h, t, period = 4.5) {
       const phase = (t % period) / period;
-      if (phase > 0.42) return;
-      const u = phase / 0.42;
-      const sweepX = ax - w * 0.45 + u * (w * 1.9);
-      const sw = Math.max(36, w * 0.24);
+      if (phase > 0.34) return;
+      const u = phase / 0.34;
+      const sweepX = ax - w * 0.4 + u * (w * 1.8);
+      const sw = Math.max(30, w * 0.22);
       c.save();
       const grad = c.createLinearGradient(sweepX - sw, ay, sweepX + sw, ay + h);
       grad.addColorStop(0, "rgba(255,255,255,0)");
-      grad.addColorStop(0.5, "rgba(255,255,255,0.22)");
+      grad.addColorStop(0.5, "rgba(255,255,255,0.08)");
       grad.addColorStop(1, "rgba(255,255,255,0)");
       c.fillStyle = grad;
       c.beginPath();
@@ -773,22 +917,27 @@
     }
 
     // =========================================================================
-    // 4. VIBRANT 8-STYLE DYNAMIC BACKGROUND ENGINE (VOICE-REACTIVE LIFT!)
-    // Styles: cinematic_gradient | tech_grid | dot_matrix | paper_texture |
-    //         radial_radar | diagonal_stripes | solid | media
+    // 4. MINDDECODE SIGNATURE MATTE EDITORIAL BACKGROUND ENGINE
+    //    Styles: matte_editorial | warm_paper | architectural_grid | dot_matrix |
+    //            radial_radar | cinematic_gradient | solid | media
     // =========================================================================
     function drawDynamicBackground(c, p, t, localT, W, H) {
-      const style = p.style || "cinematic_gradient";
-      const baseColor = p.baseColor || "#070b18";
-      const accent = p.accentColor || "#22d3ee";
-      const accent2 = p.accentColor2 || "#f43f5e";
-      const vBoost = p.voiceReactive !== false ? voiceEnergy * 0.16 : 0;
+      const style = p.style || "matte_editorial";
+      const baseColor = p.baseColor || "#070910";
+      const accent = p.accentColor || "#E5B94C";
+      const accent2 = p.accentColor2 || "#3B82F6";
+      const vBoost = p.voiceReactive !== false ? voiceEnergy * 0.12 : 0;
 
-      c.fillStyle = baseColor;
+      // 1. Deep Multi-Tone Base
+      const baseGrad = c.createLinearGradient(0, 0, 0, H);
+      baseGrad.addColorStop(0, baseColor);
+      baseGrad.addColorStop(1, "#040509");
+      c.fillStyle = baseGrad;
       c.fillRect(-W, -H, W * 3, H * 3);
 
       if (style === "solid") return;
 
+      // 2. Full-Screen Moody Graded B-Roll (Media Background)
       if (style === "media" && p.assetId && ASSET_REGISTRY[p.assetId]?.el) {
         const asset = ASSET_REGISTRY[p.assetId];
         const el = asset.el;
@@ -796,331 +945,287 @@
         const sh = asset.type === "video" ? el.videoHeight : el.naturalHeight;
         if (sw > 0 && sh > 0) {
           c.save();
-          const kbZoom = 1.0 + Math.min(0.16, localT * (p.zoomSpeed ?? 0.015));
+          const kbZoom = 1.0 + Math.min(0.14, localT * (p.zoomSpeed ?? 0.012));
           const scale = Math.max(W / sw, H / sh) * kbZoom;
-          if (p.bgBlur) c.filter = `blur(${p.bgBlur}px)`;
+          c.filter = `blur(${p.bgBlur ?? 2}px) saturate(${p.saturate ?? 0.88}) contrast(${p.contrast ?? 1.1})`;
           c.drawImage(el, (W - sw * scale) / 2, (H - sh * scale) / 2, sw * scale, sh * scale);
           c.restore();
-          if (p.tintOpacity !== 0) {
-            c.fillStyle = `rgba(5, 8, 18, ${p.tintOpacity ?? 0.42})`;
-            c.fillRect(0, 0, W, H);
-          }
+          c.fillStyle = `rgba(6, 8, 14, ${p.tintOpacity ?? 0.58})`;
+          c.fillRect(0, 0, W, H);
         }
-        return;
-      }
-
-      if (style === "cinematic_gradient") {
-        const mx = W * (0.24 + 0.18 * Math.sin(t * 0.55));
-        const my = H * (0.28 + 0.16 * Math.cos(t * 0.42));
-        const mx2 = W * (0.76 + 0.16 * Math.cos(t * 0.48));
-        const my2 = H * (0.72 + 0.14 * Math.sin(t * 0.52));
-
-        const g1 = c.createRadialGradient(mx, my, 10, mx, my, Math.max(W, H) * 0.74);
-        g1.addColorStop(0, hexToRgba(accent, Math.min(0.85, 0.58 + vBoost)));
-        g1.addColorStop(0.5, hexToRgba(accent, 0.20));
+      } else {
+        // 3. Rich Aurora Studio Mesh Glow (Depth without over-neon)
+        const mx = W * (0.24 + 0.12 * Math.sin(t * 0.42));
+        const my = H * (0.18 + 0.08 * Math.cos(t * 0.35));
+        const g1 = c.createRadialGradient(mx, my, 20, mx, my, Math.max(W, H) * 0.72);
+        g1.addColorStop(0, hexToRgba(accent, Math.min(0.42, 0.26 + vBoost)));
+        g1.addColorStop(0.45, hexToRgba(accent, 0.09));
         g1.addColorStop(1, "rgba(0,0,0,0)");
         c.fillStyle = g1;
         c.fillRect(0, 0, W, H);
 
-        const g2 = c.createRadialGradient(mx2, my2, 10, mx2, my2, Math.max(W, H) * 0.70);
-        g2.addColorStop(0, hexToRgba(accent2, Math.min(0.82, 0.50 + vBoost)));
-        g2.addColorStop(0.5, hexToRgba(accent2, 0.16));
+        const mx2 = W * (0.78 + 0.10 * Math.cos(t * 0.36));
+        const my2 = H * (0.82 + 0.08 * Math.sin(t * 0.32));
+        const g2 = c.createRadialGradient(mx2, my2, 10, mx2, my2, Math.max(W, H) * 0.62);
+        g2.addColorStop(0, hexToRgba(accent2, 0.22 + vBoost * 0.5));
+        g2.addColorStop(0.5, hexToRgba(accent2, 0.06));
         g2.addColorStop(1, "rgba(0,0,0,0)");
         c.fillStyle = g2;
         c.fillRect(0, 0, W, H);
 
-        const g3 = c.createRadialGradient(W * 0.5, H * 0.5, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.55);
-        g3.addColorStop(0, hexToRgba(accent, 0.18 + vBoost * 0.5));
-        g3.addColorStop(1, "rgba(0,0,0,0)");
-        c.fillStyle = g3;
-        c.fillRect(0, 0, W, H);
-        return;
-      }
-
-      if (style === "paper_texture") {
-        const rg = c.createRadialGradient(W * 0.5, H * 0.42, 30, W * 0.5, H * 0.42, Math.max(W, H) * 0.75);
-        rg.addColorStop(0, hexToRgba(accent, 0.24 + vBoost));
-        rg.addColorStop(1, "rgba(0,0,0,0.16)");
-        c.fillStyle = rg;
-        c.fillRect(0, 0, W, H);
-
-        const pat = c.createPattern(GRAIN_TILE, "repeat");
-        if (pat) {
+        // 4. Volumetric Top Studio Spotlight Beams (God Rays)
+        if (p.beams !== false) {
           c.save();
-          const jx = Math.floor(t * 6) % 24;
-          const jy = Math.floor(t * 4) % 24;
-          c.translate(jx, jy);
-          c.fillStyle = pat;
-          c.fillRect(-40, -40, W + 80, H + 80);
+          c.globalCompositeOperation = "screen";
+          const sway = Math.sin(t * 0.45) * 45;
+          const beamGrad = c.createLinearGradient(W * 0.5 + sway, -40, W * 0.5, H * 0.85);
+          beamGrad.addColorStop(0, hexToRgba(accent, 0.18 + vBoost * 0.4));
+          beamGrad.addColorStop(0.55, hexToRgba(accent, 0.04));
+          beamGrad.addColorStop(1, "rgba(0,0,0,0)");
+          c.fillStyle = beamGrad;
+          c.beginPath();
+          c.moveTo(W * 0.32 + sway, -20);
+          c.lineTo(W * 0.68 + sway, -20);
+          c.lineTo(W * 0.92 + sway * 0.4, H);
+          c.lineTo(W * 0.08 + sway * 0.4, H);
+          c.closePath();
+          c.fill();
           c.restore();
         }
-        const step = p.gridSize || 46;
-        c.strokeStyle = p.lineColor || "rgba(148, 163, 184, 0.09)";
-        c.lineWidth = 1;
-        c.beginPath();
-        for (let y = 0; y < H; y += step) { c.moveTo(0, y); c.lineTo(W, y); }
-        c.stroke();
-        return;
-      }
 
-      if (style === "dot_matrix") {
-        const rg = c.createRadialGradient(W * 0.5, H * 0.46, 20, W * 0.5, H * 0.46, Math.max(W, H) * 0.68);
-        rg.addColorStop(0, hexToRgba(accent, 0.34 + vBoost));
-        rg.addColorStop(1, "rgba(0,0,0,0)");
-        c.fillStyle = rg;
-        c.fillRect(0, 0, W, H);
+        // 5. 3D Perspective Studio Floor Grid (Instant 3D Depth!)
+        if (style === "matte_editorial" || style === "studio_3d" || style === "cinematic_gradient") {
+          const horizonY = H * 0.66;
+          c.save();
+          const floorFade = c.createLinearGradient(0, horizonY, 0, H);
+          floorFade.addColorStop(0, "rgba(255,255,255,0)");
+          floorFade.addColorStop(0.35, hexToRgba(accent, 0.14));
+          floorFade.addColorStop(1, hexToRgba(accent, 0.03));
+          c.strokeStyle = floorFade;
+          c.lineWidth = 1;
 
-        const step = p.gridSize || 38;
-        const ox = (t * (p.driftX ?? 12)) % step;
-        const oy = (t * (p.driftY ?? 7)) % step;
-        c.fillStyle = p.lineColor || "rgba(148, 163, 184, 0.25)";
-        for (let x = -step + ox; x < W + step; x += step) {
-          for (let y = -step + oy; y < H + step; y += step) {
+          // Perspective converging lines
+          const cols = 14;
+          for (let i = -cols; i <= cols; i++) {
+            const topX = W * 0.5 + i * 52;
+            const botX = W * 0.5 + i * 240;
             c.beginPath();
-            c.arc(x, y, 1.6, 0, Math.PI * 2);
-            c.fill();
+            c.moveTo(topX, horizonY);
+            c.lineTo(botX, H + 20);
+            c.stroke();
+          }
+
+          // Animated receding horizontal depth lines
+          const rows = 8;
+          const scroll = (t * 0.35) % 1;
+          for (let r = 0; r < rows; r++) {
+            const u = (r + scroll) / rows;
+            const py = horizonY + Math.pow(u, 2.2) * (H - horizonY + 20);
+            c.beginPath();
+            c.moveTo(0, py);
+            c.lineTo(W, py);
+            c.stroke();
+          }
+          c.restore();
+        } else if (style === "warm_paper" || style === "paper_texture") {
+          const pat = c.createPattern(GRAIN_TILE, "repeat");
+          if (pat) {
+            c.save();
+            c.translate(Math.floor(t * 4) % 24, Math.floor(t * 3) % 24);
+            c.fillStyle = pat;
+            c.fillRect(-40, -40, W + 80, H + 80);
+            c.restore();
+          }
+          const step = p.gridSize || 52;
+          c.strokeStyle = p.lineColor || "rgba(255, 255, 255, 0.05)";
+          c.lineWidth = 1;
+          c.beginPath();
+          for (let y = 0; y < H; y += step) { c.moveTo(0, y); c.lineTo(W, y); }
+          c.stroke();
+        } else if (style === "dot_matrix") {
+          const step = p.gridSize || 40;
+          const ox = (t * (p.driftX ?? 6)) % step;
+          const oy = (t * (p.driftY ?? 4)) % step;
+          c.fillStyle = p.lineColor || "rgba(255, 255, 255, 0.16)";
+          for (let x = -step + ox; x < W + step; x += step) {
+            for (let y = -step + oy; y < H + step; y += step) {
+              c.beginPath();
+              c.arc(x, y, 1.3, 0, Math.PI * 2);
+              c.fill();
+            }
+          }
+        } else if (style === "radial_radar") {
+          const cx = W * 0.5, cy = H * 0.5, maxR = Math.max(W, H) * 0.62;
+          c.strokeStyle = p.lineColor || hexToRgba(accent, 0.16);
+          c.lineWidth = 1.1;
+          for (let i = 1; i <= 5; i++) {
+            const r = (i / 5) * maxR + ((t * 18) % (maxR / 5));
+            c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke();
           }
         }
-        return;
       }
 
-      if (style === "radial_radar") {
-        const cx = W * 0.5, cy = H * 0.5;
-        const maxR = Math.max(W, H) * 0.64;
-        const rg = c.createRadialGradient(cx, cy, 10, cx, cy, maxR);
-        rg.addColorStop(0, hexToRgba(accent, 0.30 + vBoost));
-        rg.addColorStop(1, "rgba(0,0,0,0)");
-        c.fillStyle = rg;
-        c.fillRect(0, 0, W, H);
-
-        c.strokeStyle = p.lineColor || hexToRgba(accent, 0.24);
-        c.lineWidth = 1.3;
-        const rings = 6;
-        for (let i = 1; i <= rings; i++) {
-          const r = ((i / rings) * maxR + (t * 28) % (maxR / rings));
-          c.beginPath();
-          c.arc(cx, cy, r, 0, Math.PI * 2);
-          c.stroke();
-        }
-        const ang = (t * 0.9) % (Math.PI * 2);
-        c.strokeStyle = hexToRgba(accent, 0.52);
-        c.lineWidth = 2.2;
-        c.beginPath();
-        c.moveTo(cx, cy);
-        c.lineTo(cx + Math.cos(ang) * maxR, cy + Math.sin(ang) * maxR);
-        c.stroke();
-        return;
+      // 6. Giant Background Watermark Typography (Drifts slowly at 4.5% opacity)
+      if (p.watermark) {
+        c.save();
+        const wmDrift = Math.sin(t * 0.25) * 32;
+        c.font = `800 ${p.watermarkSize || 230}px ${FONT_SANS}`;
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.fillStyle = hexToRgba(p.watermarkColor || "#FFFFFF", p.watermarkOpacity ?? 0.042);
+        c.fillText(String(p.watermark), W * 0.5 + wmDrift, H * 0.52);
+        c.restore();
       }
-
-      if (style === "diagonal_stripes") {
-        const rg = c.createRadialGradient(W * 0.72, H * 0.25, 20, W * 0.72, H * 0.25, Math.max(W, H) * 0.68);
-        rg.addColorStop(0, hexToRgba(accent, 0.36 + vBoost));
-        rg.addColorStop(1, "rgba(0,0,0,0)");
-        c.fillStyle = rg;
-        c.fillRect(0, 0, W, H);
-
-        const step = p.gridSize || 46;
-        const off = (t * 18) % step;
-        c.strokeStyle = p.lineColor || "rgba(148, 163, 184, 0.10)";
-        c.lineWidth = 1.5;
-        c.beginPath();
-        for (let x = -H - step + off; x < W + H; x += step) {
-          c.moveTo(x, 0);
-          c.lineTo(x + H, H);
-        }
-        c.stroke();
-        return;
-      }
-
-      // Default: tech_grid
-      const step = p.gridSize || 52;
-      const ox = (t * (p.driftX ?? 12)) % step;
-      const oy = (t * (p.driftY ?? 8)) % step;
-      const rg = c.createRadialGradient(W * 0.5, H * 0.45, 20, W * 0.5, H * 0.45, Math.max(W, H) * 0.70);
-      rg.addColorStop(0, p.glowColor || hexToRgba(accent, 0.34 + vBoost));
-      rg.addColorStop(1, "rgba(0,0,0,0)");
-      c.fillStyle = rg;
-      c.fillRect(0, 0, W, H);
-
-      c.strokeStyle = p.lineColor || "rgba(148, 163, 184, 0.10)";
-      c.lineWidth = 1;
-      c.beginPath();
-      for (let gx = -step + ox; gx < W + step; gx += step) { c.moveTo(gx, 0); c.lineTo(gx, H); }
-      for (let gy = -step + oy; gy < H + step; gy += step) { c.moveTo(0, gy); c.lineTo(W, gy); }
-      c.stroke();
     }
 
+
     // =========================================================================
-    // 5. PRO 16-SFX SYNTH ENGINE, BROADCAST VOICE RETRY & AUTO-DUCKING MIXER
+    // 5. REFINED DOCUMENTARY SFX ENGINE & SARVAM AI + ZERO-CUTOFF AUDIO MIXER
     // =========================================================================
     function triggerSfx(actx, dest, type, when) {
       if (!actx || !dest) return;
       if (type === "whoosh" || type === "whip") {
-        const dur = type === "whip" ? 0.24 : 0.40;
+        const dur = type === "whip" ? 0.22 : 0.36;
         const buf = actx.createBuffer(1, Math.floor(actx.sampleRate * dur), actx.sampleRate);
         const d = buf.getChannelData(0);
-        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.55;
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.42;
         const src = actx.createBufferSource();
         src.buffer = buf;
         const flt = actx.createBiquadFilter();
-        flt.type = "bandpass"; flt.Q.value = type === "whip" ? 2.4 : 1.7;
-        flt.frequency.setValueAtTime(220, when);
-        flt.frequency.exponentialRampToValueAtTime(type === "whip" ? 2600 : 1650, when + dur * 0.45);
-        flt.frequency.exponentialRampToValueAtTime(260, when + dur);
+        flt.type = "bandpass"; flt.Q.value = 1.8;
+        flt.frequency.setValueAtTime(180, when);
+        flt.frequency.exponentialRampToValueAtTime(type === "whip" ? 1900 : 1200, when + dur * 0.45);
+        flt.frequency.exponentialRampToValueAtTime(220, when + dur);
         const g = actx.createGain();
         g.gain.setValueAtTime(0.001, when);
-        g.gain.linearRampToValueAtTime(type === "whip" ? 0.28 : 0.22, when + dur * 0.35);
+        g.gain.linearRampToValueAtTime(type === "whip" ? 0.22 : 0.16, when + dur * 0.35);
         g.gain.exponentialRampToValueAtTime(0.001, when + dur);
         src.connect(flt); flt.connect(g); g.connect(dest);
         src.start(when); src.stop(when + dur);
-      } else if (type === "pop") {
+      } else if (type === "pop" || type === "tick") {
+        // Crisp editorial micro-pop (never cartoonish)
         const o = actx.createOscillator();
         const g = actx.createGain();
         o.type = "sine";
-        o.frequency.setValueAtTime(280, when);
-        o.frequency.exponentialRampToValueAtTime(680, when + 0.07);
+        o.frequency.setValueAtTime(type === "tick" ? 900 : 320, when);
+        o.frequency.exponentialRampToValueAtTime(type === "tick" ? 420 : 540, when + 0.05);
         g.gain.setValueAtTime(0.001, when);
-        g.gain.linearRampToValueAtTime(0.24, when + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.001, when + 0.12);
+        g.gain.linearRampToValueAtTime(0.15, when + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.001, when + 0.085);
         o.connect(g); g.connect(dest);
-        o.start(when); o.stop(when + 0.14);
+        o.start(when); o.stop(when + 0.10);
       } else if (type === "thud") {
         const o = actx.createOscillator();
         const g = actx.createGain();
-        o.type = "triangle";
-        o.frequency.setValueAtTime(160, when);
-        o.frequency.exponentialRampToValueAtTime(48, when + 0.16);
-        g.gain.setValueAtTime(0.32, when);
-        g.gain.exponentialRampToValueAtTime(0.001, when + 0.18);
+        o.type = "sine";
+        o.frequency.setValueAtTime(135, when);
+        o.frequency.exponentialRampToValueAtTime(42, when + 0.18);
+        g.gain.setValueAtTime(0.28, when);
+        g.gain.exponentialRampToValueAtTime(0.001, when + 0.20);
         o.connect(g); g.connect(dest);
-        o.start(when); o.stop(when + 0.2);
+        o.start(when); o.stop(when + 0.22);
       } else if (type === "click") {
         const o = actx.createOscillator();
         const g = actx.createGain();
         o.type = "triangle";
-        o.frequency.setValueAtTime(1450, when);
-        o.frequency.exponentialRampToValueAtTime(300, when + 0.04);
-        g.gain.setValueAtTime(0.26, when);
-        g.gain.exponentialRampToValueAtTime(0.001, when + 0.05);
+        o.frequency.setValueAtTime(1350, when);
+        o.frequency.exponentialRampToValueAtTime(340, when + 0.035);
+        g.gain.setValueAtTime(0.18, when);
+        g.gain.exponentialRampToValueAtTime(0.001, when + 0.045);
         o.connect(g); g.connect(dest);
-        o.start(when); o.stop(when + 0.06);
+        o.start(when); o.stop(when + 0.055);
       } else if (type === "pen" || type === "paper") {
-        const dur = type === "paper" ? 0.30 : 0.44;
+        const dur = type === "paper" ? 0.28 : 0.38;
         const buf = actx.createBuffer(1, Math.floor(actx.sampleRate * dur), actx.sampleRate);
         const d = buf.getChannelData(0);
-        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.38;
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.30;
         const src = actx.createBufferSource();
         src.buffer = buf;
         const flt = actx.createBiquadFilter();
         flt.type = type === "paper" ? "bandpass" : "highpass";
-        flt.frequency.value = type === "paper" ? 1200 : 1900;
+        flt.frequency.value = type === "paper" ? 1100 : 1800;
         const g = actx.createGain();
         g.gain.setValueAtTime(0.001, when);
-        g.gain.linearRampToValueAtTime(0.18, when + 0.06);
+        g.gain.linearRampToValueAtTime(0.14, when + 0.05);
         g.gain.exponentialRampToValueAtTime(0.001, when + dur);
         src.connect(flt); flt.connect(g); g.connect(dest);
         src.start(when); src.stop(when + dur);
       } else if (type === "hit" || type === "bass_drop") {
-        const dur = type === "bass_drop" ? 0.95 : 0.44;
+        const dur = type === "bass_drop" ? 0.85 : 0.40;
         const o = actx.createOscillator();
         const g = actx.createGain();
         o.type = "sine";
-        o.frequency.setValueAtTime(type === "bass_drop" ? 95 : 120, when);
+        o.frequency.setValueAtTime(type === "bass_drop" ? 88 : 110, when);
         o.frequency.exponentialRampToValueAtTime(28, when + dur * 0.85);
-        g.gain.setValueAtTime(type === "bass_drop" ? 0.55 : 0.44, when);
+        g.gain.setValueAtTime(type === "bass_drop" ? 0.42 : 0.34, when);
         g.gain.exponentialRampToValueAtTime(0.001, when + dur);
         o.connect(g); g.connect(dest);
         o.start(when); o.stop(when + dur + 0.04);
       } else if (type === "riser") {
-        const dur = 1.2;
+        const dur = 1.1;
         const o = actx.createOscillator();
         const g = actx.createGain();
-        o.type = "sawtooth";
-        o.frequency.setValueAtTime(90, when);
-        o.frequency.exponentialRampToValueAtTime(420, when + dur);
+        o.type = "triangle";
+        o.frequency.setValueAtTime(80, when);
+        o.frequency.exponentialRampToValueAtTime(340, when + dur);
         const flt = actx.createBiquadFilter();
         flt.type = "lowpass";
-        flt.frequency.setValueAtTime(220, when);
-        flt.frequency.exponentialRampToValueAtTime(2400, when + dur);
+        flt.frequency.setValueAtTime(200, when);
+        flt.frequency.exponentialRampToValueAtTime(1800, when + dur);
         g.gain.setValueAtTime(0.001, when);
-        g.gain.linearRampToValueAtTime(0.16, when + dur * 0.9);
+        g.gain.linearRampToValueAtTime(0.14, when + dur * 0.9);
         g.gain.exponentialRampToValueAtTime(0.001, when + dur + 0.05);
         o.connect(flt); flt.connect(g); g.connect(dest);
         o.start(when); o.stop(when + dur + 0.08);
       } else if (type === "coin") {
-        // Crisp metallic cash/coin clink for Money Psychology videos
-        [1567.98, 2093.0].forEach((f, idx) => {
+        [1318.5, 1760.0].forEach((f, idx) => {
           const o = actx.createOscillator();
           const g = actx.createGain();
           o.type = "sine";
-          o.frequency.setValueAtTime(f, when + idx * 0.065);
-          g.gain.setValueAtTime(0.001, when + idx * 0.065);
-          g.gain.linearRampToValueAtTime(0.20, when + idx * 0.065 + 0.01);
-          g.gain.exponentialRampToValueAtTime(0.001, when + idx * 0.065 + 0.36);
+          o.frequency.setValueAtTime(f, when + idx * 0.06);
+          g.gain.setValueAtTime(0.001, when + idx * 0.06);
+          g.gain.linearRampToValueAtTime(0.14, when + idx * 0.06 + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.001, when + idx * 0.06 + 0.34);
           o.connect(g); g.connect(dest);
-          o.start(when + idx * 0.065); o.stop(when + idx * 0.065 + 0.38);
+          o.start(when + idx * 0.06); o.stop(when + idx * 0.06 + 0.36);
         });
       } else if (type === "clock") {
-        // Tension clock tick
         const o = actx.createOscillator();
         const g = actx.createGain();
-        o.type = "square";
-        o.frequency.setValueAtTime(1850, when);
-        o.frequency.exponentialRampToValueAtTime(750, when + 0.02);
-        g.gain.setValueAtTime(0.16, when);
-        g.gain.exponentialRampToValueAtTime(0.001, when + 0.03);
+        o.type = "triangle";
+        o.frequency.setValueAtTime(1500, when);
+        o.frequency.exponentialRampToValueAtTime(650, when + 0.018);
+        g.gain.setValueAtTime(0.13, when);
+        g.gain.exponentialRampToValueAtTime(0.001, when + 0.028);
         o.connect(g); g.connect(dest);
-        o.start(when); o.stop(when + 0.035);
+        o.start(when); o.stop(when + 0.032);
       } else if (type === "shutter") {
-        // Camera shutter snap for evidence/proof reveals
-        [0, 0.055].forEach(off => {
-          const buf = actx.createBuffer(1, Math.floor(actx.sampleRate * 0.03), actx.sampleRate);
+        [0, 0.05].forEach(off => {
+          const buf = actx.createBuffer(1, Math.floor(actx.sampleRate * 0.025), actx.sampleRate);
           const d = buf.getChannelData(0);
-          for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.6;
+          for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.45;
           const src = actx.createBufferSource();
           src.buffer = buf;
           const flt = actx.createBiquadFilter();
-          flt.type = "highpass"; flt.frequency.value = 1400;
+          flt.type = "highpass"; flt.frequency.value = 1600;
           const g = actx.createGain();
-          g.gain.setValueAtTime(0.24, when + off);
-          g.gain.exponentialRampToValueAtTime(0.001, when + off + 0.03);
+          g.gain.setValueAtTime(0.18, when + off);
+          g.gain.exponentialRampToValueAtTime(0.001, when + off + 0.025);
           src.connect(flt); flt.connect(g); g.connect(dest);
-          src.start(when + off); src.stop(when + off + 0.035);
-        });
-      } else if (type === "heartbeat") {
-        [0, 0.28].forEach((off, i) => {
-          const o = actx.createOscillator();
-          const g = actx.createGain();
-          o.type = "sine";
-          o.frequency.setValueAtTime(i === 0 ? 68 : 54, when + off);
-          o.frequency.exponentialRampToValueAtTime(30, when + off + 0.22);
-          g.gain.setValueAtTime(0.001, when + off);
-          g.gain.linearRampToValueAtTime(0.36, when + off + 0.03);
-          g.gain.exponentialRampToValueAtTime(0.001, when + off + 0.26);
-          o.connect(g); g.connect(dest);
-          o.start(when + off); o.stop(when + off + 0.28);
+          src.start(when + off); src.stop(when + off + 0.03);
         });
       } else if (type === "chime") {
-        [659.25, 987.77].forEach((f, idx) => {
+        [523.25, 783.99].forEach((f, idx) => {
           const o = actx.createOscillator();
           const g = actx.createGain();
           o.type = "sine";
-          o.frequency.setValueAtTime(f, when + idx * 0.11);
-          g.gain.setValueAtTime(0.001, when + idx * 0.11);
-          g.gain.linearRampToValueAtTime(0.16, when + idx * 0.11 + 0.02);
-          g.gain.exponentialRampToValueAtTime(0.001, when + idx * 0.11 + 0.45);
+          o.frequency.setValueAtTime(f, when + idx * 0.10);
+          g.gain.setValueAtTime(0.001, when + idx * 0.10);
+          g.gain.linearRampToValueAtTime(0.12, when + idx * 0.10 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, when + idx * 0.10 + 0.42);
           o.connect(g); g.connect(dest);
-          o.start(when + idx * 0.11); o.stop(when + idx * 0.11 + 0.48);
+          o.start(when + idx * 0.10); o.stop(when + idx * 0.10 + 0.45);
         });
-      } else if (type === "type") {
-        const o = actx.createOscillator();
-        const g = actx.createGain();
-        o.type = "square";
-        o.frequency.setValueAtTime(980, when);
-        g.gain.setValueAtTime(0.08, when);
-        g.gain.exponentialRampToValueAtTime(0.001, when + 0.025);
-        o.connect(g); g.connect(dest);
-        o.start(when); o.stop(when + 0.03);
       }
     }
 
@@ -1136,35 +1241,48 @@
       const cues = blueprint?.voiceover || [];
       if (customVoiceFile || voiceMode === "mute" || !cues.length) return;
 
+      const keys = getActiveKeys();
+
       for (let i = 0; i < cues.length; i++) {
         const cue = cues[i];
         const txt = String(cue.text || "").trim();
         if (!txt) continue;
-        const sp = cue.speaker || "narrator";
+
+        const sp = cue.speaker && cue.speaker !== "narrator" ? cue.speaker : keys.speaker;
         const emo = cue.emotion || "documentary";
-        const key = `${voiceMode}|${sp}|${emo}|${txt}`;
-        if (VOICE_CACHE[key]) {
-          cue._buffer = VOICE_CACHE[key];
+        const cacheKey = `${voiceMode}|${sp}|${emo}|${txt}`;
+
+        if (VOICE_CACHE[cacheKey]) {
+          cue._buffer = VOICE_CACHE[cacheKey];
           continue;
         }
 
-        document.getElementById("status-txt").textContent = `🎙 Mastering Broadcast Voice (${i + 1}/${cues.length})...`;
+        document.getElementById("status-txt").textContent = `🎙 Generating Studio Voice (${i + 1}/${cues.length})...`;
         document.getElementById("prog-fill").style.width = `${Math.round(((i + 1) / cues.length) * 30)}%`;
 
         let data = null;
         for (let attempt = 1; attempt <= 3; attempt++) {
+          const headers = { "Content-Type": "application/json" };
+          if (keys.sarvam) headers["X-Sarvam-Key"] = keys.sarvam;
+          if (keys.hf) headers["X-HF-Token"] = keys.hf;
+
           const res = await fetch("/api/tts", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text: txt, speaker: sp, voice_mode: voiceMode, emotion: emo })
+            headers,
+            body: JSON.stringify({
+              text: txt,
+              speaker: sp,
+              voice_mode: voiceMode,
+              emotion: emo
+            })
           });
           const rawText = await res.text();
           try {
             data = JSON.parse(rawText);
           } catch {
             if (attempt < 3) {
-              document.getElementById("status-txt").textContent = `⏳ Voice server waking up... Retry ${attempt}/3`;
-              await new Promise(r => setTimeout(r, 2500));
+              document.getElementById("status-txt").textContent = `⏳ Server waking up... Retry ${attempt}/3`;
+              await new Promise(r => setTimeout(r, 2400));
               continue;
             }
             throw new Error(`Voice server returned HTML (HTTP ${res.status}). Render live link use koro.`);
@@ -1175,39 +1293,44 @@
 
         const ab = base64ToArrayBuffer(data.audio_b64);
         const decoded = await actx.decodeAudioData(ab);
-        VOICE_CACHE[key] = decoded;
+        VOICE_CACHE[cacheKey] = decoded;
         cue._buffer = decoded;
+
+        if (data.engine_used) {
+          document.getElementById("status-txt").textContent = `🎙 Voice ${i + 1}/${cues.length} Ready (${data.engine_used})`;
+        }
       }
     }
 
     function startBuiltInAmbientPad(actx, dest, t0, dur, voiceWindows) {
+      // Minimal dark documentary sub-pad (warm, unobtrusive, auto-ducked)
       const padGain = actx.createGain();
-      const baseVol = 0.085;
-      const duckVol = 0.036;
+      const baseVol = 0.065;
+      const duckVol = 0.025;
       padGain.gain.setValueAtTime(baseVol, t0);
 
       for (const vw of voiceWindows) {
-        padGain.gain.setTargetAtTime(duckVol, t0 + Math.max(0, vw.start - 0.1), 0.08);
-        padGain.gain.setTargetAtTime(baseVol, t0 + vw.end + 0.15, 0.2);
+        padGain.gain.setTargetAtTime(duckVol, t0 + Math.max(0, vw.start - 0.1), 0.09);
+        padGain.gain.setTargetAtTime(baseVol, t0 + vw.end + 0.2, 0.22);
       }
-      padGain.gain.setTargetAtTime(0.0001, t0 + Math.max(0.2, dur - 0.8), 0.25);
+      padGain.gain.setTargetAtTime(0.0001, t0 + Math.max(0.2, dur - 0.9), 0.3);
 
       const flt = actx.createBiquadFilter();
       flt.type = "lowpass";
-      flt.frequency.value = 540;
+      flt.frequency.value = 420;
       flt.connect(padGain);
       padGain.connect(dest);
 
-      [65.41, 98.0, 146.83, 164.81].forEach((freq, idx) => {
+      [55.0, 82.41, 110.0, 130.81].forEach((freq, idx) => {
         const osc = actx.createOscillator();
-        osc.type = idx < 2 ? "sine" : "triangle";
+        osc.type = "sine";
         osc.frequency.value = freq;
         const og = actx.createGain();
-        og.gain.value = idx === 0 ? 0.45 : 0.2;
+        og.gain.value = idx === 0 ? 0.42 : 0.18;
         osc.connect(og);
         og.connect(flt);
         osc.start(t0);
-        osc.stop(t0 + dur + 0.4);
+        osc.stop(t0 + dur + 0.5);
       });
     }
 
@@ -1216,7 +1339,6 @@
       const voiceWindows = [];
       let requiredDur = dur;
 
-      // Connect voice bus through AnalyserNode so visuals react to narration volume!
       const voiceBus = actx.createGain();
       voiceBus.gain.value = 1.0;
       if (voiceAnalyserNode) {
@@ -1226,7 +1348,7 @@
         voiceBus.connect(masterBus);
       }
 
-      // 1. Voiceover Track with AUTOMATIC OVERLAP PREVENTION & SAFE TAIL
+      // 1. Voiceover Track with ZERO-OVERLAP & ZERO-CUTOFF TAIL
       if (customVoiceFile) {
         if (!customVoiceBuffer) {
           const ab = await customVoiceFile.arrayBuffer();
@@ -1235,31 +1357,31 @@
         const vSrc = actx.createBufferSource();
         vSrc.buffer = customVoiceBuffer;
         const vGain = actx.createGain();
-        vGain.gain.value = 1.15;
+        vGain.gain.value = 1.12;
         vSrc.connect(vGain); vGain.connect(voiceBus);
         vSrc.start(t0);
-        requiredDur = Math.max(requiredDur, customVoiceBuffer.duration + 1.2);
+        requiredDur = Math.max(requiredDur, customVoiceBuffer.duration + 1.4);
         voiceWindows.push({ start: 0, end: customVoiceBuffer.duration });
       } else if (voiceMode !== "mute" && Array.isArray(blueprint.voiceover)) {
         let lastEnd = 0;
         for (const cue of blueprint.voiceover) {
           if (!cue._buffer) continue;
           const desiredStart = Math.max(0, Number(cue.t || 0));
-          const safeStart = Math.max(desiredStart, lastEnd + 0.22);
+          const safeStart = Math.max(desiredStart, lastEnd + 0.18);
           const vSrc = actx.createBufferSource();
           vSrc.buffer = cue._buffer;
           const vGain = actx.createGain();
-          vGain.gain.value = 1.2;
+          vGain.gain.value = 1.15;
           vSrc.connect(vGain); vGain.connect(voiceBus);
           vSrc.start(t0 + safeStart);
 
           lastEnd = safeStart + cue._buffer.duration;
           voiceWindows.push({ start: safeStart, end: lastEnd });
         }
-        requiredDur = Math.max(requiredDur, lastEnd + 1.4);
+        requiredDur = Math.max(requiredDur, lastEnd + 1.6);
       }
 
-      // 2. BGM Track (Uploaded MP3 OR Built-in Warm Ambient Pad)
+      // 2. BGM Track (Auto-Ducked)
       if (customBgmFile) {
         if (!customBgmBuffer) {
           const ab = await customBgmFile.arrayBuffer();
@@ -1269,21 +1391,21 @@
         bSrc.buffer = customBgmBuffer;
         bSrc.loop = true;
         const bGain = actx.createGain();
-        const baseVol = 0.24;
-        const duckVol = 0.085;
+        const baseVol = 0.22;
+        const duckVol = 0.075;
         bGain.gain.setValueAtTime(baseVol, t0);
         for (const vw of voiceWindows) {
-          bGain.gain.setTargetAtTime(duckVol, t0 + Math.max(0, vw.start - 0.12), 0.08);
-          bGain.gain.setTargetAtTime(baseVol, t0 + vw.end + 0.18, 0.18);
+          bGain.gain.setTargetAtTime(duckVol, t0 + Math.max(0, vw.start - 0.12), 0.09);
+          bGain.gain.setTargetAtTime(baseVol, t0 + vw.end + 0.2, 0.2);
         }
         bSrc.connect(bGain); bGain.connect(masterBus);
         bSrc.start(t0);
-        bSrc.stop(t0 + requiredDur + 0.3);
+        bSrc.stop(t0 + requiredDur + 0.4);
       } else {
         startBuiltInAmbientPad(actx, masterBus, t0, requiredDur, voiceWindows);
       }
 
-      // 3. Synchronized SFX Track
+      // 3. Synchronized Editorial SFX
       (blueprint.sfx || []).forEach(s => {
         if (s.t >= 0 && s.t <= requiredDur) {
           triggerSfx(actx, masterBus, s.type, t0 + s.t);
@@ -1295,7 +1417,7 @@
 
     // ==================== PART 2 ENDS HERE — PASTE PART 3 DIRECTLY BELOW ====================
     // =========================================================================
-    // 6. UNIVERSAL 23-PRIMITIVE MOTION LAYER RENDERER (ZERO LIMITS v30)
+    // 6. MINDDECODE SIGNATURE EDITORIAL LAYER RENDERER (v31 — ZERO OVER-NEON)
     // =========================================================================
     function syncVideoAssetTime(asset, localT, playingNow) {
       if (!asset || asset.type !== "video" || !asset.el) return;
@@ -1349,7 +1471,7 @@
       if (layer.blendMode) c.globalCompositeOperation = layer.blendMode;
       if (tr.blur > 0.2) c.filter = `blur(${tr.blur.toFixed(1)}px)`;
 
-      // 3-Layer Parallax Depth Offset (world-space layers with parallax != 1)
+      // 3-Layer Parallax Depth Offset
       let pxOff = 0, pyOff = 0;
       if (!layer.screenSpace && cam && layer.parallax !== undefined && layer.parallax !== 1) {
         const factor = 1 - layer.parallax;
@@ -1357,10 +1479,10 @@
         pyOff = cam.y * factor;
       }
 
-      // Optional Voice-Reactive Scale Pulse
-      const vrScale = layer.voiceReactive ? (1 + voiceEnergy * (p.voicePulse ?? 0.06)) : 1;
+      // Subtle Voice-Reactive Micro-Presence (refined, never jittery)
+      const vrScale = layer.voiceReactive ? (1 + voiceEnergy * (p.voicePulse ?? 0.03)) : 1;
 
-      // --- FULL-FRAME / SCREEN-COORDINATE SPECIAL LAYERS ---
+      // --- FULL-FRAME / SCREEN-SPACE SPECIAL LAYERS ---
       if (type === "bg_layer") {
         if (p.style === "media" && p.assetId && ASSET_REGISTRY[p.assetId]) {
           syncVideoAssetTime(ASSET_REGISTRY[p.assetId], localT, playingNow);
@@ -1371,14 +1493,13 @@
       }
 
       if (type === "backdrop_blur") {
-        // Smoothly dims & softens everything behind kinetic text pops
-        const dim = (p.dimOpacity ?? 0.56) * Math.max(0, Math.min(1, tr.progress));
-        const tint = p.tintColor || "#040712";
+        const dim = (p.dimOpacity ?? 0.64) * Math.max(0, Math.min(1, tr.progress));
+        const tint = p.tintColor || "#07080c";
         c.fillStyle = hexToRgba(tint, dim);
         c.fillRect(-W, -H, W * 3, H * 3);
         if (p.glowColor) {
-          const rg = c.createRadialGradient(W * 0.5, H * 0.5, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.55);
-          rg.addColorStop(0, hexToRgba(p.glowColor, 0.22 * tr.progress));
+          const rg = c.createRadialGradient(W * 0.5, H * 0.5, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.52);
+          rg.addColorStop(0, hexToRgba(p.glowColor, 0.11 * tr.progress));
           rg.addColorStop(1, "rgba(0,0,0,0)");
           c.fillStyle = rg;
           c.fillRect(0, 0, W, H);
@@ -1388,17 +1509,17 @@
       }
 
       if (type === "light_leak") {
-        // Cinema light leak flash (uses screen/lighter blend mode for rich glow)
+        // Subtle warm cinema optical flare (controlled editorial opacity)
         c.globalCompositeOperation = layer.blendMode || "screen";
-        const col1 = p.color1 || "#fbbf24";
-        const col2 = p.color2 || "#22d3ee";
+        const col1 = p.color1 || "#E5B94C";
+        const col2 = p.color2 || "#F4F4F6";
         const prog = Math.max(0, Math.min(1, tr.progress));
-        const sweepX = W * (-0.2 + prog * 1.4);
-        const sweepY = H * (0.25 + 0.3 * Math.sin(prog * Math.PI));
+        const sweepX = W * (-0.15 + prog * 1.3);
+        const sweepY = H * (0.28 + 0.22 * Math.sin(prog * Math.PI));
 
-        const g1 = c.createRadialGradient(sweepX, sweepY, 10, sweepX, sweepY, Math.max(W, H) * 0.65);
-        g1.addColorStop(0, hexToRgba(col1, 0.72));
-        g1.addColorStop(0.45, hexToRgba(col2, 0.34));
+        const g1 = c.createRadialGradient(sweepX, sweepY, 10, sweepX, sweepY, Math.max(W, H) * 0.58);
+        g1.addColorStop(0, hexToRgba(col1, 0.36));
+        g1.addColorStop(0.45, hexToRgba(col2, 0.14));
         g1.addColorStop(1, "rgba(0,0,0,0)");
         c.fillStyle = g1;
         c.fillRect(0, 0, W, H);
@@ -1408,15 +1529,15 @@
 
       if (type === "spotlight") {
         const shape = p.shape || "rect";
-        const dim = p.dimOpacity ?? 0.72;
-        const borderCol = p.borderColor || "#22d3ee";
+        const dim = p.dimOpacity ?? 0.74;
+        const borderCol = p.borderColor || "#E5B94C";
         const rx = (p.w || 420) * tr.scale * tr.scaleX;
         const ry = (p.h || 220) * tr.scale * tr.scaleY;
         const rad = (p.r || 150) * tr.scale;
         const sxCenter = tr.x + pxOff;
         const syCenter = tr.y + pyOff;
 
-        c.fillStyle = `rgba(3, 5, 12, ${dim})`;
+        c.fillStyle = `rgba(5, 6, 10, ${dim})`;
         c.beginPath();
         c.rect(-W, -H, W * 3, H * 3);
         if (shape === "circle") {
@@ -1425,7 +1546,7 @@
         } else {
           const sx = sxCenter - rx / 2;
           const sy = syCenter - ry / 2;
-          const cr = Math.min(p.radius ?? 16, rx / 2, ry / 2);
+          const cr = Math.min(p.radius ?? 14, rx / 2, ry / 2);
           c.moveTo(sx + cr, sy);
           c.lineTo(sx, sy + cr);
           c.lineTo(sx, sy + ry - cr);
@@ -1440,15 +1561,15 @@
 
         if (p.showBorder !== false) {
           c.strokeStyle = borderCol;
-          c.lineWidth = p.lineWidth || 3.5;
-          c.shadowColor = borderCol;
-          c.shadowBlur = 22;
+          c.lineWidth = p.lineWidth || 1.75;
+          c.shadowColor = hexToRgba(borderCol, 0.35);
+          c.shadowBlur = 12;
           if (shape === "circle") {
             c.beginPath();
             c.arc(sxCenter, syCenter, rad, 0, Math.PI * 2);
             c.stroke();
           } else {
-            roundRectPath(c, sxCenter - rx / 2, syCenter - ry / 2, rx, ry, p.radius ?? 16);
+            roundRectPath(c, sxCenter - rx / 2, syCenter - ry / 2, rx, ry, p.radius ?? 14);
             c.stroke();
           }
         }
@@ -1462,7 +1583,7 @@
       c.scale(tr.scale * tr.scaleX * vrScale, tr.scale * tr.scaleY * vrScale);
 
       switch (type) {
-        // 1. PARENT-CHILD GROUP (After Effects Null Object)
+        // 1. PARENT-CHILD GROUP
         case "group": {
           const children = Array.isArray(layer.children) ? layer.children : [];
           for (const child of children) {
@@ -1471,91 +1592,84 @@
           break;
         }
 
-        // 2. GLOWING BOKEH PARTICLES
+        // 2. SUBTLE AMBIENT DUST MOTES (LOW DISTRACTION)
         case "particles": {
-          const count = Math.min(PARTICLE_SEED.length, p.count || 44);
-          const col = p.color || "253, 224, 71";
-          const speed = p.speed ?? 1.0;
-          const vPulse = 1 + voiceEnergy * 0.35;
+          const count = Math.min(PARTICLE_SEED.length, p.count || 36);
+          const col = p.color || "229, 185, 76";
+          const speed = p.speed ?? 0.75;
+          const vPulse = 1 + voiceEnergy * 0.18;
           for (let i = 0; i < count; i++) {
             const pt = PARTICLE_SEED[i];
             const px = (((pt.x + pt.vx * t * speed) % 1) + 1) % 1 * W;
             const py = (((pt.y + pt.vy * t * speed) % 1) + 1) % 1 * H;
-            const twinkle = 0.55 + 0.45 * Math.sin(t * 2.8 + pt.phase);
-            const rad = pt.r * (p.sizeScale || 1.35) * 2.2 * vPulse;
-            const bg = c.createRadialGradient(px, py, 0, px, py, rad * 2.4);
-            bg.addColorStop(0, `rgba(${col}, ${(pt.a * twinkle * 1.4).toFixed(3)})`);
-            bg.addColorStop(0.5, `rgba(${col}, ${(pt.a * twinkle * 0.45).toFixed(3)})`);
-            bg.addColorStop(1, "rgba(0,0,0,0)");
-            c.fillStyle = bg;
+            const twinkle = 0.5 + 0.5 * Math.sin(t * 1.9 + pt.phase);
+            const rad = pt.r * (p.sizeScale || 1.1) * 1.6 * vPulse;
+            c.fillStyle = `rgba(${col}, ${(pt.a * twinkle).toFixed(3)})`;
             c.beginPath();
-            c.arc(px, py, rad * 2.4, 0, Math.PI * 2);
+            c.arc(px, py, rad, 0, Math.PI * 2);
             c.fill();
           }
           break;
         }
 
-        // 3. GLASSMORPHIC NEON CARD WITH SHIMMER SWEEP
+        // 3. ULTRA-THIN 1PX FROSTED GLASS / MATTE EDITORIAL CARD
         case "card": {
-          const w = p.w || 320;
-          const h = p.h || 160;
-          const r = p.radius ?? 16;
+          const w = p.w || 360;
+          const h = p.h || 180;
+          const r = p.radius ?? 14;
           const ax = p.anchor === "tl" ? 0 : -w / 2;
           const ay = p.anchor === "tl" ? 0 : -h / 2;
-          const glowCol = p.glowColor || p.topAccent || p.stroke;
 
-          const floatY = (p.float !== false && h > 20) ? Math.sin(t * 2.1 + (layer.zIndex || 0)) * 3.5 : 0;
-          c.translate(0, floatY);
-
+          // Deep soft drop shadow (no loud neon aura)
           if (p.shadow !== false) {
-            c.shadowColor = glowCol ? hexToRgba(glowCol, 0.48 + voiceEnergy * 0.2) : (p.shadowColor || "rgba(0,0,0,0.65)");
-            c.shadowBlur = glowCol ? 36 : (p.shadowBlur ?? 32);
-            c.shadowOffsetY = glowCol ? 0 : (p.shadowY ?? 12);
+            c.shadowColor = p.shadowColor || "rgba(0, 0, 0, 0.55)";
+            c.shadowBlur = p.shadowBlur ?? 36;
+            c.shadowOffsetY = p.shadowY ?? 14;
           }
           roundRectPath(c, ax, ay, w, h, r);
-          c.fillStyle = p.fill || "rgba(15, 23, 42, 0.92)";
+          c.fillStyle = p.fill || "rgba(15, 17, 24, 0.90)";
           c.fill();
           c.shadowBlur = 0;
           c.shadowOffsetY = 0;
 
-          if (h > 30) {
+          if (h > 24) {
             c.save();
             roundRectPath(c, ax, ay, w, h, r);
             c.clip();
-            const sheen = c.createLinearGradient(ax, ay, ax, ay + h * 0.55);
-            sheen.addColorStop(0, "rgba(255, 255, 255, 0.12)");
+
+            // Subtle top glass edge highlight
+            const sheen = c.createLinearGradient(ax, ay, ax, ay + h * 0.45);
+            sheen.addColorStop(0, "rgba(255, 255, 255, 0.055)");
             sheen.addColorStop(1, "rgba(255, 255, 255, 0.0)");
             c.fillStyle = sheen;
-            c.fillRect(ax, ay, w, h * 0.55);
+            c.fillRect(ax, ay, w, h * 0.45);
 
             if (p.shimmer !== false) {
-              drawShimmerSweep(c, ax, ay, w, h, t + (layer.zIndex || 0) * 0.7, p.shimmerPeriod || 3.4);
+              drawEditorialShimmer(c, ax, ay, w, h, t + (layer.zIndex || 0) * 0.6, p.shimmerPeriod || 4.8);
             }
             if (p.topAccent) {
               c.fillStyle = p.topAccent;
-              c.fillRect(ax, ay, w, p.topAccentHeight || 5);
+              c.fillRect(ax, ay, w, p.topAccentHeight || 2.5);
             }
             c.restore();
           }
 
-          if (p.stroke) {
-            roundRectPath(c, ax, ay, w, h, r);
-            c.strokeStyle = p.stroke;
-            c.lineWidth = p.lineWidth || 2;
-            c.shadowColor = p.stroke;
-            c.shadowBlur = 14 + voiceEnergy * 10;
-            c.stroke();
-            c.shadowBlur = 0;
-          }
+          // Crisp 1px architectural hairline border
+          roundRectPath(c, ax, ay, w, h, r);
+          c.strokeStyle = p.stroke || "rgba(255, 255, 255, 0.11)";
+          c.lineWidth = p.lineWidth || 1.2;
+          c.stroke();
           break;
         }
 
-        // 4. PRO TEXT (SUPPORTS MASKED SLIDE-UP, TYPEWRITER & GRADIENT GLOW)
+        // 4. EDITORIAL TYPOGRAPHY (PLUS JAKARTA SANS + PLAYFAIR ITALIC + BLUR-UP)
         case "text": {
-          const weight = p.weight || 800;
-          const size = p.size || 42;
-          const family = p.font || '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-          c.font = `${weight} ${size}px ${family}`;
+          const weight = p.weight || 700;
+          const size = p.size || 40;
+          const isSerif = p.serif === true;
+          const isItalic = p.italic === true || isSerif;
+          const family = p.font || (isSerif ? FONT_SERIF : (p.mono ? FONT_MONO : FONT_SANS));
+          c.font = `${isItalic ? "italic " : ""}${weight} ${size}px ${family}`;
           c.textAlign = p.align || "center";
           c.textBaseline = p.baseline || "middle";
 
@@ -1566,74 +1680,76 @@
           }
 
           const lines = p.maxWidth ? wrapText(c, txt, p.maxWidth) : [txt];
-          const lh = p.lineHeight || size * 1.25;
+          const lh = p.lineHeight || size * 1.28;
           const totalH = lines.length * lh;
 
-          // Masked Slide-Up Reveal (After Effects style!)
-          if (p.reveal === "mask_up") {
-            const prog = EASINGS.easeOutExpo(Math.max(0, Math.min(1, tr.progress)));
+          const isMaskOrBlur = p.reveal === "mask_up" || p.reveal === "blur_up";
+          if (isMaskOrBlur) {
+            const prog = EASINGS.easeOutQuart(Math.max(0, Math.min(1, tr.progress)));
             c.save();
-            c.beginPath();
-            c.rect(-W, -totalH * 0.65, W * 2, totalH * 1.3);
-            c.clip();
-            c.translate(0, (1 - prog) * (totalH * 0.95));
+            if (p.reveal === "mask_up") {
+              c.beginPath();
+              c.rect(-W, -totalH * 0.7, W * 2, totalH * 1.4);
+              c.clip();
+            } else {
+              const bPx = (1 - prog) * 10;
+              if (bPx > 0.25) c.filter = `blur(${bPx.toFixed(1)}px)`;
+              c.globalAlpha *= Math.min(1, prog * 1.4);
+            }
+            c.translate(0, (1 - prog) * (size * 0.55));
           }
 
-          const autoGlow = p.glowColor || (size >= 34 ? (p.color && p.color !== "#ffffff" ? p.color : "#38bdf8") : null);
-          if (autoGlow) {
-            c.shadowColor = hexToRgba(autoGlow, 0.65);
-            c.shadowBlur = p.glowBlur ?? 24;
-          } else if (p.shadow) {
-            c.shadowColor = p.shadowColor || "rgba(0,0,0,0.88)";
-            c.shadowBlur = p.shadowBlur ?? 16;
+          if (p.shadow !== false) {
+            c.shadowColor = p.shadowColor || "rgba(0, 0, 0, 0.65)";
+            c.shadowBlur = p.shadowBlur ?? 14;
             c.shadowOffsetY = p.shadowY ?? 3;
           }
 
           if (p.gradient && Array.isArray(p.gradient) && p.gradient.length >= 2) {
-            const tg = c.createLinearGradient(0, -size * 0.65, 0, size * 0.65);
+            const tg = c.createLinearGradient(0, -size * 0.6, 0, size * 0.6);
             tg.addColorStop(0, p.gradient[0]);
             tg.addColorStop(1, p.gradient[1]);
             c.fillStyle = tg;
-          } else if (size >= 36 && (!p.color || p.color === "#ffffff")) {
-            const tg = c.createLinearGradient(0, -size * 0.6, 0, size * 0.6);
-            tg.addColorStop(0, "#ffffff");
-            tg.addColorStop(1, "#bae6fd");
-            c.fillStyle = tg;
           } else {
-            c.fillStyle = p.color || "#ffffff";
+            c.fillStyle = p.color || "#F4F4F6";
           }
 
           const sy = -((lines.length - 1) * lh) / 2;
           lines.forEach((l, i) => {
             if (p.strokeColor) {
               c.strokeStyle = p.strokeColor;
-              c.lineWidth = p.strokeWidth || 4;
+              c.lineWidth = p.strokeWidth || 2.5;
               c.strokeText(l, 0, sy + i * lh);
             }
             c.fillText(l, 0, sy + i * lh);
           });
 
-          if (p.reveal === "mask_up") c.restore();
+          if (isMaskOrBlur) c.restore();
           break;
         }
 
-        // 5. KINETIC TYPOGRAPHY (DECODINGYT WORD-BY-WORD BEAT SYNC + HERO KEYWORDS)
+        // 5. MINDDECODE SIGNATURE KINETIC TYPOGRAPHY (BLUR-TO-SHARP + PLAYFAIR ITALIC HERO WORDS)
         case "kinetic_text": {
-          // props.words: [{ text, t: localSec, color?, size?, highlightBg?, scale? }, ...]
-          // OR simple props.text + props.step (auto-splits words across beat intervals!)
           const baseSize = p.size || 54;
-          const weight = p.weight || 900;
-          const family = p.font || '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-          const maxW = p.maxWidth || 980;
+          const weight = p.weight || 700;
+          const maxW = p.maxWidth || 960;
           const gapX = p.wordGap ?? 18;
-          const lineGap = p.lineHeight || baseSize * 1.32;
+          const lineGap = p.lineHeight || baseSize * 1.38;
+          const useEditorialSerif = p.serifHighlights !== false;
 
           let wordObjs = [];
           if (Array.isArray(p.words) && p.words.length) {
             wordObjs = p.words.map((w, idx) =>
               typeof w === "string"
-                ? { text: w, t: idx * (p.step || 0.24) }
-                : { text: w.text || "", t: w.t ?? idx * (p.step || 0.24), color: w.color, size: w.size, highlightBg: w.highlightBg, glow: w.glow }
+                ? { text: w, t: idx * (p.step || 0.22), isHero: false }
+                : {
+                    text: w.text || "",
+                    t: w.t ?? idx * (p.step || 0.22),
+                    color: w.color,
+                    size: w.size,
+                    isHero: Boolean(w.hero || w.serif || w.color),
+                    underline: Boolean(w.underline)
+                  }
             );
           } else {
             const parts = String(p.text || "").split(/\s+/).filter(Boolean);
@@ -1644,28 +1760,31 @@
               return {
                 text: w,
                 t: idx * (p.step || 0.22),
-                color: isHero ? (p.highlightColor || "#fbbf24") : (p.color || "#ffffff"),
-                size: isHero ? Math.round(baseSize * 1.16) : baseSize,
-                highlightBg: isHero ? p.highlightBg : null,
-                glow: isHero ? (p.highlightColor || "#fbbf24") : (p.glowColor || "#38bdf8")
+                color: isHero ? (p.highlightColor || "#E5B94C") : (p.color || "#F4F4F6"),
+                size: isHero ? Math.round(baseSize * 1.08) : baseSize,
+                isHero,
+                underline: isHero && p.underlineHighlights === true
               };
             });
           }
 
-          // Measure & wrap into centered rows
+          // Measure & wrap into balanced centered rows
           const rows = [];
           let curRow = [];
           let curW = 0;
           for (const wo of wordObjs) {
             const sz = wo.size || baseSize;
-            c.font = `${weight} ${sz}px ${family}`;
-            const mw = c.measureText(wo.text).width + (wo.highlightBg ? 24 : 0);
+            const fontStr = (wo.isHero && useEditorialSerif)
+              ? `italic 700 ${sz}px ${FONT_SERIF}`
+              : `${weight} ${sz}px ${FONT_SANS}`;
+            c.font = fontStr;
+            const mw = c.measureText(wo.text).width + (wo.isHero && useEditorialSerif ? 8 : 0);
             if (curRow.length && curW + gapX + mw > maxW) {
               rows.push({ items: curRow, width: curW });
               curRow = [];
               curW = 0;
             }
-            curRow.push({ ...wo, sz, mw });
+            curRow.push({ ...wo, sz, mw, fontStr });
             curW += (curRow.length > 1 ? gapX : 0) + mw;
           }
           if (curRow.length) rows.push({ items: curRow, width: curW });
@@ -1682,87 +1801,77 @@
               cursorX += item.mw + gapX;
               if (dt < 0) return;
 
-              const animDur = p.animDur || 0.34;
+              const animDur = p.animDur || 0.42;
               const u = Math.max(0, Math.min(1, dt / animDur));
-              const springU = EASINGS.spring(u);
-              const expoU = EASINGS.easeOutExpo(u);
+              const easeU = EASINGS.easeOutQuart(u);
 
               c.save();
               c.translate(cx, rowY);
 
-              // Masked Slide-Up + Micro-Scale Pop
-              c.beginPath();
-              c.rect(-item.mw * 0.75, -item.sz * 0.85, item.mw * 1.5, item.sz * 1.7);
-              c.clip();
+              // Signature Blur-to-Sharp Glide Reveal (zero bounce!)
+              const blurPx = (1 - easeU) * 11;
+              if (blurPx > 0.3) c.filter = `blur(${blurPx.toFixed(1)}px)`;
 
-              c.globalAlpha *= Math.min(1, u * 2.5);
-              c.translate(0, (1 - expoU) * (item.sz * 0.85));
-              const sc = 0.84 + 0.16 * springU;
+              c.globalAlpha *= Math.min(1, easeU * 1.35);
+              c.translate(0, (1 - easeU) * 24);
+              const sc = 0.96 + 0.04 * easeU;
               c.scale(sc, sc);
 
-              if (item.highlightBg) {
-                roundRectPath(c, -item.mw / 2, -item.sz * 0.56, item.mw, item.sz * 1.12, 10);
-                c.fillStyle = item.highlightBg;
-                c.fill();
-              }
-
-              c.font = `${weight} ${item.sz}px ${family}`;
+              c.font = item.fontStr;
               c.textAlign = "center";
               c.textBaseline = "middle";
-              c.shadowColor = hexToRgba(item.glow || "#38bdf8", 0.72);
-              c.shadowBlur = 22;
 
-              if (!item.color || item.color === "#ffffff") {
-                const tg = c.createLinearGradient(0, -item.sz * 0.55, 0, item.sz * 0.55);
-                tg.addColorStop(0, "#ffffff");
-                tg.addColorStop(1, "#e0f2fe");
-                c.fillStyle = tg;
-              } else {
-                c.fillStyle = item.color;
-              }
+              // Subtle editorial drop shadow (crisp legibility, never blurry neon)
+              c.shadowColor = item.isHero ? hexToRgba(item.color || "#E5B94C", 0.28) : "rgba(0,0,0,0.65)";
+              c.shadowBlur = item.isHero ? 16 : 10;
+              c.shadowOffsetY = 3;
+
+              c.fillStyle = item.color || "#F4F4F6";
               c.fillText(item.text, 0, 0);
+
+              if (item.underline) {
+                const ulW = item.mw * easeU;
+                c.shadowBlur = 0;
+                c.fillStyle = item.color || "#E5B94C";
+                c.fillRect(-ulW / 2, item.sz * 0.56, ulW, 2.5);
+              }
               c.restore();
             });
           });
           break;
         }
 
-        // 6. ANIMATED HIGHLIGHTER
+        // 6. REFINED EDITORIAL HIGHLIGHTER / ACCENT BAR
         case "highlighter": {
           const fullW = p.w || 320;
           const w = fullW * Math.max(0, Math.min(1, tr.progress));
-          const h = p.h || 38;
-          const r = p.radius ?? 6;
+          const h = p.h || 32;
+          const r = p.radius ?? 4;
           if (w > 1) {
             const ax = p.anchor === "center" ? -fullW / 2 : 0;
-            if (p.glow !== false) {
-              c.shadowColor = p.color || "#fbbf24";
-              c.shadowBlur = 18;
-            }
             roundRectPath(c, ax, -h / 2, w, h, r);
-            c.fillStyle = p.color || "rgba(251, 191, 36, 0.36)";
+            c.fillStyle = p.color || "rgba(229, 185, 76, 0.26)";
             c.fill();
           }
           break;
         }
 
-        // 7. CURVED BEZIER ARROW
+        // 7. CLEAN BEZIER ARROW
         case "arrow": {
           const prog = Math.max(0, Math.min(1, tr.progress));
           if (prog <= 0.01) break;
           const p0 = { x: p.x1 || 0, y: p.y1 || 0 };
           const p1 = {
             x: p.cx ?? ((p.x1 || 0) + (p.x2 || 160)) / 2,
-            y: p.cy ?? ((p.y1 || 0) + (p.y2 || 0)) / 2 - 65
+            y: p.cy ?? ((p.y1 || 0) + (p.y2 || 0)) / 2 - 55
           };
           const p2 = { x: p.x2 || 160, y: p.y2 || 0 };
-          const col = p.color || "#fbbf24";
+          const col = p.color || "#E5B94C";
 
           c.strokeStyle = col;
-          c.lineWidth = p.lineWidth || 5;
+          c.lineWidth = p.lineWidth || 2.8;
           c.lineCap = "round";
-          if (p.dashed) c.setLineDash([12, 8]);
-          if (p.glow !== false) { c.shadowColor = col; c.shadowBlur = 16; }
+          if (p.dashed) c.setLineDash([8, 6]);
 
           const steps = 44;
           const maxI = Math.max(1, Math.floor(steps * prog));
@@ -1777,7 +1886,7 @@
 
           const tip = evalQuadBezier(p0, p1, p2, maxI / steps);
           const ang = evalQuadTangent(p0, p1, p2, maxI / steps);
-          const headLen = p.headSize || 16;
+          const headLen = p.headSize || 12;
           c.fillStyle = col;
           c.beginPath();
           c.moveTo(tip.x, tip.y);
@@ -1788,36 +1897,33 @@
           break;
         }
 
-        // 8. ANIMATED RING / CIRCLE
+        // 8. MINIMAL EDITORIAL RING / CALLOUT CIRCLE
         case "circle": {
           const prog = Math.max(0, Math.min(1, tr.progress));
           if (prog <= 0.01) break;
-          const rx = p.rx || p.r || 60;
-          const ry = p.ry || p.r || 60;
-          const col = p.color || "#fbbf24";
+          const rx = p.rx || p.r || 54;
+          const ry = p.ry || p.r || 54;
+          const col = p.color || "#E5B94C";
           c.strokeStyle = col;
-          c.lineWidth = p.lineWidth || 5;
+          c.lineWidth = p.lineWidth || 3;
           c.lineCap = "round";
-          if (p.glow !== false) { c.shadowColor = col; c.shadowBlur = 18; }
           c.beginPath();
           c.ellipse(0, 0, rx, ry, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog);
           c.stroke();
           break;
         }
 
-        // 9. HAND-DRAWN CROSS-OUT ("X") OR SCRIBBLE UNDERLINE
+        // 9. HAND-DRAWN EDITORIAL CROSS-OUT ("X") OR SCRIBBLE UNDERLINE
         case "cross_out": {
           const prog = Math.max(0, Math.min(1, tr.progress));
           if (prog <= 0.01) break;
           const w = p.w || 220;
-          const h = p.h || 80;
-          const col = p.color || "#f43f5e";
+          const h = p.h || 72;
+          const col = p.color || "#E11D48";
           c.strokeStyle = col;
-          c.lineWidth = p.lineWidth || 7;
+          c.lineWidth = p.lineWidth || 5;
           c.lineCap = "round";
           c.lineJoin = "round";
-          c.shadowColor = col;
-          c.shadowBlur = 18;
 
           if (p.style === "scribble") {
             const segs = 40;
@@ -1826,19 +1932,17 @@
             for (let i = 0; i <= maxI; i++) {
               const u = i / segs;
               const sx = -w / 2 + u * w;
-              const sy = Math.sin(u * Math.PI * 7) * (p.amp || 7);
+              const sy = Math.sin(u * Math.PI * 6) * (p.amp || 4.5);
               if (i === 0) c.moveTo(sx, sy);
               else c.lineTo(sx, sy);
             }
             c.stroke();
           } else {
-            // Animated 2-stroke red X
             const p1 = Math.min(1, prog * 2);
             c.beginPath();
             c.moveTo(-w / 2, -h / 2);
             c.lineTo(-w / 2 + w * p1, -h / 2 + h * p1);
             c.stroke();
-
             if (prog > 0.5) {
               const p2 = Math.min(1, (prog - 0.5) * 2);
               c.beginPath();
@@ -1850,23 +1954,23 @@
           break;
         }
 
-        // 10. UNLIMITED CUSTOM SVG PATH VECTOR (BRAIN, ₹ COIN, LOCK, MAP, ANYTHING!)
+        // 10. UNLIMITED CUSTOM SVG PATH VECTOR (CRISP EDITORIAL LINE ART)
         case "svg_path": {
           if (!p.d) break;
           const prog = Math.max(0, Math.min(1, tr.progress));
           const path = new Path2D(p.d);
           const vb = p.viewBoxSize || 24;
-          const targetSize = p.size || 96;
+          const targetSize = p.size || 84;
           const sc = targetSize / vb;
-          const col = p.color || "#22d3ee";
+          const col = p.color || "#E5B94C";
 
           c.save();
           c.scale(sc, sc);
           c.translate(-vb / 2, -vb / 2);
 
-          if (p.glow !== false) {
-            c.shadowColor = p.glowColor || col;
-            c.shadowBlur = (p.glowBlur ?? 18) + voiceEnergy * 14;
+          if (p.glow) {
+            c.shadowColor = hexToRgba(col, 0.35 + voiceEnergy * 0.25);
+            c.shadowBlur = 14;
           }
           if (p.fill) {
             c.fillStyle = p.fill;
@@ -1874,7 +1978,7 @@
           }
           if (p.stroke !== false) {
             c.strokeStyle = col;
-            c.lineWidth = (p.lineWidth || 2) / sc * (targetSize / 64);
+            c.lineWidth = (p.lineWidth || 1.8) / sc * (targetSize / 64);
             c.lineCap = "round";
             c.lineJoin = "round";
             if (prog < 0.999) {
@@ -1888,17 +1992,17 @@
           break;
         }
 
-        // 11. ANIMATED LINE CHART
+        // 11. EDITORIAL LINE CHART (VOX / BLOOMBERG STYLE)
         case "chart": {
-          const w = p.w || 680;
-          const h = p.h || 260;
-          const data = p.points || [0.18, 0.26, 0.42, 0.36, 0.72, 0.90, 0.86];
+          const w = p.w || 640;
+          const h = p.h || 250;
+          const data = p.points || [0.14, 0.22, 0.34, 0.30, 0.62, 0.85, 0.92];
           const prog = Math.max(0, Math.min(1, tr.progress));
-          const col = p.color || "#22d3ee";
+          const col = p.color || "#E5B94C";
           const x0 = -w / 2;
           const y0 = -h / 2;
 
-          c.strokeStyle = p.gridColor || "rgba(148, 163, 184, 0.16)";
+          c.strokeStyle = p.gridColor || "rgba(255, 255, 255, 0.07)";
           c.lineWidth = 1;
           for (let r = 0; r <= 4; r++) {
             const gy = y0 + (h / 4) * r;
@@ -1924,7 +2028,7 @@
             }
 
             const ag = c.createLinearGradient(0, y0, 0, y0 + h);
-            ag.addColorStop(0, p.areaColor || hexToRgba(col, 0.36));
+            ag.addColorStop(0, p.areaColor || hexToRgba(col, 0.20));
             ag.addColorStop(1, "rgba(0,0,0,0)");
             c.beginPath();
             c.moveTo(pts[0].x, y0 + h);
@@ -1937,133 +2041,133 @@
             c.beginPath();
             pts.forEach((pt, idx) => (idx === 0 ? c.moveTo(pt.x, pt.y) : c.lineTo(pt.x, pt.y)));
             c.strokeStyle = col;
-            c.lineWidth = p.lineWidth || 5;
+            c.lineWidth = p.lineWidth || 3.2;
             c.lineJoin = "round";
-            c.shadowColor = col;
-            c.shadowBlur = 18;
             c.stroke();
 
             const tip = pts[pts.length - 1];
-            const pulse = 10 + 5 * Math.sin(t * 9) + voiceEnergy * 6;
-            c.shadowBlur = 0;
-            c.fillStyle = hexToRgba(col, 0.38);
-            c.beginPath(); c.arc(tip.x, tip.y, pulse, 0, Math.PI * 2); c.fill();
-            c.fillStyle = "#ffffff";
-            c.beginPath(); c.arc(tip.x, tip.y, 5.5, 0, Math.PI * 2); c.fill();
+            c.fillStyle = hexToRgba(col, 0.26);
+            c.beginPath(); c.arc(tip.x, tip.y, 9 + voiceEnergy * 4, 0, Math.PI * 2); c.fill();
+            c.fillStyle = "#F4F4F6";
+            c.beginPath(); c.arc(tip.x, tip.y, 4.2, 0, Math.PI * 2); c.fill();
           }
           break;
         }
 
-        // 12. ANIMATED BAR CHART
+        // 12. MINIMAL EDITORIAL BAR CHART
         case "bar_chart": {
-          const w = p.w || 620;
-          const h = p.h || 260;
+          const w = p.w || 580;
+          const h = p.h || 250;
           const items = p.bars || [
-            { label: "DAY 1", value: 0.25, color: "#f43f5e", tag: "25%" },
-            { label: "DAY 7", value: 0.55, color: "#38bdf8", tag: "55%" },
-            { label: "DAY 30", value: 0.92, color: "#10b981", tag: "92%" }
+            { label: "CASH", value: 0.24, color: "#10B981", tag: "24%" },
+            { label: "CARD", value: 0.54, color: "#94A3B8", tag: "54%" },
+            { label: "UPI", value: 0.90, color: "#E11D48", tag: "90%" }
           ];
           const prog = Math.max(0, Math.min(1, tr.progress));
           const x0 = -w / 2;
           const y0 = -h / 2;
-          const gap = 24;
+          const gap = 28;
           const barW = (w - gap * (items.length - 1)) / Math.max(1, items.length);
 
-          c.strokeStyle = "rgba(148, 163, 184, 0.32)";
-          c.lineWidth = 2;
+          c.strokeStyle = "rgba(255, 255, 255, 0.14)";
+          c.lineWidth = 1.2;
           c.beginPath(); c.moveTo(x0, y0 + h); c.lineTo(x0 + w, y0 + h); c.stroke();
 
           items.forEach((item, idx) => {
             const stagger = Math.max(0, Math.min(1, (prog - idx * 0.12) / 0.65));
-            const eased = EASINGS.easeOutCubic(stagger);
+            const eased = EASINGS.easeOutQuart(stagger);
             const bh = Math.max(4, (item.value || 0.5) * (h - 36) * eased);
             const bx = x0 + idx * (barW + gap);
             const by = y0 + h - bh;
-            const bCol = item.color || "#22d3ee";
+            const bCol = item.color || "#E5B94C";
 
-            c.shadowColor = hexToRgba(bCol, 0.5);
-            c.shadowBlur = 18;
-            roundRectPath(c, bx, by, barW, bh, 8);
+            roundRectPath(c, bx, by, barW, bh, 6);
             c.fillStyle = bCol;
             c.fill();
-            c.shadowBlur = 0;
 
             if (item.tag && eased > 0.3) {
-              c.fillStyle = "#ffffff";
-              c.font = "900 18px -apple-system, BlinkMacSystemFont, sans-serif";
+              c.fillStyle = "#F4F4F6";
+              c.font = `700 17px ${FONT_MONO}`;
               c.textAlign = "center";
               c.fillText(item.tag, bx + barW / 2, by - 14);
             }
-            c.fillStyle = "#cbd5e1";
-            c.font = "800 13px -apple-system, BlinkMacSystemFont, sans-serif";
+            c.fillStyle = "#94A3B8";
+            c.font = `700 12px ${FONT_SANS}`;
             c.textAlign = "center";
             c.fillText(item.label || "", bx + barW / 2, y0 + h + 22);
           });
           break;
         }
 
-        // 13. LIVE NUMBER COUNTER (SUPPORTS ₹ RUPEE & DECIMAL)
+        // 13. LIVE EDITORIAL COUNTER (₹ RUPEE SUPPORT)
         case "counter": {
-          const size = p.size || 56;
-          c.font = `900 ${size}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
-          c.fillStyle = p.color || "#fbbf24";
+          const size = p.size || 54;
+          c.font = `800 ${size}px ${p.mono ? FONT_MONO : FONT_SANS}`;
+          c.fillStyle = p.color || "#E5B94C";
           c.textAlign = p.align || "center";
           c.textBaseline = "middle";
-          if (p.glow !== false) { c.shadowColor = p.color || "#fbbf24"; c.shadowBlur = 22; }
+          c.shadowColor = "rgba(0, 0, 0, 0.55)";
+          c.shadowBlur = 12;
           c.fillText(formatCounter(tr.value, p), 0, 0);
           break;
         }
 
-        // 14. ANIMATED MOUSE CURSOR + CLICK RIPPLE
+        // 14. MINIMAL CURSOR + CLICK RING
         case "cursor": {
           const clicks = p.clickAt || [];
           for (const ct of clicks) {
             const dt = localT - ct;
-            if (dt >= 0 && dt <= 0.48) {
-              const u = dt / 0.48;
-              c.strokeStyle = `rgba(34, 211, 238, ${(1 - u).toFixed(2)})`;
-              c.lineWidth = 3;
+            if (dt >= 0 && dt <= 0.42) {
+              const u = dt / 0.42;
+              c.strokeStyle = `rgba(229, 185, 76, ${(1 - u).toFixed(2)})`;
+              c.lineWidth = 2.2;
               c.beginPath();
-              c.arc(0, 0, 8 + u * 40, 0, Math.PI * 2);
+              c.arc(0, 0, 7 + u * 34, 0, Math.PI * 2);
               c.stroke();
             }
           }
-          c.shadowColor = "rgba(0,0,0,0.65)";
-          c.shadowBlur = 10;
-          c.fillStyle = "#ffffff";
-          c.strokeStyle = "#0f172a";
-          c.lineWidth = 2.5;
+          c.shadowColor = "rgba(0,0,0,0.6)";
+          c.shadowBlur = 8;
+          c.fillStyle = "#F4F4F6";
+          c.strokeStyle = "#090A0F";
+          c.lineWidth = 2;
           c.beginPath();
           c.moveTo(0, 0);
-          c.lineTo(0, 32);
-          c.lineTo(9, 24);
-          c.lineTo(17, 36);
-          c.lineTo(22, 33);
-          c.lineTo(14, 21);
-          c.lineTo(24, 20);
+          c.lineTo(0, 30);
+          c.lineTo(8, 22);
+          c.lineTo(15, 34);
+          c.lineTo(20, 31);
+          c.lineTo(13, 19);
+          c.lineTo(22, 18);
           c.closePath();
           c.fill();
           c.stroke();
           break;
         }
 
-        // 15. ANIMATED CHECKLIST CARD
+        // 15. EDITORIAL CHECKLIST CARD
         case "checklist": {
-          const items = p.items || ["Step 1", "Step 2", "Step 3"];
-          const w = p.w || 460;
-          const rowH = p.rowH || 58;
+          const items = p.items || ["Rule 1", "Rule 2", "Rule 3"];
+          const w = p.w || 480;
+          const rowH = p.rowH || 62;
           const h = items.length * rowH + 34;
           const ax = -w / 2;
           const ay = -h / 2;
           const activeIdx = tr.activeIndex >= 0 ? Math.floor(tr.activeIndex) : Math.floor(tr.progress * items.length);
-          const hlColor = p.highlightColor || "#10b981";
+          const hlColor = p.highlightColor || "#E5B94C";
+          const darkMode = p.dark !== false;
 
-          c.shadowColor = hexToRgba(hlColor, 0.35);
-          c.shadowBlur = 34;
-          roundRectPath(c, ax, ay, w, h, 18);
-          c.fillStyle = p.cardBg || "rgba(248, 250, 252, 0.97)";
+          c.shadowColor = "rgba(0, 0, 0, 0.55)";
+          c.shadowBlur = 32;
+          roundRectPath(c, ax, ay, w, h, 14);
+          c.fillStyle = p.cardBg || (darkMode ? "rgba(15, 17, 24, 0.94)" : "rgba(244, 241, 234, 0.97)");
           c.fill();
           c.shadowBlur = 0;
+
+          roundRectPath(c, ax, ay, w, h, 14);
+          c.strokeStyle = darkMode ? "rgba(255,255,255,0.10)" : "rgba(15,23,42,0.12)";
+          c.lineWidth = 1.2;
+          c.stroke();
 
           items.forEach((txt, i) => {
             const ry = ay + 18 + i * rowH;
@@ -2071,122 +2175,121 @@
             const isDone = i < activeIdx;
 
             if (isActive) {
-              roundRectPath(c, ax + 14, ry, w - 28, rowH - 8, 10);
-              c.fillStyle = hexToRgba(hlColor, 0.16);
+              roundRectPath(c, ax + 14, ry, w - 28, rowH - 8, 9);
+              c.fillStyle = hexToRgba(hlColor, 0.13);
               c.fill();
-              c.strokeStyle = hlColor;
-              c.lineWidth = 1.8;
+              c.strokeStyle = hexToRgba(hlColor, 0.55);
+              c.lineWidth = 1.2;
               c.stroke();
             }
 
             const cx = ax + 38;
             const cy = ry + (rowH - 8) / 2;
             c.beginPath();
-            c.arc(cx, cy, 12, 0, Math.PI * 2);
-            c.fillStyle = isDone ? "#10b981" : (isActive ? hlColor : "#cbd5e1");
+            c.arc(cx, cy, 11, 0, Math.PI * 2);
+            c.fillStyle = isDone ? "#10B981" : (isActive ? hlColor : (darkMode ? "rgba(255,255,255,0.14)" : "#cbd5e1"));
             c.fill();
 
-            c.fillStyle = "#ffffff";
-            c.font = "900 12px sans-serif";
+            c.fillStyle = (isActive || isDone) ? "#090A0F" : (darkMode ? "#94A3B8" : "#475569");
+            c.font = `800 11px ${FONT_MONO}`;
             c.textAlign = "center";
             c.textBaseline = "middle";
-            c.fillText(isDone ? "✓" : String(i + 1), cx, cy + 1);
+            c.fillText(isDone ? "✓" : String(i + 1), cx, cy + 0.5);
 
-            c.fillStyle = isActive ? hlColor : (p.textColor || "#0f172a");
-            c.font = `${isActive ? 900 : 700} 18px -apple-system, BlinkMacSystemFont, sans-serif`;
+            c.fillStyle = isActive
+              ? (darkMode ? "#F4F4F6" : "#090A0F")
+              : (p.textColor || (darkMode ? "#94A3B8" : "#334155"));
+            c.font = `${isActive ? 700 : 600} 17px ${FONT_SANS}`;
             c.textAlign = "left";
             c.fillText(txt, ax + 62, cy);
           });
           break;
         }
 
-        // 16. REALISTIC NOTIFICATION / CHAT POP-UP WITH SHIMMER
+        // 16. MINIMAL DARK GLASS NOTIFICATION PILL
         case "chat_bubble": {
-          const w = p.w || 520;
-          const h = p.h || 132;
+          const w = p.w || 460;
+          const h = p.h || 114;
           const ax = -w / 2;
           const ay = -h / 2;
-          const accent = p.accentColor || "#f43f5e";
+          const accent = p.accentColor || "#E11D48";
 
-          c.shadowColor = hexToRgba(accent, 0.45);
-          c.shadowBlur = 32;
-          roundRectPath(c, ax, ay, w, h, 20);
-          c.fillStyle = p.bg || "rgba(15, 23, 42, 0.96)";
+          c.shadowColor = "rgba(0, 0, 0, 0.55)";
+          c.shadowBlur = 28;
+          roundRectPath(c, ax, ay, w, h, 14);
+          c.fillStyle = p.bg || "rgba(15, 17, 24, 0.94)";
           c.fill();
           c.shadowBlur = 0;
 
-          c.save();
-          roundRectPath(c, ax, ay, w, h, 20);
-          c.clip();
-          drawShimmerSweep(c, ax, ay, w, h, t, 3.6);
-          c.restore();
-
-          roundRectPath(c, ax, ay, w, h, 20);
-          c.strokeStyle = hexToRgba(accent, 0.72);
-          c.lineWidth = 2;
+          roundRectPath(c, ax, ay, w, h, 14);
+          c.strokeStyle = "rgba(255, 255, 255, 0.11)";
+          c.lineWidth = 1.2;
           c.stroke();
 
           c.fillStyle = accent;
           c.beginPath();
-          c.arc(ax + 34, ay + 34, 12, 0, Math.PI * 2);
+          c.arc(ax + 30, ay + 30, 6.5, 0, Math.PI * 2);
           c.fill();
 
           c.textAlign = "left";
           c.textBaseline = "middle";
-          c.fillStyle = "#f8fafc";
-          c.font = "800 14px -apple-system, BlinkMacSystemFont, sans-serif";
-          c.fillText(p.sender || "ALERT", ax + 56, ay + 28);
+          c.fillStyle = "#F4F4F6";
+          c.font = `700 12px ${FONT_MONO}`;
+          c.fillText(p.sender || "ALERT", ax + 48, ay + 30);
 
-          c.fillStyle = "#94a3b8";
-          c.font = "600 11px -apple-system, BlinkMacSystemFont, sans-serif";
-          c.fillText(p.time || "JUST NOW", ax + 56, ay + 45);
+          c.fillStyle = "#64748B";
+          c.font = `600 11px ${FONT_MONO}`;
+          c.textAlign = "right";
+          c.fillText(p.time || "NOW", ax + w - 22, ay + 30);
 
-          c.fillStyle = "#f8fafc";
-          c.font = "700 19px -apple-system, BlinkMacSystemFont, sans-serif";
-          const lines = wrapText(c, p.message || "", w - 52).slice(0, 2);
-          lines.forEach((l, li) => c.fillText(l, ax + 26, ay + 82 + li * 26));
+          c.textAlign = "left";
+          c.fillStyle = "#E2E8F0";
+          c.font = `600 18px ${FONT_SANS}`;
+          const lines = wrapText(c, p.message || "", w - 48).slice(0, 2);
+          lines.forEach((l, li) => c.fillText(l, ax + 24, ay + 68 + li * 24));
           break;
         }
 
-        // 17. VOICE-REACTIVE AUDIO WAVEFORM
+        // 17. MINIMAL EDITORIAL AUDIO WAVEFORM
         case "waveform": {
-          const w = p.w || 420;
-          const h = p.h || 70;
+          const w = p.w || 360;
+          const h = p.h || 46;
           const bars = p.bars || 28;
-          const col = p.color || "#22d3ee";
-          const gap = 6;
+          const col = p.color || "#E5B94C";
+          const gap = 5;
           const bw = (w - gap * (bars - 1)) / bars;
           const x0 = -w / 2;
-          const ampBoost = 0.55 + voiceEnergy * 0.95;
+          const ampBoost = 0.45 + voiceEnergy * 0.95;
 
           c.fillStyle = col;
-          if (p.glow !== false) { c.shadowColor = col; c.shadowBlur = 14; }
           for (let i = 0; i < bars; i++) {
-            const wave = Math.abs(Math.sin(t * 7.5 + i * 0.55) * Math.cos(t * 3.2 - i * 0.25));
-            const bh = Math.max(6, Math.min(h, h * (0.16 + 0.84 * wave * ampBoost)));
+            const wave = Math.abs(Math.sin(t * 6.5 + i * 0.5) * Math.cos(t * 2.8 - i * 0.25));
+            const bh = Math.max(4, Math.min(h, h * (0.14 + 0.86 * wave * ampBoost)));
             roundRectPath(c, x0 + i * (bw + gap), -bh / 2, bw, bh, bw / 2);
             c.fill();
           }
           break;
         }
 
-        // 18. BEFORE / AFTER SPLIT WIPE COMPARISON
+        // 18. BEFORE / AFTER EDITORIAL SPLIT WIPE (ZERO TEXT OVERLAP FIX)
         case "split_wipe": {
           const w = p.w || 760;
-          const h = p.h || 400;
-          const r = p.radius ?? 20;
+          const h = p.h || 390;
+          const r = p.radius ?? 16;
           const ax = -w / 2;
           const ay = -h / 2;
-          const splitX = ax + w * Math.max(0.05, Math.min(0.95, tr.progress));
+          const splitX = ax + w * Math.max(0.12, Math.min(0.88, tr.progress));
 
-          c.shadowColor = "rgba(34, 211, 238, 0.35)";
-          c.shadowBlur = 32;
+          c.shadowColor = "rgba(0, 0, 0, 0.65)";
+          c.shadowBlur = 40;
+          c.shadowOffsetY = 16;
           roundRectPath(c, ax, ay, w, h, r);
-          c.fillStyle = "#090f20";
+          c.fillStyle = "#0b0d14";
           c.fill();
           c.shadowBlur = 0;
+          c.shadowOffsetY = 0;
 
-          // Left Panel (Before / Wrong)
+          // Left Panel (Before / Trap)
           c.save();
           roundRectPath(c, ax, ay, w, h, r);
           c.clip();
@@ -2204,17 +2307,24 @@
               c.drawImage(leftAsset.el, (-sw * s) / 2, (-sh * s) / 2, sw * s, sh * s);
             }
           } else {
-            c.fillStyle = p.leftBg || "#2a0a18";
+            const lg = c.createLinearGradient(ax, ay, ax + w * 0.5, ay + h);
+            lg.addColorStop(0, p.leftBg || "#261019");
+            lg.addColorStop(1, "#12080d");
+            c.fillStyle = lg;
             c.fillRect(ax, ay, w, h);
-            c.fillStyle = p.leftColor || "#fda4af";
-            c.font = "900 30px -apple-system, BlinkMacSystemFont, sans-serif";
-            c.textAlign = "center";
-            c.textBaseline = "middle";
-            c.fillText(p.leftLabel || "BEFORE", -w * 0.25, 0);
           }
+          // Safe Top-Left Pill Badge (never collides with center handle!)
+          c.fillStyle = "rgba(0, 0, 0, 0.45)";
+          roundRectPath(c, ax + 22, ay + 22, 168, 34, 8);
+          c.fill();
+          c.fillStyle = p.leftColor || "#FDA4AF";
+          c.font = `700 13px ${FONT_MONO}`;
+          c.textAlign = "left";
+          c.textBaseline = "middle";
+          c.fillText(p.leftLabel || "BEFORE", ax + 36, ay + 39);
           c.restore();
 
-          // Right Panel (After / Right)
+          // Right Panel (After / Solution)
           c.save();
           roundRectPath(c, ax, ay, w, h, r);
           c.clip();
@@ -2232,68 +2342,78 @@
               c.drawImage(rightAsset.el, (-sw * s) / 2, (-sh * s) / 2, sw * s, sh * s);
             }
           } else {
-            c.fillStyle = p.rightBg || "#052e2b";
+            const rg = c.createLinearGradient(ax + w * 0.4, ay, ax + w, ay + h);
+            rg.addColorStop(0, p.rightBg || "#0a2921");
+            rg.addColorStop(1, "#051411");
+            c.fillStyle = rg;
             c.fillRect(ax, ay, w, h);
-            c.fillStyle = p.rightColor || "#6ee7b7";
-            c.font = "900 30px -apple-system, BlinkMacSystemFont, sans-serif";
-            c.textAlign = "center";
-            c.textBaseline = "middle";
-            c.fillText(p.rightLabel || "AFTER", w * 0.25, 0);
+          }
+          // Safe Top-Right Pill Badge + Clean Hero Stat
+          c.fillStyle = "rgba(0, 0, 0, 0.45)";
+          roundRectPath(c, ax + w - 210, ay + 22, 188, 34, 8);
+          c.fill();
+          c.fillStyle = p.rightColor || "#6EE7B7";
+          c.font = `700 13px ${FONT_MONO}`;
+          c.textAlign = "right";
+          c.textBaseline = "middle";
+          c.fillText(p.rightLabel || "AFTER", ax + w - 34, ay + 39);
+
+          if (!rightAsset) {
+            c.fillStyle = "#F4F4F6";
+            c.font = `italic 700 42px ${FONT_SERIF}`;
+            c.textAlign = "right";
+            c.fillText(p.rightHero || "10x Wealth", ax + w - 38, 18);
           }
           c.restore();
 
-          // Glowing Vertical Divider Handle
+          // Clean Gold Divider Handle
           c.save();
           roundRectPath(c, ax, ay, w, h, r);
           c.clip();
-          c.strokeStyle = p.dividerColor || "#fbbf24";
-          c.lineWidth = 4;
-          c.shadowColor = p.dividerColor || "#fbbf24";
-          c.shadowBlur = 16;
+          c.strokeStyle = p.dividerColor || "#E5B94C";
+          c.lineWidth = 2.5;
           c.beginPath();
           c.moveTo(splitX, ay);
           c.lineTo(splitX, ay + h);
           c.stroke();
 
-          c.fillStyle = p.dividerColor || "#fbbf24";
+          c.fillStyle = p.dividerColor || "#E5B94C";
           c.beginPath();
-          c.arc(splitX, 0, 16, 0, Math.PI * 2);
+          c.arc(splitX, 0, 15, 0, Math.PI * 2);
           c.fill();
-          c.fillStyle = "#090d16";
-          c.font = "900 14px sans-serif";
+          c.fillStyle = "#090A0F";
+          c.font = `800 13px ${FONT_SANS}`;
           c.textAlign = "center";
           c.textBaseline = "middle";
-          c.fillText("⇄", splitX, 1);
+          c.fillText("⇄", splitX, 0.5);
           c.restore();
 
           roundRectPath(c, ax, ay, w, h, r);
-          c.strokeStyle = p.stroke || "rgba(255,255,255,0.22)";
-          c.lineWidth = 2;
+          c.strokeStyle = p.stroke || "rgba(255,255,255,0.16)";
+          c.lineWidth = 1.2;
           c.stroke();
           break;
         }
 
-        // 19. MEDIA / PHOTO / FLOW VIDEO WITH NEON GLOW & KEN BURNS ZOOM
+
+        // 19. MOODY EDITORIAL MEDIA / FLOW VIDEO (SUBTLE GRADE + 1PX BORDER)
         case "media": {
           const asset = ASSET_REGISTRY[p.assetId];
-          const w = p.w || 440;
-          const h = p.h || 250;
-          const r = p.radius ?? 16;
+          const w = p.w || 460;
+          const h = p.h || 260;
+          const r = p.radius ?? 14;
           const ax = -w / 2;
           const ay = -h / 2;
-          const glowCol = p.glowColor || p.stroke || "#22d3ee";
-
-          const floatY = p.float !== false ? Math.sin(t * 1.8 + (layer.zIndex || 0)) * 4 : 0;
-          c.translate(0, floatY);
 
           if (p.shadow !== false) {
-            c.shadowColor = hexToRgba(glowCol, 0.55 + voiceEnergy * 0.2);
-            c.shadowBlur = 38;
-            c.shadowOffsetY = 0;
+            c.shadowColor = "rgba(0, 0, 0, 0.62)";
+            c.shadowBlur = 34;
+            c.shadowOffsetY = 14;
             roundRectPath(c, ax, ay, w, h, r);
-            c.fillStyle = "#05060a";
+            c.fillStyle = "#08090d";
             c.fill();
             c.shadowBlur = 0;
+            c.shadowOffsetY = 0;
           }
 
           c.save();
@@ -2306,41 +2426,36 @@
             const sw = asset.type === "video" ? el.videoWidth : el.naturalWidth;
             const sh = asset.type === "video" ? el.videoHeight : el.naturalHeight;
             if (sw > 0 && sh > 0) {
-              const kb = p.kenBurns === false ? 1.0 : (1.0 + Math.min(0.12, localT * 0.01));
+              const kb = p.kenBurns === false ? 1.0 : (1.0 + Math.min(0.10, localT * 0.008));
               const s = (p.fit === "contain" ? Math.min(w / sw, h / sh) : Math.max(w / sw, h / sh)) * kb;
               c.drawImage(el, (-sw * s) / 2, (-sh * s) / 2, sw * s, sh * s);
             }
           } else {
-            c.fillStyle = "rgba(15, 23, 42, 0.94)";
+            c.fillStyle = "rgba(15, 17, 24, 0.96)";
             c.fillRect(ax, ay, w, h);
-            c.strokeStyle = "rgba(244, 63, 94, 0.72)";
-            c.lineWidth = 2;
-            c.setLineDash([8, 6]);
-            c.strokeRect(ax + 6, ay + 6, w - 12, h - 12);
+            c.strokeStyle = "rgba(229, 185, 76, 0.45)";
+            c.lineWidth = 1.4;
+            c.setLineDash([6, 6]);
+            c.strokeRect(ax + 8, ay + 8, w - 16, h - 16);
             c.setLineDash([]);
 
-            c.fillStyle = "#fda4af";
-            c.font = "900 15px monospace";
+            c.fillStyle = "#E5B94C";
+            c.font = `700 13px ${FONT_MONO}`;
             c.textAlign = "center";
             c.textBaseline = "middle";
-            c.fillText(`📌 UPLOAD ASSET: ${p.assetId || "unset"}`, 0, -14);
+            c.fillText(`ASSET SLOT: ${p.assetId || "unset"}`, 0, -12);
 
-            c.fillStyle = "#cbd5e1";
-            c.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
+            c.fillStyle = "#94A3B8";
+            c.font = `500 12px ${FONT_SANS}`;
             const hintLines = wrapText(c, p.hint || "Upload in Step 2 Checklist", w - 36).slice(0, 2);
-            hintLines.forEach((hl, hi) => c.fillText(hl, 0, 12 + hi * 17));
+            hintLines.forEach((hl, hi) => c.fillText(hl, 0, 14 + hi * 17));
           }
           c.restore();
 
-          if (p.stroke) {
-            roundRectPath(c, ax, ay, w, h, r);
-            c.strokeStyle = p.stroke;
-            c.lineWidth = p.lineWidth || 2.5;
-            c.shadowColor = p.stroke;
-            c.shadowBlur = 18;
-            c.stroke();
-            c.shadowBlur = 0;
-          }
+          roundRectPath(c, ax, ay, w, h, r);
+          c.strokeStyle = p.stroke || "rgba(255, 255, 255, 0.14)";
+          c.lineWidth = p.lineWidth || 1.2;
+          c.stroke();
           break;
         }
       }
@@ -2349,7 +2464,7 @@
     }
 
     // =========================================================================
-    // 7. MAIN CAMERA COMPOSITOR (3-LAYER PARALLAX + WHIP-PAN MOTION BLUR)
+    // 7. MAIN EDITORIAL CAMERA COMPOSITOR (PARALLAX + WHIP BLUR + FILM GRAIN)
     // =========================================================================
     function renderFrame(t, playingNow = false) {
       if (!blueprint) return;
@@ -2364,10 +2479,9 @@
 
       sampleVoiceEnergy(playingNow);
 
-      ctx.fillStyle = blueprint.project?.background || "#05070e";
+      ctx.fillStyle = blueprint.project?.background || "#08090d";
       ctx.fillRect(0, 0, W, H);
 
-      // Evaluate Global Keyframed Camera + Velocity for Auto Whip-Pan Motion Blur
       const cam = evalProps(blueprint.camera, t, {
         x: 0, y: 0, zoom: 1, rotation: 0, shake: 0
       });
@@ -2375,12 +2489,12 @@
         x: 0, y: 0, zoom: 1, rotation: 0, shake: 0
       });
       const camSpeed = Math.hypot(cam.x - prevCam.x, cam.y - prevCam.y) / 0.03;
-      const whipBlur = blueprint.project?.whipBlur !== false && camSpeed > 900
-        ? Math.min(7, (camSpeed - 900) / 380)
+      const whipBlur = blueprint.project?.whipBlur !== false && camSpeed > 950
+        ? Math.min(6, (camSpeed - 950) / 420)
         : 0;
 
-      const shakeX = cam.shake > 0 ? Math.sin(t * 58) * cam.shake : 0;
-      const shakeY = cam.shake > 0 ? Math.cos(t * 64) * cam.shake : 0;
+      const shakeX = cam.shake > 0 ? Math.sin(t * 54) * cam.shake : 0;
+      const shakeY = cam.shake > 0 ? Math.cos(t * 60) * cam.shake : 0;
 
       const sorted = [...(blueprint.layers || [])].sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0));
       let activeCnt = 0;
@@ -2393,7 +2507,7 @@
         }
       }
 
-      // PASS 2: World-Space Layers (Camera Pan / Zoom / Rotation / Shake + Parallax + Whip Blur)
+      // PASS 2: World-Space Layers (Camera + Parallax + Subtle Whip-Pan Blur)
       ctx.save();
       if (whipBlur > 0.3) ctx.filter = `blur(${whipBlur.toFixed(1)}px)`;
       ctx.translate(W / 2 + shakeX, H / 2 + shakeY);
@@ -2409,7 +2523,7 @@
       }
       ctx.restore();
 
-      // PASS 3: Screen-Space Foreground / Kinetic Overlays / Light Leaks / HUD (zIndex >= 0)
+      // PASS 3: Screen-Space Foreground / Kinetic Overlays / HUD (zIndex >= 0)
       for (const layer of sorted) {
         if (layer.screenSpace && (layer.zIndex || 0) >= 0) {
           if (t >= (layer.start ?? 0) && t <= (layer.end ?? 9999)) activeCnt++;
@@ -2417,39 +2531,62 @@
         }
       }
 
-      // Subtle Animated Cinema Film Grain (Optional: project.filmGrain !== false)
+      // Subtle Cinema 35mm Film Grain
       if (blueprint.project?.filmGrain !== false) {
         const pat = ctx.createPattern(GRAIN_TILE, "repeat");
         if (pat) {
           ctx.save();
-          ctx.globalAlpha = 0.22;
-          ctx.translate((Math.floor(t * 24) * 37) % 140, (Math.floor(t * 24) * 53) % 140);
+          ctx.globalAlpha = 0.24;
+          ctx.translate((Math.floor(t * 24) * 37) % 160, (Math.floor(t * 24) * 53) % 160);
           ctx.fillStyle = pat;
-          ctx.fillRect(-140, -140, W + 280, H + 280);
+          ctx.fillRect(-160, -160, W + 320, H + 320);
           ctx.restore();
         }
       }
 
-      // Gentle Edge Vignette (keeps vibrant colors bright!)
+      // Controlled Editorial Vignette
       if (blueprint.project?.vignette !== false) {
-        const vig = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.45, W / 2, H / 2, Math.max(W, H) * 0.78);
+        const vig = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.42, W / 2, H / 2, Math.max(W, H) * 0.78);
         vig.addColorStop(0, "rgba(0,0,0,0)");
-        vig.addColorStop(1, "rgba(0,0,0,0.24)");
+        vig.addColorStop(1, "rgba(0,0,0,0.34)");
         ctx.fillStyle = vig;
         ctx.fillRect(0, 0, W, H);
       }
 
-      // Update Timeline UI
-      const dur = blueprint.project?.duration || 18;
+      // Cinema Documentary Micro-HUD Corner Frame (Optional: project.hudFrame !== false)
+      if (blueprint.project?.hudFrame !== false) {
+        const m = 24, len = 18;
+        ctx.save();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(m, m + len); ctx.lineTo(m, m); ctx.lineTo(m + len, m);
+        ctx.moveTo(W - m - len, m); ctx.lineTo(W - m, m); ctx.lineTo(W - m, m + len);
+        ctx.moveTo(m, H - m - len); ctx.lineTo(m, H - m); ctx.lineTo(m + len, H - m);
+        ctx.moveTo(W - m - len, H - m); ctx.lineTo(W - m, H - m); ctx.lineTo(W - m, H - m - len);
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
+        ctx.font = `600 10px ${FONT_MONO}`;
+        ctx.textAlign = "right";
+        ctx.fillText(`MINDDECODE  ·  ${t.toFixed(1)}S`, W - m - 8, H - m - 8);
+        ctx.restore();
+      }
+
+
+
+
+      // Timeline UI Update
+      const dur = blueprint.project?.duration || 15;
       document.getElementById("scrubber").max = dur;
       document.getElementById("scrubber").value = Math.min(dur, Math.max(0, t));
       document.getElementById("time-lbl").textContent = `${t.toFixed(2).padStart(5, "0")} / ${dur.toFixed(2)}s`;
-      document.getElementById("layer-count").textContent = `${activeCnt} / ${sorted.length} Layers Active`;
+      document.getElementById("layer-count").textContent = `${activeCnt} / ${sorted.length} Layers`;
     }
 
     // ==================== PART 3 ENDS HERE — PASTE PART 4 DIRECTLY BELOW ====================
     // =========================================================================
-    // 8. AUTO ASSET CHECKLIST BUILDER & ORIGIN-SAFE MEDIA BINDING (v30)
+    // 8. AUTO ASSET CHECKLIST BUILDER & ORIGIN-SAFE MEDIA BINDING (v31)
     // =========================================================================
     function collectRequiredAssets(bp) {
       const map = new Map();
@@ -2474,7 +2611,7 @@
             if (!map.has(p.assetId)) {
               map.set(p.assetId, {
                 id: p.assetId,
-                type: layer.type === "bg_layer" ? "background image/video" : "image/video/png",
+                type: layer.type === "bg_layer" ? "background image/video" : "image/video",
                 hint: p.hint || `Used in layer "${layer.id || p.assetId}"`,
                 prompt: p.prompt || ""
               });
@@ -2556,12 +2693,12 @@
       const loadedCnt = reqs.filter(r => Boolean(ASSET_REGISTRY[r.id])).length;
 
       document.getElementById("asset-summary").textContent = reqs.length
-        ? `${loadedCnt} / ${reqs.length} Assets Uploaded`
-        : "0 External Assets Required (100% Procedural Graphics)";
+        ? `${loadedCnt} / ${reqs.length} Assets Ready`
+        : "0 External Assets Required";
 
       grid.innerHTML = "";
       if (!reqs.length) {
-        grid.innerHTML = `<div style="font-size:12px; color:var(--muted);">No external images or videos required by this JSON blueprint.</div>`;
+        grid.innerHTML = `<div style="font-size:12px; color:var(--muted);">No external images or videos required by this blueprint.</div>`;
         return;
       }
 
@@ -2580,18 +2717,18 @@
         const safePrompt = (req.prompt || req.hint || "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
         card.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-            <span style="font-size:11px; font-weight:900; color:${bound ? "#34d399" : "#fda4af"};">
-              #${idx + 1} ${req.id} ${bound ? "✅ READY" : "📌 NEEDED"}
+            <span style="font-size:11px; font-weight:700; font-family:'JetBrains Mono',monospace; color:${bound ? "#6ee7b7" : "#e5b94c"};">
+              #${idx + 1} ${req.id} ${bound ? "✓ READY" : "• NEEDED"}
             </span>
             <span style="font-size:10px; color:var(--muted); text-transform:uppercase;">${req.type}</span>
           </div>
           ${thumbHtml}
-          <div style="font-size:11px; color:#e2e8f0; line-height:1.4;">${req.hint}</div>
-          ${req.prompt ? `<div style="font-size:10px; color:#fde68a; background:rgba(245,158,11,0.08); padding:6px; border-radius:6px;"><b>Exact Prompt:</b> ${req.prompt}</div>` : ""}
+          <div style="font-size:11px; color:#cbd5e1; line-height:1.45;">${req.hint}</div>
+          ${req.prompt ? `<div style="font-size:10px; color:#e5b94c; background:rgba(229,185,76,0.06); border:1px solid rgba(229,185,76,0.16); padding:6px; border-radius:6px;"><b>Visual Prompt:</b> ${req.prompt}</div>` : ""}
           <div class="btn-row" style="margin-top:auto;">
-            ${req.prompt ? `<button type="button" class="btn btn-amber" style="padding:7px 10px; font-size:11px;" onclick="copyTextBtn('${safePrompt}', this)">📋 Copy Prompt</button>` : ""}
-            <label class="btn btn-play" style="padding:7px 10px; font-size:11px; margin:0; flex:1;">
-              ⬆ ${bound ? "Replace File" : "Upload Asset"}
+            ${req.prompt ? `<button type="button" class="btn" style="padding:7px 10px; font-size:11px;" onclick="copyTextBtn('${safePrompt}', this)">📋 Copy Prompt</button>` : ""}
+            <label class="btn btn-gold" style="padding:7px 10px; font-size:11px; margin:0; flex:1;">
+              ⬆ ${bound ? "Replace" : "Upload Asset"}
               <input type="file" accept="image/*,video/*" style="display:none;" onchange="bindAssetFile('${req.id}', this.files[0])" />
             </label>
           </div>
@@ -2605,7 +2742,7 @@
       customVoiceFile = inp.files[0];
       customVoiceBuffer = null;
       const el = document.getElementById("custom-voice-status");
-      el.style.color = "#34d399";
+      el.style.color = "#6ee7b7";
       el.textContent = `✅ Custom Voiceover Loaded: ${customVoiceFile.name}`;
     }
 
@@ -2614,7 +2751,7 @@
       customBgmFile = inp.files[0];
       customBgmBuffer = null;
       const el = document.getElementById("bgm-status");
-      el.style.color = "#34d399";
+      el.style.color = "#6ee7b7";
       el.textContent = `✅ Custom BGM Loaded (Auto-Ducked): ${customBgmFile.name}`;
     }
 
@@ -2658,7 +2795,6 @@
         return;
       }
 
-      // Live SFX playback
       if (liveAudioCtx && Array.isArray(blueprint.sfx)) {
         blueprint.sfx.forEach((s, idx) => {
           if (!firedSfx.has(idx) && currentTime >= s.t) {
@@ -2668,7 +2804,6 @@
         });
       }
 
-      // Live Voice playback (if cached from previous export)
       if (liveAudioCtx && Array.isArray(blueprint.voiceover)) {
         blueprint.voiceover.forEach((v, idx) => {
           if (!firedVoice.has(idx) && v._buffer && currentTime >= (v.t || 0)) {
@@ -2774,12 +2909,13 @@
       const recCtx = new AC();
       try {
         if (recCtx.state === "suspended") await recCtx.resume();
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
 
-        // 1. Fetch & Master Broadcast Studio Voices
+        // 1. Fetch & Master Studio Voice (Sarvam AI / Free Preview)
         await fetchBlueprintVoices(recCtx);
         if (!isExporting) return;
 
-        // 2. Build Master Audio Mix + Live Export Analyser for Voice-Reactive Glow
+        // 2. Build Master Audio Mix + Voice-Reactive Analyser
         const dest = recCtx.createMediaStreamDestination();
         const master = recCtx.createGain();
         master.gain.value = 1.0;
@@ -2794,8 +2930,8 @@
         const finalDur = await scheduleFullAudioMix(recCtx, master, exportAnalyser, t0, dur);
         if (!isExporting) return;
 
-        // 3. Record 60fps GPU Canvas + Master Audio Stream
-        document.getElementById("status-txt").textContent = "🎬 Recording 60fps GPU Kinetic Engine + Studio Audio (Keep this tab open)...";
+        // 3. Record 60fps Editorial Canvas + Studio Audio
+        document.getElementById("status-txt").textContent = "🎬 Recording 60fps MindDecode Editorial Engine (Keep tab open)...";
         const mime = pickBestMime();
         const stream = new MediaStream([
           ...canvas.captureStream(60).getVideoTracks(),
@@ -2804,7 +2940,7 @@
         const chunks = [];
         activeRecorder = new MediaRecorder(
           stream,
-          mime ? { mimeType: mime, videoBitsPerSecond: 7000000 } : { videoBitsPerSecond: 7000000 }
+          mime ? { mimeType: mime, videoBitsPerSecond: 7500000 } : { videoBitsPerSecond: 7500000 }
         );
         activeRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
         activeRecorder.start(200);
@@ -2839,10 +2975,10 @@
           let finalBlob = new Blob(chunks, { type: mime || "video/webm" });
           let ext = (mime || "").includes("mp4") ? "mp4" : "webm";
 
-          // 4. Auto-Fix MP4 Header via Render FFmpeg (YouTube-Ready — Zero CapCut!)
+          // 4. Auto-Fix MP4 Header via Render FFmpeg (100% YouTube-Ready)
           const wantFix = document.getElementById("chk-fix-mp4").checked;
           if (wantFix) {
-            document.getElementById("status-txt").textContent = "🛠 Fixing MP4 Header via Render FFmpeg for 100% YouTube Compatibility...";
+            document.getElementById("status-txt").textContent = "🛠 Mastering YouTube-Ready MP4 via Render FFmpeg...";
             document.getElementById("prog-fill").style.width = "93%";
             try {
               const fd = new FormData();
@@ -2855,17 +2991,17 @@
                   ext = "mp4";
                 }
               } else {
-                document.getElementById("status-txt").textContent = "⚠️ FFmpeg repair skipped (downloading raw recording)...";
+                document.getElementById("status-txt").textContent = "⚠️ FFmpeg repair skipped (downloading raw file)...";
               }
             } catch {
-              document.getElementById("status-txt").textContent = "⚠️ Offline mode: downloading raw browser recording...";
+              document.getElementById("status-txt").textContent = "⚠️ Offline mode: downloading browser recording...";
             }
           }
 
           if (lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
           lastBlobUrl = URL.createObjectURL(finalBlob);
 
-          const slug = (document.getElementById("proj-title").value.trim() || "NEXORA_V30")
+          const slug = (document.getElementById("proj-title").value.trim() || "MindDecode_v31")
             .replace(/[^a-zA-Z0-9_-]+/g, "_")
             .slice(0, 36);
           const fname = `${slug}.${ext}`;
@@ -2879,7 +3015,7 @@
           document.body.removeChild(a);
 
           document.getElementById("prog-fill").style.width = "100%";
-          document.getElementById("status-txt").textContent = `✅ Exported ${fname} (${mb} MB) — Ready for YouTube!`;
+          document.getElementById("status-txt").textContent = `✅ Exported ${fname} (${mb} MB) — YouTube Ready!`;
           document.getElementById("export-result").innerHTML = `
             <a class="btn btn-export" style="margin-top:10px;" href="${lastBlobUrl}" download="${fname}">⬇ Download Again (${fname} • ${mb} MB)</a>
             <video src="${lastBlobUrl}" controls playsinline></video>
@@ -2898,7 +3034,7 @@
     }
 
     // =========================================================================
-    // 10. JSON PARSER, ASPECT SWITCH & v30 3-SECOND PACING AI DIRECTOR PROMPT
+    // 10. JSON PARSER, ASPECT SWITCH & v31 MINDDECODE EDITORIAL MASTER PROMPT
     // =========================================================================
     function applyJsonFromEditor() {
       const err = document.getElementById("json-err");
@@ -2915,7 +3051,7 @@
         buildAssetChecklist();
         restartPreview();
         document.getElementById("status-txt").textContent =
-          `✅ Blueprint Loaded: ${parsed.layers.length} layers • ${parsed.project.duration}s • ${(parsed.voiceover || []).length} voice cues.`;
+          `✅ Loaded: ${parsed.layers.length} layers • ${parsed.project.duration}s • ${(parsed.voiceover || []).length} voice cues.`;
       } catch (e) {
         err.style.display = "block";
         err.textContent = "❌ Invalid JSON: " + e.message;
@@ -2936,66 +3072,39 @@
       const w = asp === "9:16" ? 720 : 1280;
       const h = asp === "9:16" ? 1280 : 720;
 
-      const prompt = `You are a World-Class Motion Graphics Director (DecodingYT / Vox / MindDecode style).
-Generate ONLY a valid, pure JSON blueprint (no markdown fences, no commentary) for NEXORA MOTION STUDIO PRO v30.
+      const prompt = `You are the Lead Motion Designer for "MindDecode" (@MindDecodeIN) — a premium Indian documentary channel (Vox / MagnatesMedia / DecodingYT Editorial style).
+Output ONLY a pure, valid JSON blueprint (no markdown fences, no commentary) for NEXORA STUDIO v31.
 
-### GOLDEN RETENTION RULE (ZERO BOREDOM — 3-SECOND VISUAL PACING)
-- NEVER let the screen stay static for more than 3 seconds!
-- Whenever narration continues over a scene, trigger a KINETIC TYPOGRAPHY beat ("kinetic_text" + "backdrop_blur"), a hand-drawn "cross_out", a "split_wipe", a glowing "svg_path" icon, a "chart"/"counter", or a fast whip-pan ("easeInOutExpo" + "whip" SFX + "light_leak").
-- NEVER use boring bottom subtitles/captions. Use bold centered Kinetic Typography with glowing hero keywords!
-- Use vibrant, rich multi-color palettes (Midnight Indigo + Cyan + Gold, Royal Purple + Coral + Amber, Emerald + Gold) — NEVER flat dull black.
+### MINDDECODE SIGNATURE AESTHETIC RULES (STRICT)
+1. LUXURY MATTE PALETTE (NO OVER-NEON):
+   - Base: Deep Matte Obsidian "#090A0F" (or Warm Charcoal "#121318" / Paper "#151412").
+   - Text: Crisp Off-White "#F4F4F6" and Slate "#94A3B8".
+   - ONLY ONE dominant accent per scene: Champagne Gold "#E5B94C" (Wealth/Insight), Editorial Crimson "#E11D48" (Trap/Loss), or Muted Emerald "#10B981" (Solution/Growth).
+2. PRO EDITORIAL TYPOGRAPHY:
+   - Use "kinetic_text" with "serifHighlights": true — normal words appear in crisp Plus Jakarta Sans, while hero keywords appear in sleek *Playfair Display Italic* with a Blur-to-Sharp glide reveal!
+   - Use "text" with reveal: "blur_up" or "mask_up", and serif: true for luxury italic accents.
+3. SNAPPY EDITORIAL MOTION (ZERO CARTOON BOUNCE):
+   - Always prefer ease: "editorial", "easeOutQuart", or "easeInOutExpo" (avoid childish bouncy loops).
+   - 3-Second Visual Rule: Trigger a visual beat, kinetic text pop, data counter, split wipe, or whip-pan every 3 seconds.
+   - Use negative space and moody full-screen B-roll ("bg_layer" style:"media") instead of cluttered box-in-box slides.
+4. SARVAM AI NATURAL HINDI/HINGLISH SCRIPT:
+   - Write conversational, sharp documentary Hindi in Devanagari (e.g., "यूपीआई", "कम्पाउंडिंग", "ब्रेन साइंस") with natural commas and periods so Sarvam AI Bulbul v2 delivers studio-grade emotion.
 
-### JSON STRUCTURE
+### JSON SCHEMA
 {
-  "project": { "title": "MindDecode_Topic", "width": ${w}, "height": ${h}, "fps": 60, "duration": <sec>, "background": "#05070e", "vignette": true, "filmGrain": true, "whipBlur": true },
-  "assets": [
-    { "id": "clip_1", "type": "image/video", "hint": "Short instruction", "prompt": "Vibrant realistic cinematic prompt, no text" }
-  ],
-  "camera": {
-    "x": [ {"t":0,"v":0}, {"t":4.8,"v":0}, {"t":5.35,"v":1280,"ease":"easeInOutExpo"} ],
-    "y": [ {"t":0,"v":0} ],
-    "zoom": [ {"t":0,"v":1}, {"t":4.5,"v":1.07,"ease":"easeOutCubic"} ],
-    "shake": [ {"t":0,"v":0} ]
-  },
-  "voiceover": [
-    { "t": 0.2, "speaker": "narrator", "emotion": "documentary|urgent", "text": "Crisp conversational Hindi in Devanagari" }
-  ],
-  "sfx": [
-    { "t": 0.2, "type": "hit|bass_drop|whoosh|whip|pop|thud|click|pen|paper|riser|coin|clock|shutter|heartbeat|chime|type" }
-  ],
+  "project": { "title": "MindDecode_Topic", "width": ${w}, "height": ${h}, "fps": 60, "duration": <sec>, "background": "#08090d", "vignette": true, "filmGrain": true, "whipBlur": true },
+  "assets": [ { "id": "clip_1", "type": "image/video", "hint": "Short note", "prompt": "Moody editorial 35mm cinematic visual, dark warm lighting, no text" } ],
+  "camera": { "x": [...], "y": [...], "zoom": [...], "shake": [...] },
+  "voiceover": [ { "t": 0.25, "speaker": "abhilash", "emotion": "documentary|urgent|calm", "text": "..." } ],
+  "sfx": [ { "t": 0.2, "type": "bass_drop|hit|whip|whoosh|pop|tick|thud|click|pen|paper|riser|coin|clock|shutter|chime" } ],
   "layers": [ ... ]
 }
 
-### UNIVERSAL LAYER MODIFIERS (WORK ON ANY LAYER — ZERO LIMITS!)
-- parallax: 0.5 (slow background depth), 1.0 (normal), 1.35 (fast foreground depth)
-- blendMode: "screen" | "lighter" | "overlay"
-- voiceReactive: true (pulses glow & micro-scale live with narration volume!)
-- keyframes: { x, y, scale, scaleX, scaleY, rotation, opacity, blur, progress, value, activeIndex }
-- easings: "linear", "easeOutCubic", "easeInOutCubic", "easeOutExpo", "easeInOutExpo", "easeOutBack", "spring", "bounce", "step"
+### AVAILABLE PRIMITIVES
+bg_layer ("matte_editorial"|"warm_paper"|"architectural_grid"|"dot_matrix"|"radial_radar"|"media"), particles, kinetic_text (blur-to-sharp + Playfair italic highlights), backdrop_blur, light_leak, svg_path, cross_out ("x"|"scribble"), split_wipe, group, text ("blur_up"|"mask_up"|"typewriter"), card (1px frosted glass), highlighter, arrow, circle, chart, bar_chart, counter (₹), cursor, checklist, chat_bubble, spotlight, waveform, media.
 
-### ALL 19+ LAYER PRIMITIVES
-1. "bg_layer" (screenSpace: true, zIndex: -10..-2): props.style = "cinematic_gradient" | "tech_grid" | "dot_matrix" | "paper_texture" | "radial_radar" | "diagonal_stripes" | "solid" | "media"
-2. "particles" (screenSpace: true, zIndex: -1): glowing bokeh orbs. props: { count, color: "253,224,71", speed, sizeScale }
-3. "kinetic_text": DecodingYT word-by-word masked slide-up! props: { text, highlights: ["₹10L","TRAP"], highlightColor: "#fbbf24", highlightBg: "rgba(244,63,94,0.28)", size: 58, step: 0.22, maxWidth: 960 }
-4. "backdrop_blur" (screenSpace: true): dims/softens behind kinetic text. keyframes.progress (0->1). props: { dimOpacity: 0.62, tintColor: "#040712", glowColor: "#22d3ee" }
-5. "light_leak" (screenSpace: true): cinema transition flash. keyframes.progress (0->1). props: { color1: "#fbbf24", color2: "#22d3ee" }
-6. "svg_path": UNLIMITED vector icons via SVG path string "d"! props: { d, viewBoxSize: 24, size: 110, color: "#fbbf24", fill, lineWidth, pathLength: 120 }
-7. "cross_out": hand-drawn red X or scribble underline! keyframes.progress (0->1). props: { style: "x"|"scribble", w, h, color: "#f43f5e", lineWidth: 7 }
-8. "split_wipe": animated Before/After slider! keyframes.progress (0.15->0.85). props: { w, h, leftLabel, rightLabel, leftAssetId, rightAssetId, leftBg, rightBg, dividerColor }
-9. "group": parent-child container! Move/scale/rotate all "children": [...] together.
-10. "text": props: { text, size, weight, color, gradient: ["#fff","#67e8f9"], reveal: "mask_up"|"typewriter", maxWidth, glowColor }
-11. "card": glassmorphic neon card with auto shimmer sweep! props: { w, h, radius, fill, stroke, topAccent, shimmer: true }
-12. "highlighter": animated marker sweep. props: { w, h, color, anchor: "left"|"center" }
-13. "arrow": curved Bezier arrow. props: { x1, y1, cx, cy, x2, y2, color, lineWidth }
-14. "circle": animated ring. props: { r, rx, ry, color, lineWidth }
-15. "chart": glowing line graph. props: { w, h, color, points: [0..1] }
-16. "bar_chart": animated bar chart. props: { w, h, bars: [{label, value, color, tag}] }
-17. "counter": animated counter (supports ₹). props: { size, color, prefix: "₹", suffix, decimals }
-18. "cursor": animated pointer. props: { clickAt: [localSec] }
-19. "checklist", "chat_bubble", "spotlight", "waveform", "media" (with auto Ken Burns zoom + neon glow).
-
-MY MINDDECODE VIDEO TOPIC:
-[WRITE YOUR TOPIC OR SCRIPT HERE]`;
+MY MINDDECODE TOPIC:
+[WRITE YOUR TOPIC HERE]`;
 
       copyTextBtn(prompt, document.getElementById("btn-copy-master-prompt"));
     }
@@ -3004,25 +3113,28 @@ MY MINDDECODE VIDEO TOPIC:
       try {
         const r = await fetch("/api/health");
         const d = await r.json();
+        serverEnvFlags.sarvam = Boolean(d.sarvam_env_ready);
+        serverEnvFlags.hf = Boolean(d.hf_env_ready);
+        refreshVaultBadge();
         document.getElementById("sys-status").textContent = d.ok
-          ? `Server Ready (${d.engine || "v30"} • FFmpeg ${d.ffmpeg ? "ON" : "OFF"})`
-          : "Voice Offline";
+          ? `Ready (${d.engine || "v31"} • FFmpeg ${d.ffmpeg ? "ON" : "OFF"})`
+          : "Server Offline";
       } catch {
-        document.getElementById("sys-status").textContent = "Offline Mode (Local Preview)";
+        document.getElementById("sys-status").textContent = "Offline Mode";
       }
     }
 
     // =========================================================================
-    // 11. 15-SECOND MINDDECODE v30 KINETIC DEMO (3-SECOND PACING SHOWCASE!)
+    // 11. 15-SECOND MINDDECODE SIGNATURE EDITORIAL DEMO (MATTE + PLAYFAIR ITALIC)
     // =========================================================================
     const DEMO_BLUEPRINT = {
       project: {
-        title: "MindDecode_v30_Money_Trap_Demo",
+        title: "MindDecode_Signature_Editorial_Demo",
         width: 1280,
         height: 720,
         fps: 60,
         duration: 15.0,
-        background: "#05070e",
+        background: "#08090d",
         vignette: true,
         filmGrain: true,
         whipBlur: true
@@ -3032,68 +3144,67 @@ MY MINDDECODE VIDEO TOPIC:
         x: [
           { t: 0.0, v: 0 },
           { t: 4.85, v: 0 },
-          { t: 5.35, v: 1280, ease: "easeInOutExpo" },
+          { t: 5.4, v: 1280, ease: "easeInOutExpo" },
           { t: 9.85, v: 1280 },
-          { t: 10.35, v: 2560, ease: "easeInOutExpo" },
+          { t: 10.4, v: 2560, ease: "easeInOutExpo" },
           { t: 15.0, v: 2560 }
         ],
         y: [{ t: 0, v: 0 }],
         zoom: [
           { t: 0.0, v: 1.0 },
-          { t: 4.6, v: 1.07, ease: "easeOutCubic" },
-          { t: 5.1, v: 0.94, ease: "easeInOutCubic" },
-          { t: 5.5, v: 1.0, ease: "easeOutCubic" },
-          { t: 9.6, v: 1.06, ease: "linear" },
-          { t: 10.1, v: 0.94, ease: "easeInOutCubic" },
-          { t: 10.5, v: 1.0, ease: "easeOutCubic" },
-          { t: 14.5, v: 1.08, ease: "easeOutCubic" }
+          { t: 4.6, v: 1.045, ease: "easeOutQuart" },
+          { t: 5.12, v: 0.96, ease: "easeInOutCubic" },
+          { t: 5.55, v: 1.0, ease: "editorial" },
+          { t: 9.6, v: 1.04, ease: "linear" },
+          { t: 10.12, v: 0.96, ease: "easeInOutCubic" },
+          { t: 10.55, v: 1.0, ease: "editorial" },
+          { t: 14.8, v: 1.05, ease: "easeOutQuart" }
         ],
         shake: [
           { t: 0, v: 0 },
           { t: 7.55, v: 0 },
-          { t: 7.62, v: 7, ease: "step" },
-          { t: 7.95, v: 0, ease: "easeOutCubic" }
+          { t: 7.62, v: 4.5, ease: "step" },
+          { t: 7.9, v: 0, ease: "easeOutQuart" }
         ]
       },
       voiceover: [
         {
           t: 0.25,
-          speaker: "narrator",
+          speaker: "abhilash",
           emotion: "documentary",
-          text: "निन्यानवे प्रतिशत लोग इसलिए गरीब नहीं रहते क्योंकि उनकी सैलरी कम है..."
+          text: "निन्यानवे प्रतिशत लोग कम सैलरी की वजह से नहीं, बल्कि अपने दिमाग़ के एक शांत ट्रैप की वजह से गरीब रहते हैं।"
         },
         {
-          t: 5.4,
-          speaker: "narrator",
+          t: 5.55,
+          speaker: "abhilash",
           emotion: "urgent",
-          text: "बल्कि इसलिए, क्योंकि वे कमाने से पहले ही अपने पैसे गलत आदतों में उड़ा देते हैं!"
+          text: "रोज़ के छोटे-छोटे यूपीआई खर्चे चुपचाप हर साल लाखों रुपये ख़त्म कर देते हैं।"
         },
         {
-          t: 10.5,
-          speaker: "narrator",
-          emotion: "documentary",
-          text: "सिर्फ अपनी सोच बदलकर आप हर महीने बचत को दस गुना बढ़ा सकते हैं।"
+          t: 10.55,
+          speaker: "abhilash",
+          emotion: "calm",
+          text: "लेकिन सिर्फ़ अपनी आदत बदलकर आप यही पैसा दस गुना बढ़ा सकते हैं।"
         }
       ],
       sfx: [
         { t: 0.2, type: "bass_drop" },
-        { t: 0.8, type: "pop" },
-        { t: 1.4, type: "coin" },
-        { t: 2.8, type: "thud" },
+        { t: 0.9, type: "tick" },
+        { t: 2.6, type: "thud" },
         { t: 4.95, type: "whip" },
-        { t: 5.5, type: "pop" },
-        { t: 7.6, type: "pen" },
-        { t: 7.65, type: "hit" },
+        { t: 5.6, type: "coin" },
+        { t: 7.55, type: "pen" },
+        { t: 7.62, type: "hit" },
         { t: 9.95, type: "whip" },
-        { t: 10.8, type: "coin" },
+        { t: 10.8, type: "paper" },
         { t: 13.0, type: "chime" }
       ],
       layers: [
-        // --- VIBRANT MULTI-STYLE BACKGROUNDS ---
+        // --- SIGNATURE MATTE BACKGROUNDS (1 CONTROLLED ACCENT PER SCENE) ---
         {
           id: "bg_1", type: "bg_layer", start: 0, end: 5.6, zIndex: -10, screenSpace: true,
           keyframes: { opacity: [{ t: 0, v: 1 }, { t: 4.8, v: 1 }, { t: 5.5, v: 0, ease: "easeInOutCubic" }] },
-          props: { style: "cinematic_gradient", baseColor: "#081024", accentColor: "#22d3ee", accentColor2: "#a855f7" }
+          props: { style: "studio_3d", baseColor: "#070B16", accentColor: "#E5B94C", accentColor2: "#3B82F6", watermark: "01" }
         },
         {
           id: "bg_2", type: "bg_layer", start: 4.8, end: 10.6, zIndex: -9, screenSpace: true,
@@ -3103,183 +3214,170 @@ MY MINDDECODE VIDEO TOPIC:
               { t: 5.0, v: 1 }, { t: 5.7, v: 0, ease: "easeInOutCubic" }
             ]
           },
-          props: { style: "paper_texture", baseColor: "#1b0b22", accentColor: "#f43f5e", lineColor: "rgba(251,113,133,0.08)" }
+          props: { style: "studio_3d", baseColor: "#140912", accentColor: "#E11D48", accentColor2: "#E5B94C", watermark: "₹10L" }
         },
         {
           id: "bg_3", type: "bg_layer", start: 9.8, end: 15.0, zIndex: -8, screenSpace: true,
           keyframes: { opacity: [{ t: 0, v: 0 }, { t: 0.7, v: 1, ease: "easeInOutCubic" }] },
-          props: { style: "cinematic_gradient", baseColor: "#04201c", accentColor: "#fbbf24", accentColor2: "#10b981" }
+          props: { style: "studio_3d", baseColor: "#061512", accentColor: "#10B981", accentColor2: "#E5B94C", watermark: "10X" }
         },
         {
-          id: "bokeh_bg", type: "particles", start: 0, end: 15.0, zIndex: -1, screenSpace: true,
-          props: { count: 48, color: "253, 224, 71", speed: 1.0, sizeScale: 1.3 }
+          id: "dust_bg", type: "particles", start: 0, end: 15.0, zIndex: -1, screenSpace: true,
+          props: { count: 32, color: "229, 185, 76", speed: 0.65, sizeScale: 1.0 }
         },
 
-        // === SCENE 1 (0s - 5s, X=0): VOICE-REACTIVE SVG ICON + KINETIC TYPOGRAPHY + PARALLAX ===
+        // === SCENE 1 (0s - 5s): MINIMAL CHAPTER TAG + BLUR-TO-SHARP PLAYFAIR ITALIC KINETIC TEXT ===
         {
-          id: "s1_svg_badge", type: "svg_path", start: 0.2, end: 5.2, zIndex: 5, parallax: 0.75, voiceReactive: true,
+          id: "s1_eyebrow", type: "text", start: 0.2, end: 5.1, zIndex: 6,
           keyframes: {
-            x: 640, y: 175,
-            scale: [{ t: 0, v: 0.4 }, { t: 0.65, v: 1, ease: "spring" }],
-            progress: [{ t: 0, v: 0 }, { t: 1.1, v: 1, ease: "easeOutExpo" }]
+            x: 640, y: 200,
+            progress: [{ t: 0, v: 0 }, { t: 0.5, v: 1, ease: "editorial" }]
           },
           props: {
-            d: "M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5",
-            viewBoxSize: 24, size: 84, color: "#22d3ee", lineWidth: 2.2, pathLength: 140
+            text: "CHAPTER 01  ·  MONEY PSYCHOLOGY",
+            size: 13, weight: 700, mono: true, color: "#E5B94C", reveal: "blur_up"
           }
         },
         {
           id: "s1_kinetic_1", type: "kinetic_text", start: 0.35, end: 2.8, zIndex: 7,
           keyframes: {
-            x: 640, y: 370,
-            opacity: [{ t: 0, v: 1 }, { t: 2.2, v: 1 }, { t: 2.45, v: 0 }]
+            x: 640, y: 365,
+            opacity: [{ t: 0, v: 1 }, { t: 2.15, v: 1 }, { t: 2.45, v: 0, ease: "editorial" }]
           },
           props: {
-            text: "99% PEOPLE STAY BROKE",
-            highlights: ["99%", "BROKE"],
-            highlightColor: "#fbbf24",
-            highlightBg: "rgba(244, 63, 94, 0.28)",
-            size: 62, step: 0.22, maxWidth: 960
+            text: "99% People Stay Broke",
+            highlights: ["99%", "Broke"],
+            highlightColor: "#E5B94C",
+            serifHighlights: true,
+            underlineHighlights: true,
+            size: 64, step: 0.24, maxWidth: 960
           }
         },
         {
-          id: "s1_blur_pop", type: "backdrop_blur", start: 2.7, end: 5.0, zIndex: 8, screenSpace: true,
-          keyframes: { progress: [{ t: 0, v: 0 }, { t: 0.25, v: 1 }, { t: 2.0, v: 1 }, { t: 2.3, v: 0 }] },
-          props: { dimOpacity: 0.52, tintColor: "#040816", glowColor: "#fbbf24" }
-        },
-        {
-          id: "s1_kinetic_2", type: "kinetic_text", start: 2.8, end: 5.1, zIndex: 9,
-          keyframes: { x: 640, y: 375 },
+          id: "s1_kinetic_2", type: "kinetic_text", start: 2.65, end: 5.05, zIndex: 8,
+          keyframes: { x: 640, y: 365 },
           props: {
-            text: "NOT BECAUSE OF LOW SALARY!",
-            highlights: ["NOT", "SALARY!"],
-            highlightColor: "#22d3ee",
-            size: 58, step: 0.20, maxWidth: 1000
+            text: "Because of a Silent Brain Trap.",
+            highlights: ["Silent", "Trap."],
+            highlightColor: "#E5B94C",
+            serifHighlights: true,
+            size: 60, step: 0.22, maxWidth: 980
           }
         },
 
-        // --- CINEMA LIGHT LEAK TRANSITION 1 ---
+        // --- SUBTLE OPTICAL LIGHT LEAK 1 ---
         {
           id: "leak_1", type: "light_leak", start: 4.85, end: 5.55, zIndex: 18, screenSpace: true,
           keyframes: {
             progress: [{ t: 0, v: 0 }, { t: 0.7, v: 1, ease: "easeInOutCubic" }],
-            opacity: [{ t: 0, v: 0 }, { t: 0.3, v: 0.9 }, { t: 0.7, v: 0 }]
+            opacity: [{ t: 0, v: 0 }, { t: 0.3, v: 0.75 }, { t: 0.7, v: 0 }]
           },
-          props: { color1: "#fbbf24", color2: "#f43f5e" }
+          props: { color1: "#E5B94C", color2: "#F4F4F6" }
         },
 
-        // === SCENE 2 (5s - 10s, X=1280): GROUPED MONEY TRAP CARD + HAND-DRAWN RED CROSS-OUT ===
+        // === SCENE 2 (5s - 10s): 1PX FROSTED GLASS DATA CARD + CRIMSON CROSS-OUT ===
         {
-          id: "s2_title", type: "text", start: 5.2, end: 10.2, zIndex: 6,
-          keyframes: {
-            x: 1920, y: 120,
-            progress: [{ t: 0, v: 0 }, { t: 0.65, v: 1, ease: "easeOutExpo" }]
-          },
-          props: {
-            text: "THE HIDDEN MONEY TRAP",
-            size: 48, weight: 900, reveal: "mask_up",
-            gradient: ["#ffffff", "#fda4af"], glowColor: "#f43f5e"
-          }
+          id: "s2_eyebrow", type: "text", start: 5.2, end: 10.1, zIndex: 6,
+          keyframes: { x: 1920, y: 118, progress: [{ t: 0, v: 0 }, { t: 0.55, v: 1, ease: "editorial" }] },
+          props: { text: "THE INVISIBLE DRAIN", size: 13, weight: 700, mono: true, color: "#E11D48", reveal: "blur_up" }
         },
         {
-          id: "s2_trap_group", type: "group", start: 5.4, end: 10.2, zIndex: 7,
+          id: "s2_title", type: "text", start: 5.3, end: 10.1, zIndex: 6,
+          keyframes: { x: 1920, y: 162, progress: [{ t: 0, v: 0 }, { t: 0.6, v: 1, ease: "editorial" }] },
+          props: { text: "Small UPI Payments, Massive Loss", size: 42, weight: 700, color: "#F4F4F6", reveal: "blur_up" }
+        },
+        {
+          id: "s2_group", type: "group", start: 5.45, end: 10.1, zIndex: 7,
           keyframes: {
             x: 1920,
-            y: [{ t: 0, v: 460 }, { t: 0.65, v: 385, ease: "spring" }],
-            scale: [{ t: 0, v: 0.78 }, { t: 0.65, v: 1, ease: "spring" }]
+            y: [{ t: 0, v: 445 }, { t: 0.65, v: 405, ease: "editorial" }],
+            opacity: [{ t: 0, v: 0 }, { t: 0.45, v: 1, ease: "editorial" }]
           },
           children: [
             {
               id: "g_card", type: "card", start: 0, end: 10, zIndex: 1,
-              props: { w: 680, h: 260, radius: 24, fill: "rgba(24, 12, 34, 0.92)", stroke: "#f43f5e", topAccent: "#fbbf24", shimmer: true }
+              props: { w: 660, h: 250, radius: 16, topAccent: "#E11D48", badge: "● SILENT DRAIN", shimmer: true }
             },
             {
               id: "g_lbl", type: "text", start: 0.1, end: 10, zIndex: 2,
-              keyframes: { x: 0, y: -55 },
-              props: { text: "IMPULSE SPENDING FIRST", size: 32, weight: 900, color: "#fde68a" }
+              keyframes: { x: 0, y: -56 },
+              props: { text: "IMPULSE SPENDING  ·  10-YEAR COST", size: 14, weight: 700, mono: true, color: "#94A3B8" }
             },
             {
               id: "g_cnt", type: "counter", start: 0.2, end: 10, zIndex: 2,
-              keyframes: { x: 0, y: 35, value: [{ t: 0, v: 50000 }, { t: 2.0, v: 1200, ease: "easeOutExpo" }] },
-              props: { size: 58, color: "#fb7185", prefix: "₹", suffix: " LEFT" }
+              keyframes: { x: 0, y: 24, value: [{ t: 0, v: 200 }, { t: 1.9, v: 1080000, ease: "easeOutQuart" }] },
+              props: { size: 62, color: "#F4F4F6", prefix: "₹", mono: false }
             }
           ]
         },
         {
-          id: "s2_cross_x", type: "cross_out", start: 7.6, end: 10.2, zIndex: 10,
+          id: "s2_cross_x", type: "cross_out", start: 7.55, end: 10.1, zIndex: 10,
           keyframes: {
-            x: 1920, y: 385,
-            progress: [{ t: 0, v: 0 }, { t: 0.55, v: 1, ease: "easeOutExpo" }]
+            x: 1920, y: 405,
+            progress: [{ t: 0, v: 0 }, { t: 0.45, v: 1, ease: "easeOutQuart" }]
           },
-          props: { style: "x", w: 540, h: 190, color: "#f43f5e", lineWidth: 12 }
+          props: { style: "x", w: 460, h: 160, color: "#E11D48", lineWidth: 7 }
         },
 
-        // --- CINEMA LIGHT LEAK TRANSITION 2 ---
+        // --- SUBTLE OPTICAL LIGHT LEAK 2 ---
         {
           id: "leak_2", type: "light_leak", start: 9.85, end: 10.55, zIndex: 18, screenSpace: true,
           keyframes: {
             progress: [{ t: 0, v: 0 }, { t: 0.7, v: 1, ease: "easeInOutCubic" }],
-            opacity: [{ t: 0, v: 0 }, { t: 0.3, v: 0.9 }, { t: 0.7, v: 0 }]
+            opacity: [{ t: 0, v: 0 }, { t: 0.3, v: 0.72 }, { t: 0.7, v: 0 }]
           },
-          props: { color1: "#22d3ee", color2: "#10b981" }
+          props: { color1: "#10B981", color2: "#E5B94C" }
         },
 
-        // === SCENE 3 (10s - 15s, X=2560): BEFORE/AFTER SPLIT WIPE + 10X COUNTER ===
+        // === SCENE 3 (10s - 15s): EDITORIAL SPLIT WIPE + PLAYFAIR FOOTER ===
         {
-          id: "s3_title", type: "text", start: 10.2, end: 15.0, zIndex: 6,
-          keyframes: {
-            x: 3200, y: 105,
-            progress: [{ t: 0, v: 0 }, { t: 0.6, v: 1, ease: "easeOutExpo" }]
-          },
-          props: {
-            text: "THE 10X MINDSET SHIFT",
-            size: 48, weight: 900, reveal: "mask_up",
-            gradient: ["#ffffff", "#6ee7b7"], glowColor: "#10b981"
-          }
+          id: "s3_title", type: "text", start: 10.25, end: 15.0, zIndex: 6,
+          keyframes: { x: 3200, y: 112, progress: [{ t: 0, v: 0 }, { t: 0.6, v: 1, ease: "editorial" }] },
+          props: { text: "The 10x Mindset Shift", size: 46, weight: 700, serif: true, color: "#F4F4F6", reveal: "blur_up" }
         },
         {
-          id: "s3_wipe", type: "split_wipe", start: 10.4, end: 15.0, zIndex: 7,
+          id: "s3_wipe", type: "split_wipe", start: 10.45, end: 15.0, zIndex: 7,
           keyframes: {
-            x: 3200, y: 375,
-            scale: [{ t: 0, v: 0.85 }, { t: 0.55, v: 1, ease: "spring" }],
+            x: 3200, y: 370,
+            opacity: [{ t: 0, v: 0 }, { t: 0.45, v: 1, ease: "editorial" }],
             progress: [
-              { t: 0.0, v: 0.75 },
-              { t: 0.7, v: 0.75 },
-              { t: 2.3, v: 0.22, ease: "easeInOutCubic" }
+              { t: 0.0, v: 0.76 },
+              { t: 0.7, v: 0.76 },
+              { t: 2.2, v: 0.24, ease: "easeInOutCubic" }
             ]
           },
           props: {
-            w: 820, h: 350, radius: 22,
+            w: 800, h: 330, radius: 14,
             leftLabel: "SPEND FIRST", rightLabel: "INVEST FIRST (10X)",
-            leftBg: "#2e0b1a", rightBg: "#06332c",
-            leftColor: "#fda4af", rightColor: "#6ee7b7",
-            dividerColor: "#fbbf24"
+            leftBg: "#1a0c12", rightBg: "#0a1f1a",
+            leftColor: "#FDA4AF", rightColor: "#6EE7B7",
+            dividerColor: "#E5B94C"
           }
         },
         {
           id: "s3_scribble", type: "cross_out", start: 12.8, end: 15.0, zIndex: 9,
           keyframes: {
-            x: 3200, y: 615,
-            progress: [{ t: 0, v: 0 }, { t: 0.6, v: 1, ease: "easeOutCubic" }]
+            x: 3200, y: 612,
+            progress: [{ t: 0, v: 0 }, { t: 0.55, v: 1, ease: "editorial" }]
           },
-          props: { style: "scribble", w: 380, color: "#fbbf24", lineWidth: 5, amp: 6 }
+          props: { style: "scribble", w: 300, color: "#E5B94C", lineWidth: 2.8, amp: 3.5 }
         },
         {
           id: "s3_footer", type: "text", start: 12.6, end: 15.0, zIndex: 10,
-          keyframes: { x: 3200, y: 590, opacity: [{ t: 0, v: 0 }, { t: 0.35, v: 1 }] },
-          props: { text: "MINDDECODE • UPGRADE DAILY", size: 22, weight: 900, color: "#fde68a" }
+          keyframes: { x: 3200, y: 586, opacity: [{ t: 0, v: 0 }, { t: 0.4, v: 1 }] },
+          props: { text: "MINDDECODE  ·  UPGRADE DAILY", size: 15, weight: 700, mono: true, color: "#E5B94C" }
         },
 
-        // --- TOP SCREEN-SPACE PROGRESS BAR ---
+        // --- MINIMAL 2PX EDITORIAL PROGRESS LINE ---
         {
           id: "hud_bg", type: "card", start: 0, end: 15, zIndex: 20, screenSpace: true,
-          keyframes: { x: 640, y: 14 },
-          props: { w: 1200, h: 4, radius: 2, fill: "rgba(255,255,255,0.12)", shadow: false, shimmer: false }
+          keyframes: { x: 640, y: 12 },
+          props: { w: 1200, h: 2.5, radius: 2, fill: "rgba(255,255,255,0.08)", stroke: "transparent", shadow: false, shimmer: false }
         },
         {
           id: "hud_fill", type: "highlighter", start: 0, end: 15, zIndex: 21, screenSpace: true,
-          keyframes: { x: 40, y: 14, progress: [{ t: 0, v: 0 }, { t: 15, v: 1, ease: "linear" }] },
-          props: { w: 1200, h: 4, radius: 2, color: "#22d3ee", glow: true }
+          keyframes: { x: 40, y: 12, progress: [{ t: 0, v: 0 }, { t: 15, v: 1, ease: "linear" }] },
+          props: { w: 1200, h: 2.5, radius: 2, color: "#E5B94C" }
         }
       ]
     };
@@ -3289,9 +3387,13 @@ MY MINDDECODE VIDEO TOPIC:
       applyJsonFromEditor();
     }
 
-    // Boot Studio v30
+    // Boot Studio v31 & wait for Google Fonts to paint crisply on canvas
+    loadApiVault();
     checkServerHealth();
     loadDefaultDemo();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => renderFrame(currentTime, isPlaying));
+    }
   </script>
 </body>
 </html>
