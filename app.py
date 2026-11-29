@@ -17,8 +17,8 @@ except ImportError:
     HAS_EDGE_TTS = False
 
 # ==============================================================================
-# NEXORA DECODING STUDIO v28.0 — STUDIO VOICE MASTERING BACKEND
-# Lightweight, Zero-RAM-Crash API powering the 60fps GPU HTML5 Canvas Studio
+# NEXORA MOTION STUDIO PRO v29.0 — BROADCAST STUDIO VOICE BACKEND
+# Energetic Pacing + Auto Silence Trim + Broadcast Vocal EQ + Zero RAM Crash
 # ==============================================================================
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__)
@@ -57,25 +57,22 @@ def sanitize_text(raw: str) -> str:
 def pick_voice_config(speaker: str, voice_mode: str, emotion: str) -> Tuple[str, str]:
     """
     Always keeps pitch at +0Hz so Microsoft edge-tts never rejects requests.
-    Delivers natural documentary pacing tailored for DecodingYT storytelling.
+    Uses crisp, energetic YouTuber/Documentary pacing instead of slow narration.
     """
     sp = (speaker or "narrator").lower().strip()
     emo = (emotion or "documentary").lower().strip()
 
     if voice_mode == "builtin_multi":
         if sp == "female":
-            rate = "-5%" if emo in ("whisper", "sad") else "-1%"
-            return "hi-IN-SwaraNeural", rate
+            return "hi-IN-SwaraNeural", "+4%" if emo != "sad" else "-2%"
         if sp == "male":
-            rate = "-6%" if emo in ("whisper", "sad") else "-3%"
-            return "hi-IN-MadhurNeural", rate
+            return "hi-IN-MadhurNeural", "+6%" if emo != "sad" else "-2%"
 
-    # Default: Deep, composed documentary narrator
     if emo in ("whisper", "sad"):
-        return "hi-IN-MadhurNeural", "-6%"
+        return "hi-IN-MadhurNeural", "+0%"
     if emo == "urgent":
-        return "hi-IN-MadhurNeural", "+2%"
-    return "hi-IN-MadhurNeural", "-4%"
+        return "hi-IN-MadhurNeural", "+9%"
+    return "hi-IN-MadhurNeural", "+6%"
 
 
 def synthesize_edge_tts(text: str, voice: str, rate: str, dst_mp3: str) -> None:
@@ -105,27 +102,30 @@ def synthesize_edge_tts(text: str, voice: str, rate: str, dst_mp3: str) -> None:
 
 def master_studio_voice(raw_mp3: str, out_mp3: str, speaker: str) -> None:
     """
-    Broadcast-grade vocal mastering chain (NO asetrate distortion, NO robotic echo):
-    - 65Hz highpass: removes sub rumble
-    - 105Hz +4.2dB: deep chest baritone warmth
-    - 270Hz -2.8dB: removes boxy/muddy TTS resonance
-    - 3400Hz +2.4dB: crystal-clear vocal presence
-    - 6800Hz -1.8dB: smooth de-esser
-    - Gentle compressor + YouTube -14 LUFS loudness normalization
+    Broadcast-grade vocal mastering chain:
+    - Trims leading & trailing dead silence so lines snap tightly
+    - 70Hz highpass: removes low rumble
+    - 115Hz warmth boost: rich chest baritone
+    - 280Hz mud cut: removes boxy TTS resonance
+    - 3600Hz presence boost: crisp, energetic vocal clarity
+    - 7500Hz gentle de-esser
+    - Dynamic compressor + YouTube -14 LUFS loudness normalization
     """
     if not HAS_FFMPEG:
         shutil.copyfile(raw_mp3, out_mp3)
         return
 
-    bass_boost = "4.5" if speaker != "female" else "2.2"
+    bass_boost = "4.0" if speaker != "female" else "2.0"
     full_chain = (
-        "highpass=f=65,"
-        f"equalizer=f=105:t=q:w=1.1:g={bass_boost},"
-        "equalizer=f=270:t=q:w=1.3:g=-2.8,"
-        "equalizer=f=3400:t=q:w=1.3:g=2.4,"
-        "equalizer=f=6800:t=q:w=1.5:g=-1.8,"
-        "acompressor=threshold=0.125:ratio=2.8:attack=5:release=110:makeup=1.5,"
-        "loudnorm=I=-14:TP=-1.5:LRA=9"
+        "silenceremove=start_periods=1:start_duration=0.04:start_threshold=-42dB,"
+        "areverse,silenceremove=start_periods=1:start_duration=0.06:start_threshold=-42dB,areverse,"
+        "highpass=f=70,"
+        f"equalizer=f=115:t=q:w=1.1:g={bass_boost},"
+        "equalizer=f=280:t=q:w=1.3:g=-3.0,"
+        "equalizer=f=3600:t=q:w=1.2:g=3.2,"
+        "equalizer=f=7500:t=q:w=1.5:g=-1.5,"
+        "acompressor=threshold=0.12:ratio=3.0:attack=4:release=90:makeup=1.8,"
+        "loudnorm=I=-14:TP=-1.5:LRA=8"
     )
     res = subprocess.run(
         [
@@ -139,13 +139,13 @@ def master_studio_voice(raw_mp3: str, out_mp3: str, speaker: str) -> None:
     if res.returncode == 0 and os.path.exists(out_mp3) and os.path.getsize(out_mp3) > 500:
         return
 
-    # Safe fallback chain if loudnorm isn't available on a build
+    # Safe fallback chain if silenceremove/loudnorm fails on an older ffmpeg build
     fallback_chain = (
-        "highpass=f=65,"
-        f"equalizer=f=105:t=q:w=1.1:g={bass_boost},"
-        "equalizer=f=270:t=q:w=1.3:g=-2.5,"
-        "equalizer=f=3400:t=q:w=1.3:g=2.2,"
-        "acompressor=threshold=0.125:ratio=2.5:attack=5:release=110:makeup=1.4"
+        "highpass=f=70,"
+        f"equalizer=f=115:t=q:w=1.1:g={bass_boost},"
+        "equalizer=f=280:t=q:w=1.3:g=-2.8,"
+        "equalizer=f=3600:t=q:w=1.2:g=2.8,"
+        "acompressor=threshold=0.125:ratio=2.8:attack=5:release=100:makeup=1.6"
     )
     res2 = subprocess.run(
         [
@@ -169,7 +169,7 @@ def index():
 def api_health():
     return jsonify({
         "ok": True,
-        "engine": "NEXORA_DECODING_V28",
+        "engine": "NEXORA_PRO_V29",
         "ffmpeg": HAS_FFMPEG,
         "tts": HAS_EDGE_TTS,
     })
@@ -201,7 +201,7 @@ def api_tts():
 
         dur = probe_duration(master_mp3)
         if dur <= 0.1:
-            dur = max(2.0, len(text.split()) * 0.36)
+            dur = max(1.8, len(text.split()) * 0.32)
 
         with open(master_mp3, "rb") as f:
             audio_b64 = base64.b64encode(f.read()).decode("ascii")
