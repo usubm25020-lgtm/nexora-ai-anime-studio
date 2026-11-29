@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NEXORA DECODING STUDIO v27 — Dark Motion Graphics &amp; Documentary Cinema</title>
+  <title>NEXORA DECODING STUDIO v28 — GPU Motion Graphics &amp; Studio Voice</title>
   <style>
     :root {
       --bg: #05060a;
@@ -11,7 +11,7 @@
       --input: #080a12;
       --border: rgba(148, 163, 184, 0.22);
       --crimson: #ef4444;
-      --crimson-glow: rgba(239, 68, 68, 0.22);
+      --crimson-glow: rgba(239, 68, 68, 0.25);
       --amber: #f59e0b;
       --cyan: #38bdf8;
       --emerald: #10b981;
@@ -21,7 +21,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background:
-        radial-gradient(circle at 85% 10%, rgba(239, 68, 68, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 8%, rgba(239, 68, 68, 0.14) 0%, transparent 45%),
         linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
         linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px),
         var(--bg);
@@ -29,13 +29,13 @@
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
-      padding-bottom: 45px;
+      padding-bottom: 50px;
     }
     .topbar {
       position: sticky; top: 0; z-index: 40;
       display: flex; align-items: center; justify-content: space-between;
-      padding: 13px 18px;
-      background: rgba(5, 6, 10, 0.95);
+      padding: 12px 18px;
+      background: rgba(5, 6, 10, 0.94);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
     }
@@ -44,14 +44,14 @@
       width: 36px; height: 36px; border-radius: 9px;
       background: linear-gradient(135deg, var(--crimson), #991b1b);
       box-shadow: 0 0 18px var(--crimson-glow);
-      display: grid; place-items: center; font-weight: 900; color: #fff; letter-spacing: 0.03em;
+      display: grid; place-items: center; font-weight: 900; color: #fff;
     }
     .chip-live {
       font-size: 11px; font-weight: 800; padding: 5px 11px; border-radius: 99px;
       background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45);
       color: #fca5a5;
     }
-    .wrap { max-width: 1100px; margin: 18px auto; padding: 0 16px; display: grid; gap: 16px; }
+    .wrap { max-width: 1120px; margin: 16px auto; padding: 0 14px; display: grid; gap: 16px; }
     .card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 14px; padding: 16px;
@@ -65,21 +65,23 @@
       border-radius: 9px; color: var(--text); padding: 11px 12px; font-size: 13px;
       outline: none; margin-bottom: 12px; font-family: inherit;
     }
-    textarea { min-height: 155px; resize: vertical; line-height: 1.5; font-size: 12px; }
+    textarea { min-height: 150px; resize: vertical; line-height: 1.5; font-size: 12px; }
     input:focus, select:focus, textarea:focus { border-color: var(--crimson); }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 720px) { .row-2 { grid-template-columns: 1fr; } }
     .btn {
       width: 100%; padding: 14px; border: none; border-radius: 10px;
       font-size: 14px; font-weight: 900; cursor: pointer; text-decoration: none;
-      display: inline-flex; align-items: center; justify-content: center; letter-spacing: 0.02em;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary {
       background: linear-gradient(135deg, var(--crimson), #b91c1c);
-      color: #fff;
-      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.28);
+      color: #fff; box-shadow: 0 6px 20px rgba(239, 68, 68, 0.28);
     }
     .btn-green { background: var(--emerald); color: #03050c; }
+    .btn-cyan { background: var(--cyan); color: #03050c; }
+    .btn-dark { background: #1e293b; color: #f8fafc; border: 1px solid var(--border); }
     .btn-flow {
       padding: 7px 10px; border-radius: 8px; border: 1px solid rgba(245, 158, 11, 0.45);
       background: rgba(245, 158, 11, 0.12); color: #fcd34d; font-size: 11px; font-weight: 800; cursor: pointer;
@@ -101,47 +103,31 @@
       font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 5px;
       background: rgba(16, 185, 129, 0.20); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.5);
     }
-    .hint-box {
-      border-radius: 8px; padding: 8px 10px; margin-bottom: 8px;
-      font-size: 11px; line-height: 1.45;
+    .hint-box { border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; font-size: 11px; line-height: 1.45; }
+    .hint-auto { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.22); color: #cbd5e1; }
+    .hint-req { background: rgba(239, 68, 68, 0.12); border: 1px dashed rgba(239, 68, 68, 0.65); color: #fecaca; }
+    .hint-ready { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.45); color: #a7f3d0; }
+    .scene-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 12px; margin-top: 12px; }
+    .sc-card {
+      background: var(--input); border: 1px solid var(--border); border-radius: 12px; padding: 11px;
+      display: flex; flex-direction: column; justify-content: space-between;
     }
-    .hint-auto {
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      color: #cbd5e1;
+    .sc-card.needs-clip { border-color: rgba(239, 68, 68, 0.55); box-shadow: inset 0 0 18px rgba(239, 68, 68, 0.08); }
+    .sc-thumb { width: 100%; height: 120px; object-fit: cover; border-radius: 8px; background: #0b1120; margin-bottom: 8px; }
+    .stage-wrap {
+      width: 100%; background: #000; border-radius: 12px; overflow: hidden;
+      border: 1px solid rgba(239, 68, 68, 0.35); display: flex; justify-content: center; align-items: center;
+      margin-bottom: 12px;
     }
-    .hint-req {
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px dashed rgba(239, 68, 68, 0.65);
-      color: #fecaca;
-    }
-    .hint-ready {
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.45);
-      color: #a7f3d0;
-    }
+    #studio-canvas { width: 100%; max-height: 460px; object-fit: contain; display: block; background: #05060a; }
     .bar { width: 100%; height: 10px; background: var(--input); border-radius: 99px; overflow: hidden; margin: 10px 0; }
-    .fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--crimson), #f59e0b); transition: width 0.25s; }
+    .fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--crimson), #f59e0b); transition: width 0.2s; }
     .err {
       margin-top: 10px; padding: 11px; border-radius: 9px;
       background: rgba(239, 68, 68, 0.16); border: 1px solid var(--crimson);
       color: #fecdd3; font-size: 12px; font-weight: 700; display: none;
     }
-    .scene-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 12px; margin-top: 12px;
-    }
-    .sc-card {
-      background: var(--input); border: 1px solid var(--border); border-radius: 12px; padding: 11px;
-      display: flex; flex-direction: column; justify-content: space-between;
-    }
-    .sc-card.needs-clip {
-      border-color: rgba(239, 68, 68, 0.55);
-      box-shadow: inset 0 0 18px rgba(239, 68, 68, 0.08);
-    }
-    .sc-thumb {
-      width: 100%; height: 125px; object-fit: cover; border-radius: 8px; background: #0b1120; margin-bottom: 8px;
-    }
-    video { width: 100%; border-radius: 11px; margin-top: 10px; background: #000; border: 1px solid var(--border); }
+    video { width: 100%; border-radius: 11px; margin-top: 12px; background: #000; border: 1px solid var(--border); }
   </style>
 </head>
 <body>
@@ -149,137 +135,189 @@
     <div class="brand">
       <div class="logo">NX</div>
       <div>
-        <div style="font-weight:900; font-size:15px;" id="header-app-title">NEXORA DECODING STUDIO v27</div>
-        <div style="font-size:11px; color:var(--muted);">Dark Minimalist Motion Graphics • Spotlight Evidence Cards • Natural Baritone Voice</div>
+        <div style="font-weight:900; font-size:15px;" id="header-app-title">NEXORA DECODING STUDIO v28</div>
+        <div style="font-size:11px; color:var(--muted);">GPU Canvas Motion Graphics • Spring Physics • Broadcast Baritone Voice</div>
       </div>
     </div>
     <div class="chip-live" id="sys-status">Checking Engine...</div>
   </header>
 
   <main class="wrap">
-    <!-- STEP 1: SCRIPT & AUTO-DIRECTOR SETUP -->
+    <!-- STEP 1: SCRIPT & ENGINE SETTINGS -->
     <div class="card">
       <div class="hdr-row">
-        <div class="title">STEP 1: STORY SCRIPT &amp; DECODINGYT AUTO-DIRECTOR</div>
-        <button type="button" class="btn-flow" id="btn-copy-prompt">📋 Copy DecodingYT Story ChatGPT Prompt</button>
+        <div class="title">STEP 1: STORY SCRIPT &amp; DECODINGYT SETUP</div>
+        <button type="button" class="btn-flow" id="btn-copy-prompt">📋 Copy DecodingYT ChatGPT Prompt</button>
       </div>
 
-      <label for="topic">Story / Case Title (Automatically extracted from your script)</label>
-      <input type="text" id="topic" value="" placeholder="Auto-updates from your script (or type custom title)..." oninput="syncHeaderTitle(); saveDraftLocal();" />
+      <label for="topic">Story Title (Auto-extracted from # TITLE)</label>
+      <input type="text" id="topic" value="" placeholder="Auto-updates from your script..." oninput="syncHeaderTitle(); saveDraft();" />
 
       <div class="row-2">
         <div>
-          <label for="genre">Story Atmosphere (Dark Grid Glow + Ambient Soundscape)</label>
-          <select id="genre" onchange="saveDraftLocal()">
-            <option value="secret_suspense" selected>Dark Romantic Mystery / Secret Truth (Crimson Grid + Tension Pulse)</option>
-            <option value="deep_romance">Deep Intimate Love Story (Warm Amber Grid + Soft Chords)</option>
-            <option value="sad_heartbreak">Emotional Heartbreak / Untold Pain (Midnight Blue Grid + Rain)</option>
+          <label for="genre">Visual Mood &amp; Ambient Soundscape</label>
+          <select id="genre" onchange="saveDraft()">
+            <option value="secret_suspense" selected>Dark Mystery / Secret Truth (Crimson Grid + Sub-Bass Pulse)</option>
+            <option value="deep_romance">Deep Intimate Romance (Warm Amber Grid + Velvet Chords)</option>
+            <option value="sad_heartbreak">Emotional Heartbreak (Midnight Cyan Grid + Rain Ambience)</option>
           </select>
         </div>
         <div>
-          <label for="aspect">Video Resolution Format</label>
-          <select id="aspect" onchange="saveDraftLocal()">
-            <option value="16:9" selected>16:9 YouTube Widescreen Documentary</option>
-            <option value="9:16">9:16 YouTube Shorts / Reels</option>
+          <label for="aspect">Canvas Resolution</label>
+          <select id="aspect" onchange="saveDraft()">
+            <option value="16:9" selected>16:9 YouTube Widescreen HD (1280×720)</option>
+            <option value="9:16">9:16 YouTube Shorts / Reels HD (720×1280)</option>
           </select>
         </div>
       </div>
 
       <div class="row-2">
         <div>
-          <label for="voice-mode">Clean Natural Studio Voice (Zero Robotic Echo)</label>
-          <select id="voice-mode" onchange="toggleElBox(); saveDraftLocal();">
-            <option value="single_storyteller" selected>DecodingYT Deep Baritone Narrator (Natural Documentary Voice)</option>
-            <option value="builtin_multi">Multi-Character Drama (Narrator + Male + Female Stereo)</option>
-            <option value="uploaded">Optional: Upload Your Own MP3/WAV Voiceover</option>
+          <label for="voice-mode">Broadcast Studio Voice Engine (FFmpeg Mastered)</label>
+          <select id="voice-mode" onchange="saveDraft()">
+            <option value="single_storyteller" selected>DecodingYT Deep Baritone Narrator (Clean Documentary)</option>
+            <option value="builtin_multi">Multi-Character Drama (Narrator + Male + Female)</option>
           </select>
         </div>
         <div>
           <label for="bgm-file">Optional: Custom Dark Ambient / Piano BGM MP3</label>
-          <input type="file" id="bgm-file" accept=".mp3,.wav,.m4a,.ogg" style="margin-bottom:4px; font-size:12px;" onchange="uploadBgmAudio()" />
-          <div id="bgm-msg" style="font-size:11px; color:var(--muted);">Leave empty for built-in dark suspense ambient pulse &amp; foley SFX.</div>
+          <input type="file" id="bgm-file" accept=".mp3,.wav,.m4a,.ogg" style="margin-bottom:4px; font-size:12px;" onchange="loadCustomBgm(this)" />
+          <div id="bgm-msg" style="font-size:11px; color:var(--muted);">Leave empty for built-in WebAudio dark documentary pulse &amp; foley SFX.</div>
         </div>
       </div>
 
-      <div id="el-upload-box" style="display:none; padding:11px; border-radius:10px; background:var(--input); border:1px solid var(--border); margin-bottom:12px;">
-        <label for="el-file">Upload External Voiceover MP3 / WAV</label>
-        <input type="file" id="el-file" accept=".mp3,.wav,.m4a,.ogg" style="margin-bottom:4px; font-size:12px;" onchange="uploadElAudio()" />
-        <div id="el-msg" style="font-size:11px; color:#34d399;">Select audio file above — uploads automatically!</div>
-      </div>
+      <label for="custom-script">Paste Script (<code># TITLE: ...</code> then <code>Speaker | Visual Scene | Spoken Hindi</code>)</label>
+      <textarea id="custom-script" oninput="autoExtractTitle(); saveDraft();" placeholder="# TITLE: Raat 2 Baje Ka Woh Secret Message&#10;narrator | Dark bedroom clock showing 2:14 AM with glowing phone screen | क्या आपने कभी सोचा है कि सबसे गहरा प्यार भी एक रात में अजनबी कैसे बन जाता है?"></textarea>
 
-      <label for="custom-script">Paste Script (Optional <code># TITLE: ...</code>, then <code>Speaker | Visual Scene | Spoken Hindi</code>)</label>
-      <textarea id="custom-script" oninput="autoExtractTitleFromScript(); saveDraftLocal();" placeholder="# TITLE: Raat 2 Baje Ka Woh Secret Message&#10;narrator | Dark bedroom clock showing 2:14 AM with glowing phone screen | रात के ठीक दो बजकर चौदह मिनट पर उसके फोन की स्क्रीन जली..."></textarea>
-
-      <button class="btn btn-primary" id="btn-load" onclick="loadSceneSlots()">🎬 Step 1: Analyze Script &amp; Let Auto-Director Assign Visuals</button>
+      <button class="btn btn-primary" onclick="analyzeScript()">🎬 Step 1: Analyze Script &amp; Build GPU Timeline</button>
       <div class="err" id="err-box"></div>
     </div>
 
-    <!-- STEP 2: AUTO-DIRECTOR TIMELINE & REQUESTED CLIPS -->
-    <div class="card" id="review-card" style="display:none;">
+    <!-- STEP 2: AUTO-DIRECTOR TIMELINE -->
+    <div class="card" id="timeline-card" style="display:none;">
       <div class="hdr-row">
-        <div class="title">STEP 2: AUTO-DIRECTOR TIMELINE (ONLY UPLOAD WHERE REQUESTED)</div>
+        <div class="title">STEP 2: AUTO-DIRECTOR TIMELINE (UPLOAD CLIPS ONLY WHERE REQUESTED)</div>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
           <label class="btn-up" style="margin:0; background:rgba(16,185,129,0.16); border-color:#10b981; color:#6ee7b7;">
-            ⚡ Batch Upload Requested Clips
-            <input type="file" accept="video/*,image/*" multiple style="display:none;" onchange="batchUploadMedia(this)" />
+            ⚡ Batch Upload Photos / .MP4
+            <input type="file" accept="video/*,image/*" multiple style="display:none;" onchange="batchUploadLocal(this)" />
           </label>
-          <span id="prep-msg" style="font-size:12px; color:#fca5a5; font-weight:800;">0 Scenes Ready</span>
+          <span id="prep-msg" style="font-size:12px; color:#fca5a5; font-weight:800;">0 Scenes</span>
         </div>
       </div>
 
-      <div id="director-summary" style="padding:10px 12px; border-radius:9px; background:rgba(239,68,68,0.10); border:1px solid rgba(239,68,68,0.35); font-size:12px; color:#fecaca; margin-bottom:10px;">
-        Auto-Director is analyzing which scenes need your clips...
-      </div>
+      <div id="director-summary" style="padding:10px 12px; border-radius:9px; background:rgba(239,68,68,0.10); border:1px solid rgba(239,68,68,0.35); font-size:12px; color:#fecaca; margin-bottom:10px;"></div>
 
       <div class="scene-grid" id="scene-grid"></div>
-
-      <div style="margin-top:16px;">
-        <button class="btn btn-green" onclick="startFinalRender()">🚀 Step 2: Render Final DecodingYT 16:9 Cinema MP4</button>
-      </div>
     </div>
 
-    <!-- STEP 3: LIVE RENDER PROGRESS -->
-    <div class="card" id="render-card" style="display:none;">
-      <div class="title" style="margin-bottom:10px;">STEP 3: LIVE RENDER &amp; MASTERING PROGRESS</div>
-      <div id="scene-txt" style="font-size:13px; font-weight:700;">Starting render...</div>
-      <div class="bar"><div class="fill" id="prog-fill"></div></div>
-      <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted);">
-        <span id="job-lbl">Job: —</span>
-        <span id="pct-lbl">0%</span>
+    <!-- STEP 3: LIVE 60FPS GPU CANVAS STAGE & VIDEO EXPORT -->
+    <div class="card" id="stage-card" style="display:none;">
+      <div class="hdr-row">
+        <div class="title">STEP 3: GPU MOTION ENGINE — LIVE PREVIEW &amp; HD EXPORT</div>
+        <span id="render-meta" style="font-size:11px; color:var(--cyan); font-weight:800;">Ready</span>
       </div>
+
+      <div class="stage-wrap">
+        <canvas id="studio-canvas" width="1280" height="720"></canvas>
+      </div>
+
+      <div id="status-txt" style="font-size:13px; font-weight:700; color:var(--text);">Click "Render &amp; Download HD Video" to generate studio voice &amp; export.</div>
+      <div class="bar"><div class="fill" id="prog-fill"></div></div>
+
+      <div class="row-2" style="margin-top:10px;">
+        <button class="btn btn-green" id="btn-export" onclick="startStudioRun(true)">🚀 Render &amp; Download HD Video</button>
+        <button class="btn btn-cyan" id="btn-preview" onclick="startStudioRun(false)">▶ Live Preview Only</button>
+      </div>
+      <button class="btn btn-dark" id="btn-stop" style="display:none; margin-top:8px;" onclick="stopStudioRun()">⏹ Stop / Cancel</button>
+
       <div class="err" id="render-err-box"></div>
       <div id="result-box"></div>
     </div>
   </main>
 
   <script>
-    let currentSessionId = localStorage.getItem("nx_last_session_v27") || "";
-    let currentScenesCache = [];
-    let uploadedAudioId = "";
-    let uploadedBgmId = "";
-    let pollTimer = null;
+    // =========================================================================
+    // 1. STATE & DEVANAGARI -> CLEAN HINGLISH TRANSLITERATOR
+    // =========================================================================
+    let scenes = [];
+    let customBgmFile = null;
+    let isRunning = false;
+    let abortFlag = false;
+    let activeAudioCtx = null;
+    let activeRecorder = null;
+    let lastBlobUrl = null;
 
-    const MOTION_LIST = [
-      "Zoom_In_Push",
-      "Pan_Right_Drift",
-      "Zoom_Out_Reveal",
-      "Pan_Left_Drift",
-      "Dramatic_Pulse_Zoom"
-    ];
+    const CONS = {
+      "क":"k","ख":"kh","ग":"g","घ":"gh","ङ":"ng","च":"ch","छ":"chh","ज":"j","झ":"jh","ञ":"ny",
+      "ट":"t","ठ":"th","ड":"d","ढ":"dh","ण":"n","त":"t","थ":"th","द":"d","ध":"dh","न":"n",
+      "प":"p","फ":"ph","ब":"b","भ":"bh","म":"m","य":"y","र":"r","ल":"l","व":"v","श":"sh",
+      "ष":"sh","स":"s","ह":"h","क़":"q","ख़":"kh","ग़":"g","ज़":"z","ड़":"d","ढ़":"dh","फ़":"f"
+    };
+    const VOWELS = {
+      "अ":"a","आ":"aa","इ":"i","ई":"ee","उ":"u","ऊ":"oo","ऋ":"ri","ए":"e","ऐ":"ai","ओ":"o","औ":"au"
+    };
+    const MATRAS = {
+      "ा":"aa","ि":"i","ी":"ee","ु":"u","ू":"oo","ृ":"ri","े":"e","ै":"ai","ो":"o","ौ":"au",
+      "ं":"n","ँ":"n","ः":"h","्":"","़":""
+    };
+
+    function toHinglish(text) {
+      if (!text) return "";
+      let s = text
+        .replace(/ज़/g, "ज़").replace(/फ़/g, "फ़").replace(/ड़/g, "ड़").replace(/ढ़/g, "ढ़")
+        .replace(/[—–]/g, "-").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/…/g, "...");
+      const words = s.split(/\s+/).filter(Boolean);
+      const out = [];
+      for (const tok of words) {
+        let res = "";
+        for (let i = 0; i < tok.length; i++) {
+          const ch = tok[i];
+          if (VOWELS[ch]) {
+            res += VOWELS[ch];
+          } else if (CONS[ch]) {
+            res += CONS[ch];
+            const nxt = tok[i + 1] || "";
+            if (MATRAS[nxt] !== undefined) {
+              res += MATRAS[nxt];
+              i++;
+            } else if (nxt >= "\u0900" && nxt <= "\u097F") {
+              res += "a";
+            }
+          } else if (MATRAS[ch] !== undefined) {
+            res += MATRAS[ch];
+          } else if (ch === "।") {
+            res += ".";
+          } else {
+            res += ch;
+          }
+        }
+        const cleaned = res.replace(/aa+/g, "aa").replace(/[^\x20-\x7E]/g, "");
+        if (cleaned) out.push(cleaned);
+      }
+      return out.join(" ");
+    }
+
+    function extractShortHeadline(hinglishText) {
+      const clean = hinglishText.replace(/[.,!?"'-]+/g, " ").trim();
+      const words = clean.split(/\s+/).filter(w => w.length > 1);
+      if (words.length <= 5) return words.join(" ").toUpperCase();
+      // Pick the punchiest 5 words so it doesn't duplicate the full subtitle
+      return words.slice(0, 5).join(" ").toUpperCase() + "...";
+    }
 
     function syncHeaderTitle() {
       const t = document.getElementById("topic").value.trim();
-      document.getElementById("header-app-title").textContent = t ? `NEXORA: ${t}` : "NEXORA DECODING STUDIO v27";
+      document.getElementById("header-app-title").textContent = t ? `NEXORA: ${t}` : "NEXORA DECODING STUDIO v28";
     }
 
-    function autoExtractTitleFromScript() {
-      const script = document.getElementById("custom-script").value;
-      const lines = script.split("\n").map(l => l.trim()).filter(Boolean);
+    function autoExtractTitle() {
+      const lines = document.getElementById("custom-script").value.split("\n").map(l => l.trim());
       for (const l of lines) {
         if (l.toLowerCase().startsWith("# title:") || l.toLowerCase().startsWith("title:")) {
-          const titleVal = l.split(":", 2)[1].trim();
-          if (titleVal) {
-            document.getElementById("topic").value = titleVal;
+          const val = l.split(":").slice(1).join(":").trim();
+          if (val) {
+            document.getElementById("topic").value = val;
             syncHeaderTitle();
             return;
           }
@@ -287,256 +325,270 @@
       }
     }
 
-    function saveDraftLocal() {
-      localStorage.setItem("nx_draft_topic_v27", document.getElementById("topic").value);
-      localStorage.setItem("nx_draft_genre_v27", document.getElementById("genre").value);
-      localStorage.setItem("nx_draft_aspect_v27", document.getElementById("aspect").value);
-      localStorage.setItem("nx_draft_voice_v27", document.getElementById("voice-mode").value);
-      localStorage.setItem("nx_draft_script_v27", document.getElementById("custom-script").value);
+    function saveDraft() {
+      localStorage.setItem("nx28_topic", document.getElementById("topic").value);
+      localStorage.setItem("nx28_genre", document.getElementById("genre").value);
+      localStorage.setItem("nx28_aspect", document.getElementById("aspect").value);
+      localStorage.setItem("nx28_voice", document.getElementById("voice-mode").value);
+      localStorage.setItem("nx28_script", document.getElementById("custom-script").value);
     }
 
-    function restoreDraftLocal() {
-      if (localStorage.getItem("nx_draft_topic_v27")) document.getElementById("topic").value = localStorage.getItem("nx_draft_topic_v27");
-      if (localStorage.getItem("nx_draft_genre_v27")) document.getElementById("genre").value = localStorage.getItem("nx_draft_genre_v27");
-      if (localStorage.getItem("nx_draft_aspect_v27")) document.getElementById("aspect").value = localStorage.getItem("nx_draft_aspect_v27");
-      if (localStorage.getItem("nx_draft_voice_v27")) {
-        document.getElementById("voice-mode").value = localStorage.getItem("nx_draft_voice_v27");
-        toggleElBox();
-      }
-      if (localStorage.getItem("nx_draft_script_v27")) document.getElementById("custom-script").value = localStorage.getItem("nx_draft_script_v27");
+    function restoreDraft() {
+      if (localStorage.getItem("nx28_topic")) document.getElementById("topic").value = localStorage.getItem("nx28_topic");
+      if (localStorage.getItem("nx28_genre")) document.getElementById("genre").value = localStorage.getItem("nx28_genre");
+      if (localStorage.getItem("nx28_aspect")) document.getElementById("aspect").value = localStorage.getItem("nx28_aspect");
+      if (localStorage.getItem("nx28_voice")) document.getElementById("voice-mode").value = localStorage.getItem("nx28_voice");
+      if (localStorage.getItem("nx28_script")) document.getElementById("custom-script").value = localStorage.getItem("nx28_script");
       syncHeaderTitle();
     }
 
-    function toggleElBox() {
-      const v = document.getElementById("voice-mode").value;
-      document.getElementById("el-upload-box").style.display = v === "uploaded" ? "block" : "none";
-    }
-
-    function showErr(msg) {
-      const el = document.getElementById("err-box");
+    function showErr(id, msg) {
+      const el = document.getElementById(id);
       el.style.display = msg ? "block" : "none";
       el.textContent = msg || "";
     }
 
-    function showRenderErr(msg) {
-      const el = document.getElementById("render-err-box");
-      el.style.display = msg ? "block" : "none";
-      el.textContent = msg ? ("❌ Error Details: " + msg) : "";
-    }
-
     async function checkHealth() {
-      restoreDraftLocal();
+      restoreDraft();
       try {
         const r = await fetch("/api/health");
         const d = await r.json();
-        document.getElementById("sys-status").textContent = d.decoding_v27 ? "DecodingYT Engine v27 Ready" : "NEXORA Ready";
-      } catch (e) {
-        document.getElementById("sys-status").textContent = "Waking Server...";
-      }
-      if (currentSessionId) {
-        const sr = await fetch(`/api/session/${currentSessionId}`);
-        if (sr.ok) {
-          document.getElementById("review-card").style.display = "block";
-          refreshSessionGrid();
-        }
+        document.getElementById("sys-status").textContent = d.ok ? "v28 GPU + Studio Voice Ready" : "Server Issue";
+      } catch {
+        document.getElementById("sys-status").textContent = "Waking Voice Server...";
       }
     }
 
-    async function uploadElAudio() {
-      const inp = document.getElementById("el-file");
+    function loadCustomBgm(inp) {
       if (!inp.files || !inp.files[0]) return;
-      const fd = new FormData();
-      fd.append("audio", inp.files[0]);
-      document.getElementById("el-msg").textContent = "Uploading voiceover...";
-      const r = await fetch("/api/audio/upload", { method: "POST", body: fd });
-      const d = await r.json();
-      if (r.ok) {
-        uploadedAudioId = d.audio_id;
-        document.getElementById("el-msg").textContent = `✅ Voice Ready: ${d.file_name}`;
-      } else {
-        document.getElementById("el-msg").textContent = d.error || "Upload failed";
-      }
-    }
-
-    async function uploadBgmAudio() {
-      const inp = document.getElementById("bgm-file");
-      if (!inp.files || !inp.files[0]) return;
-      const fd = new FormData();
-      fd.append("bgm", inp.files[0]);
-      document.getElementById("bgm-msg").textContent = "Uploading custom BGM...";
-      const r = await fetch("/api/bgm/upload", { method: "POST", body: fd });
-      const d = await r.json();
-      if (r.ok) {
-        uploadedBgmId = d.bgm_id;
-        document.getElementById("bgm-msg").style.color = "#34d399";
-        document.getElementById("bgm-msg").textContent = `✅ Custom BGM Ready: ${d.file_name}`;
-      } else {
-        document.getElementById("bgm-msg").textContent = d.error || "Upload failed";
-      }
+      customBgmFile = inp.files[0];
+      const msg = document.getElementById("bgm-msg");
+      msg.style.color = "#34d399";
+      msg.textContent = `✅ Custom BGM Loaded: ${customBgmFile.name}`;
     }
 
     document.getElementById("btn-copy-prompt").onclick = () => {
       const moodVal = document.getElementById("genre").value;
-      const prompt = `Write a gripping, high-retention Hindi dark romantic mystery / psychological love story script in ${moodVal} mood for a DecodingYT-style 16:9 documentary storytelling video.
-CRITICAL RULES:
-1. Line 1 MUST be: # TITLE: <Intriguing Story Title in Hinglish>
-2. Create 14 to 18 fast-paced scenes (14 to 18 spoken words per line so visual graphics and spotlight cards switch every 4-5 seconds!).
-3. Start Scene 1 with a mysterious Cold-Open question or shocking realization (NO boring intro).
-4. Include clues like midnight phone messages, call logs, diary notes, secret truths, and emotional turning points.
+      const prompt = `Write a gripping, high-retention Hindi dark romantic mystery / psychological storytelling script in ${moodVal} mood for a DecodingYT-style 16:9 documentary video.
+RULES:
+1. Line 1 MUST be: # TITLE: <Intriguing Hinglish Title>
+2. Write 12 to 16 crisp, fast-paced scenes (13 to 17 spoken words per line).
+3. Start Scene 1 with a shocking Cold-Open mystery question.
+4. Include clues like midnight phone messages, secret diary notes, hidden truths, and an emotional twist ending.
 5. Output ONLY # TITLE and 3 pipe-separated columns per scene (NO numbering, NO markdown):
-narrator/male/female | Dark Moody English Visual Description | Expressive Spoken Hindi Line in Devanagari Hindi`;
-
+narrator/male/female | Moody English Visual Scene Description | Expressive Spoken Hindi Line in Devanagari Hindi`;
       navigator.clipboard.writeText(prompt).then(() => {
-        const btn = document.getElementById("btn-copy-prompt");
-        btn.textContent = "✅ DecodingYT Prompt Copied!";
-        setTimeout(() => btn.textContent = "📋 Copy DecodingYT Story ChatGPT Prompt", 3000);
+        const b = document.getElementById("btn-copy-prompt");
+        b.textContent = "✅ DecodingYT Prompt Copied!";
+        setTimeout(() => b.textContent = "📋 Copy DecodingYT ChatGPT Prompt", 2500);
       });
     };
 
-    function copyText(txt, btnEl) {
-      navigator.clipboard.writeText(txt).then(() => {
-        const old = btnEl.textContent;
-        btnEl.textContent = "✅ Copied!";
-        setTimeout(() => btnEl.textContent = old, 2000);
-      });
+    // =========================================================================
+    // 2. AUTO-DIRECTOR PARSER & SCENE TIMELINE BUILDER
+    // =========================================================================
+    function detectEmotion(hinglish, speaker) {
+      const low = hinglish.toLowerCase();
+      if (/(dheeme|chup|kareeb|raaz|saansein|khamosh)/.test(low)) return "whisper";
+      if (/(aansu|ro |dard|toot|alvida|khatam|bujh)/.test(low)) return "sad";
+      if (/[!]|achanak|sach|dhokha|darwaza/.test(low)) return "urgent";
+      return "documentary";
     }
 
-    async function changeVisualMode(idx, modeVal) {
-      if (!currentSessionId) return;
-      const r = await fetch(`/api/session/${currentSessionId}/mode`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idx: idx, mode: modeVal })
-      });
-      if (r.ok) refreshSessionGrid();
+    function autoDirectScene(idx, speaker, visualPrompt, hinglish) {
+      const blob = (visualPrompt + " " + hinglish).toLowerCase();
+      if (idx === 0) {
+        return { mode: "kinetic_hook", needsMedia: false, hint: "Auto GPU Graphic: DecodingYT Cold-Open Kinetic Hook" };
+      }
+      if ([2, 6, 10, 14].includes(idx)) {
+        return { mode: "media_spotlight", needsMedia: true, hint: `📌 এখানে একটি ছবি বা ভিডিও দাও: ${visualPrompt}` };
+      }
+      if (/(message|msg|phone|call|notification|screen|whatsapp|chat|number)/.test(blob)) {
+        return { mode: "chat_evidence", needsMedia: false, hint: "Auto GPU Graphic: Dark Smartphone Message Pop-Up + Chime SFX" };
+      }
+      if ([4, 8, 12].includes(idx) || /(bharosa|dhadkan|heartbeat|toot|tension|badal|waqt)/.test(blob)) {
+        return { mode: "tension_graph", needsMedia: false, hint: "Auto GPU Graphic: Animated DecodingYT Tension & Trust Curve" };
+      }
+      return { mode: "document_spotlight", needsMedia: false, hint: "Auto GPU Graphic: Case File Spotlight + Animated Highlighter" };
     }
 
-    async function changeAnim(idx, animVal) {
-      if (!currentSessionId) return;
-      await fetch(`/api/session/${currentSessionId}/anim`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idx: idx, anim: animVal })
-      });
+    function buildFlowPrompt(vp, idx) {
+      const cams = [
+        "dark moody documentary cinema lighting, slow dolly push-in, 35mm film grain",
+        "anamorphic night cinematography, deep shadows, slow camera drift, photorealistic",
+        "dramatic low-key lighting, emotional close-up focus pull, high contrast aesthetic",
+        "cinematic moody wide shot, rain bokeh lights, clean borderless frame without text"
+      ];
+      return `${vp}, ${cams[idx % cams.length]}`;
     }
 
-    async function batchUploadMedia(inputEl) {
-      if (!inputEl.files || !inputEl.files.length || !currentSessionId) return;
-      document.getElementById("prep-msg").textContent = `Uploading ${inputEl.files.length} files...`;
-      const fd = new FormData();
-      Array.from(inputEl.files).forEach(file => fd.append("media", file));
-      const r = await fetch(`/api/session/${currentSessionId}/batch_upload`, { method: "POST", body: fd });
-      if (r.ok) refreshSessionGrid();
-      else alert("Batch upload failed.");
-    }
-
-    async function swapScene(fromIdx, toIdxStr) {
-      const toIdx = parseInt(toIdxStr, 10);
-      if (isNaN(toIdx) || fromIdx === toIdx || !currentSessionId) return;
-      const r = await fetch(`/api/session/${currentSessionId}/swap`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ a: fromIdx, b: toIdx })
-      });
-      if (r.ok) refreshSessionGrid();
-    }
-
-    async function uploadSceneMedia(idx, inputEl) {
-      if (!inputEl.files || !inputEl.files[0] || !currentSessionId) return;
-      const fd = new FormData();
-      fd.append("media", inputEl.files[0]);
-      const r = await fetch(`/api/session/${currentSessionId}/replace/${idx}`, { method: "POST", body: fd });
-      const d = await r.json();
-      if (r.ok) refreshSessionGrid();
-      else alert(d.error || "Upload failed.");
-    }
-
-    async function refreshSessionGrid() {
-      if (!currentSessionId) return;
-      const r = await fetch(`/api/session/${currentSessionId}`);
-      if (!r.ok) return;
-      const sess = await r.json();
-      currentScenesCache = sess.scenes || [];
-      if (sess.topic) {
-        document.getElementById("topic").value = sess.topic;
-        syncHeaderTitle();
+    function analyzeScript() {
+      showErr("err-box", "");
+      autoExtractTitle();
+      saveDraft();
+      const raw = document.getElementById("custom-script").value.trim();
+      if (!raw) {
+        showErr("err-box", "Paste your 3-column script first!");
+        return;
       }
 
-      const reqScenes = currentScenesCache.filter(s => s.needs_user_media);
-      const reqNums = reqScenes.map(s => `Scene ${s.index + 1}`).join(", ");
-      const autoCnt = currentScenesCache.length - reqScenes.length;
+      const parsed = [];
+      const lines = raw.split("\n").map(l => l.trim()).filter(Boolean);
+      for (const line of lines) {
+        if (line.startsWith("#") || !line.includes("|")) continue;
+        const parts = line.split("|").map(p => p.trim());
+        if (parts.length < 3) continue;
+        const sp = ["narrator", "male", "female"].includes(parts[0].toLowerCase()) ? parts[0].toLowerCase() : "narrator";
+        const vp = parts[1];
+        const hindi = parts.length >= 4 ? parts[3] : parts[2];
+        const hinglish = toHinglish(hindi);
+        const idx = parsed.length;
+        const dir = autoDirectScene(idx, sp, vp, hinglish);
 
-      document.getElementById("prep-msg").textContent = `${autoCnt} Auto-Graphics • ${reqScenes.length} Clip Slots`;
-      document.getElementById("director-summary").innerHTML = reqScenes.length > 0
-        ? `<b>🎯 Auto-Director Decision:</b> <b>${autoCnt} টি সিন</b> অ্যাপ নিজেই DecodingYT Motion Graphics দিয়ে বানাবে। শুধু <b>${reqNums}</b>-এ নিচের নির্দেশ মতো ভিডিও বা ছবি দাও (না দিলেও অটো-গ্রাফিক্স ব্যাকআপ থাকবে)।`
-        : `<b>🎯 Auto-Director Decision:</b> সবগুলো সিন DecodingYT Motion Graphics দিয়ে রেডি!`;
+        parsed.push({
+          index: idx,
+          speaker: sp,
+          emotion: detectEmotion(hinglish, sp),
+          visualPrompt: vp,
+          flowPrompt: buildFlowPrompt(vp, idx),
+          hindi: hindi,
+          hinglish: hinglish,
+          headline: extractShortHeadline(hinglish),
+          mode: dir.mode,
+          needsMedia: dir.needsMedia,
+          hint: dir.hint,
+          mediaType: null, // 'image' | 'video'
+          mediaEl: null,
+          mediaUrl: null,
+          audioBuffer: null,
+          duration: 4.0,
+          ttsKey: ""
+        });
+      }
+
+      if (!parsed.length) {
+        showErr("err-box", "Valid script format: Speaker | Visual Scene | Spoken Hindi");
+        return;
+      }
+
+      scenes = parsed;
+      document.getElementById("timeline-card").style.display = "block";
+      document.getElementById("stage-card").style.display = "block";
+      renderTimelineGrid();
+      drawIdlePreview();
+    }
+
+    function copyStr(txt, btn) {
+      navigator.clipboard.writeText(txt).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "✅ Copied!";
+        setTimeout(() => btn.textContent = old, 1800);
+      });
+    }
+
+    function setSceneMode(idx, val) {
+      if (scenes[idx]) {
+        scenes[idx].mode = val;
+        renderTimelineGrid();
+      }
+    }
+
+    function attachMediaFile(idx, file) {
+      if (!file || !scenes[idx]) return;
+      const url = URL.createObjectURL(file);
+      const isVid = file.type.startsWith("video/");
+      if (isVid) {
+        const v = document.createElement("video");
+        v.src = url;
+        v.muted = true;
+        v.loop = true;
+        v.playsInline = true;
+        v.preload = "auto";
+        scenes[idx].mediaType = "video";
+        scenes[idx].mediaEl = v;
+      } else {
+        const img = new Image();
+        img.src = url;
+        scenes[idx].mediaType = "image";
+        scenes[idx].mediaEl = img;
+      }
+      scenes[idx].mediaUrl = url;
+      scenes[idx].mode = "media_spotlight";
+      renderTimelineGrid();
+    }
+
+    function batchUploadLocal(inp) {
+      if (!inp.files || !inp.files.length || !scenes.length) return;
+      const files = Array.from(inp.files).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      const prioritySlots = scenes.filter(s => s.needsMedia && !s.mediaEl).map(s => s.index);
+      const otherSlots = scenes.filter(s => !prioritySlots.includes(s.index)).map(s => s.index);
+      const targets = [...prioritySlots, ...otherSlots];
+      files.forEach((f, i) => {
+        if (i < targets.length) attachMediaFile(targets[i], f);
+      });
+    }
+
+    function renderTimelineGrid() {
+      const reqList = scenes.filter(s => s.needsMedia);
+      const reqNums = reqList.map(s => `Scene ${s.index + 1}`).join(", ");
+      const autoCnt = scenes.length - reqList.length;
+
+      document.getElementById("prep-msg").textContent = `${autoCnt} Auto-GPU • ${reqList.length} Clip Slots`;
+      document.getElementById("director-summary").innerHTML = reqList.length
+        ? `<b>🎯 Auto-Director:</b> <b>${autoCnt}টি সিন</b> অ্যাপ নিজেই 60fps GPU Motion Graphics দিয়ে বানাবে। শুধু <b>${reqNums}</b>-এ ছবি বা ভিডিও দাও (না দিলেও অটো স্পটলাইট কার্ড চলবে)।`
+        : `<b>🎯 Auto-Director:</b> সব সিন GPU Motion Graphics-এ রেডি!`;
 
       const grid = document.getElementById("scene-grid");
       grid.innerHTML = "";
-      const ts = Date.now();
-      const total = currentScenesCache.length;
 
-      currentScenesCache.forEach((sc, idx) => {
+      scenes.forEach((sc, idx) => {
         const card = document.createElement("div");
-        const hasFile = Boolean(sc.media_file);
-        const isReq = Boolean(sc.needs_user_media) && !hasFile;
+        const hasM = Boolean(sc.mediaEl);
+        const isReq = sc.needsMedia && !hasM;
         card.className = "sc-card" + (isReq ? " needs-clip" : "");
 
-        let badgeHtml = `<span class="badge-auto">⚡ AUTO GRAPHIC</span>`;
-        let bannerClass = "hint-auto";
-        let bannerText = sc.user_hint || "Auto-Generated Dark Motion Graphic";
-
-        if (hasFile) {
-          badgeHtml = `<span class="badge-ready">✅ USER ${sc.media_type.toUpperCase()} READY</span>`;
-          bannerClass = "hint-ready";
-          bannerText = `✅ তোমার দেওয়া ${sc.media_type === "video" ? "ভিডিও ক্লিপ" : "ছবি"} সেট হয়ে গেছে!`;
+        let badge = `<span class="badge-auto">⚡ AUTO GPU</span>`;
+        let hClass = "hint-auto";
+        let hText = sc.hint;
+        if (hasM) {
+          badge = `<span class="badge-ready">✅ ${sc.mediaType.toUpperCase()} READY</span>`;
+          hClass = "hint-ready";
+          hText = `✅ তোমার ${sc.mediaType === "video" ? "ভিডিও ক্লিপ" : "ছবি"} 3D Zoom-এ সেট হয়েছে!`;
         } else if (isReq) {
-          badgeHtml = `<span class="badge-req">📌 CLIP NEEDED</span>`;
-          bannerClass = "hint-req";
-          bannerText = sc.user_hint;
+          badge = `<span class="badge-req">📌 CLIP NEEDED</span>`;
+          hClass = "hint-req";
         }
 
-        let thumbHtml = "";
-        if (hasFile) {
-          thumbHtml = `<img class="sc-thumb" src="/api/session/${currentSessionId}/thumb/${idx}?t=${ts}" alt="Scene ${idx + 1}" />`;
+        let thumb = "";
+        if (hasM && sc.mediaType === "image") {
+          thumb = `<img class="sc-thumb" src="${sc.mediaUrl}" alt="Scene ${idx + 1}" />`;
+        } else if (hasM && sc.mediaType === "video") {
+          thumb = `<video class="sc-thumb" src="${sc.mediaUrl}" muted playsinline></video>`;
         }
 
-        let swapOpts = `<option value="">Swap...</option>`;
-        for (let k = 0; k < total; k++) {
-          if (k !== idx) swapOpts += `<option value="${k}">#${k + 1}</option>`;
-        }
-
-        let motionOpts = "";
-        for (const m of MOTION_LIST) {
-          motionOpts += `<option value="${m}" ${sc.anim_type === m ? "selected" : ""}>Motion: ${m.replace(/_/g, " ")}</option>`;
-        }
-
-        const safeFlow = sc.flow_prompt.replace(/'/g, "\\'").replace(/"/g, "&quot;");
-
+        const safeFlow = sc.flowPrompt.replace(/'/g, "\\'").replace(/"/g, "&quot;");
         card.innerHTML = `
           <div>
-            <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; font-weight:800; margin-bottom:6px; gap:4px;">
-              <span style="color:#f8fafc;">SCENE ${idx + 1} ${badgeHtml}</span>
-              <select style="width:auto; padding:2px 4px; margin:0; font-size:10px;" onchange="swapScene(${idx}, this.value)">${swapOpts}</select>
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; font-weight:800; margin-bottom:6px;">
+              <span>SCENE ${idx + 1} ${badge}</span>
+              <span style="color:var(--muted); font-size:10px;">${sc.speaker.toUpperCase()}</span>
             </div>
-            ${thumbHtml}
-            <div class="hint-box ${bannerClass}">${bannerText}</div>
-            <div class="row-2" style="gap:5px; margin-bottom:6px;">
-              <select style="padding:4px 6px; font-size:10px; margin:0;" onchange="changeVisualMode(${idx}, this.value)">
-                <option value="kinetic_hook" ${sc.visual_mode === "kinetic_hook" ? "selected" : ""}>Type: Cold-Open Kinetic Hook</option>
-                <option value="evidence_card" ${sc.visual_mode === "evidence_card" ? "selected" : ""}>Type: Spotlight Evidence Card</option>
-                <option value="tension_graph" ${sc.visual_mode === "tension_graph" ? "selected" : ""}>Type: Tension Curve Graph</option>
-                <option value="cinema_media" ${sc.visual_mode === "cinema_media" ? "selected" : ""}>Type: Cinema Video / Image</option>
-              </select>
-              <select style="padding:4px 6px; font-size:10px; margin:0;" onchange="changeAnim(${idx}, this.value)">${motionOpts}</select>
-            </div>
-            <div style="font-size:11px; color:var(--muted); margin-bottom:8px; line-height:1.35;">"${sc.hindi_dub}"</div>
+            ${thumb}
+            <div class="hint-box ${hClass}">${hText}</div>
+            <select style="padding:5px 7px; font-size:10px; margin-bottom:7px;" onchange="setSceneMode(${idx}, this.value)">
+              <option value="kinetic_hook" ${sc.mode === "kinetic_hook" ? "selected" : ""}>GPU: Cold-Open Kinetic Hook</option>
+              <option value="chat_evidence" ${sc.mode === "chat_evidence" ? "selected" : ""}>GPU: Dark Smartphone Chat Pop-Up</option>
+              <option value="tension_graph" ${sc.mode === "tension_graph" ? "selected" : ""}>GPU: Animated Tension Curve Graph</option>
+              <option value="document_spotlight" ${sc.mode === "document_spotlight" ? "selected" : ""}>GPU: Case File + Highlighter Sweep</option>
+              <option value="media_spotlight" ${sc.mode === "media_spotlight" ? "selected" : ""}>GPU: 3D Photo / Video Spotlight</option>
+            </select>
+            <div style="font-size:11px; color:var(--muted); margin-bottom:8px; line-height:1.35;">"${sc.hindi}"</div>
           </div>
           <div style="display:grid; grid-template-columns: 1fr 1.1fr; gap:6px;">
-            <button type="button" class="btn-flow" onclick="copyText('${safeFlow}', this)">🎬 Copy Flow Prompt</button>
+            <button type="button" class="btn-flow" onclick="copyStr('${safeFlow}', this)">🎬 Flow Prompt</button>
             <label class="btn-up" style="margin:0;">
-              ⬆ Upload Clip / Img
-              <input type="file" accept="video/*,image/*" style="display:none;" onchange="uploadSceneMedia(${idx}, this)" />
+              ⬆ Upload Clip/Img
+              <input type="file" accept="video/*,image/*" style="display:none;" onchange="attachMediaFile(${idx}, this.files[0])" />
             </label>
           </div>
         `;
@@ -544,127 +596,745 @@ narrator/male/female | Dark Moody English Visual Description | Expressive Spoken
       });
     }
 
-    async function loadSceneSlots() {
-      showErr("");
-      autoExtractTitleFromScript();
-      saveDraftLocal();
-      const script = document.getElementById("custom-script").value.trim();
-      if (!script) {
-        showErr("Paste your script first!");
-        return;
+    // =========================================================================
+    // 3. WEBAUDIO STUDIO SOUNDSCAPE & FOLEY SFX SYNTHESIZER
+    // =========================================================================
+    function playWhooshSfx(ctx, dest, when) {
+      const dur = 0.42;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.45;
+
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(220, when);
+      filter.frequency.exponentialRampToValueAtTime(1400, when + 0.22);
+      filter.frequency.exponentialRampToValueAtTime(300, when + dur);
+      filter.Q.value = 1.6;
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.001, when);
+      gain.gain.linearRampToValueAtTime(0.18, when + 0.16);
+      gain.gain.exponentialRampToValueAtTime(0.001, when + dur);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(dest);
+      src.start(when);
+      src.stop(when + dur);
+    }
+
+    function playPhoneChimeSfx(ctx, dest, when) {
+      const freqs = [659.25, 987.77];
+      freqs.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(f, when + idx * 0.12);
+        g.gain.setValueAtTime(0.001, when + idx * 0.12);
+        g.gain.linearRampToValueAtTime(0.16, when + idx * 0.12 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, when + idx * 0.12 + 0.55);
+        osc.connect(g);
+        g.connect(dest);
+        osc.start(when + idx * 0.12);
+        osc.stop(when + idx * 0.12 + 0.58);
+      });
+    }
+
+    function playHeartbeatSfx(ctx, dest, when) {
+      [0, 0.28].forEach((offset, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(i === 0 ? 68 : 56, when + offset);
+        osc.frequency.exponentialRampToValueAtTime(32, when + offset + 0.22);
+        g.gain.setValueAtTime(0.001, when + offset);
+        g.gain.linearRampToValueAtTime(0.32, when + offset + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.001, when + offset + 0.26);
+        osc.connect(g);
+        g.connect(dest);
+        osc.start(when + offset);
+        osc.stop(when + offset + 0.28);
+      });
+    }
+
+    function startAmbientBed(ctx, dest, mood, totalDur) {
+      const masterG = ctx.createGain();
+      masterG.gain.setValueAtTime(0.08, ctx.currentTime);
+      masterG.connect(dest);
+
+      const freqs = mood === "sad_heartbreak" ? [146.83, 174.61, 220.0] :
+                    mood === "deep_romance" ? [130.81, 164.81, 196.0] :
+                    [55.0, 110.0, 130.81];
+
+      const oscs = freqs.map((f, idx) => {
+        const o = ctx.createOscillator();
+        o.type = idx === 0 ? "sine" : "triangle";
+        o.frequency.value = f;
+        const flt = ctx.createBiquadFilter();
+        flt.type = "lowpass";
+        flt.frequency.value = 340;
+        const og = ctx.createGain();
+        og.gain.value = idx === 0 ? 0.55 : 0.25;
+        o.connect(flt);
+        flt.connect(og);
+        og.connect(masterG);
+        o.start();
+        o.stop(ctx.currentTime + totalDur + 1.0);
+        return o;
+      });
+      return { masterG, oscs };
+    }
+
+    // =========================================================================
+    // 4. 60FPS GPU HTML5 CANVAS MOTION GRAPHICS ENGINE (DECODINGYT AESTHETIC)
+    // =========================================================================
+    const PARTICLES = Array.from({ length: 42 }, (_, i) => ({
+      x: (Math.sin(i * 91.7) * 0.5 + 0.5),
+      y: (Math.cos(i * 47.3) * 0.5 + 0.5),
+      r: 1.2 + (i % 3) * 1.1,
+      vx: ((i % 5) - 2) * 0.006,
+      vy: -0.008 - (i % 4) * 0.004,
+      a: 0.18 + (i % 4) * 0.12
+    }));
+
+    function easeOutCubic(x) { return 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3); }
+    function easeOutBack(x) {
+      const c1 = 1.70158, c3 = c1 + 1;
+      const t = Math.max(0, Math.min(1, x));
+      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function wrapCanvasLines(ctx, text, maxW) {
+      const words = text.split(/\s+/);
+      const lines = [];
+      let cur = "";
+      for (const w of words) {
+        const test = cur ? cur + " " + w : w;
+        if (ctx.measureText(test).width <= maxW) cur = test;
+        else { if (cur) lines.push(cur); cur = w; }
+      }
+      if (cur) lines.push(cur);
+      return lines;
+    }
+
+    function drawIdlePreview() {
+      const aspect = document.getElementById("aspect").value;
+      const canvas = document.getElementById("studio-canvas");
+      canvas.width = aspect === "9:16" ? 720 : 1280;
+      canvas.height = aspect === "9:16" ? 1280 : 720;
+      if (scenes.length) {
+        drawStudioFrame(canvas.getContext("2d"), canvas.width, canvas.height, scenes[0], 0, scenes.length, 1.8, 4.0, 1.8, document.getElementById("genre").value);
+      }
+    }
+
+    function drawStudioFrame(ctx, W, H, sc, scIdx, totalSc, localT, scDur, globalT, mood) {
+      const isWide = W > H;
+      const prog = Math.max(0, Math.min(1, localT / Math.max(0.2, scDur)));
+      const accent = mood === "sad_heartbreak" ? "#38bdf8" : (mood === "deep_romance" ? "#f59e0b" : "#ef4444");
+      const accentRgba = mood === "sad_heartbreak" ? "56,189,248" : (mood === "deep_romance" ? "245,158,11" : "239,68,68");
+
+      // --- LAYER 1: DARK OBSIDIAN + DRIFTING BLUEPRINT GRID + AMBIENT GLOW ---
+      ctx.fillStyle = "#05060a";
+      ctx.fillRect(0, 0, W, H);
+
+      const glowR = Math.max(W, H) * 0.58;
+      const gx = W * (0.5 + 0.08 * Math.sin(globalT * 0.45));
+      const gy = H * (0.44 + 0.05 * Math.cos(globalT * 0.35));
+      const rad = ctx.createRadialGradient(gx, gy, 20, gx, gy, glowR);
+      rad.addColorStop(0, `rgba(${accentRgba}, 0.22)`);
+      rad.addColorStop(0.55, `rgba(${accentRgba}, 0.05)`);
+      rad.addColorStop(1, "rgba(5,6,10,0)");
+      ctx.fillStyle = rad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Slowly drifting subtle tech grid
+      const gridStep = isWide ? 56 : 44;
+      const offX = (globalT * 12) % gridStep;
+      const offY = (globalT * 8) % gridStep;
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.06)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = -gridStep + offX; x < W + gridStep; x += gridStep) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+      for (let y = -gridStep + offY; y < H + gridStep; y += gridStep) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+      ctx.stroke();
+
+      // Floating atmospheric dust/bokeh particles
+      for (const p of PARTICLES) {
+        const px = (((p.x + p.vx * globalT) % 1) + 1) % 1 * W;
+        const py = (((p.y + p.vy * globalT) % 1) + 1) % 1 * H;
+        ctx.fillStyle = `rgba(248, 250, 252, ${p.a})`;
+        ctx.beginPath();
+        ctx.arc(px, py, p.r, 0, Math.PI * 2);
+        ctx.fill();
       }
 
-      const btn = document.getElementById("btn-load");
-      btn.disabled = true;
-      btn.textContent = "⏳ Auto-Director Analyzing Script...";
+      // --- LAYER 2: MAIN VISUAL (DECODINGYT MOTION GRAPHICS OR USER MEDIA) ---
+      const entry = easeOutCubic(localT / 0.55);
+      const spring = easeOutBack(Math.min(1, localT / 0.65));
 
-      try {
-        const payload = {
-          topic: document.getElementById("topic").value.trim(),
-          genre: document.getElementById("genre").value,
-          aspect_ratio: document.getElementById("aspect").value,
-          voice_mode: document.getElementById("voice-mode").value,
-          uploaded_audio_id: uploadedAudioId,
-          uploaded_bgm_id: uploadedBgmId,
-          custom_script: script
-        };
+      if (sc.mode === "media_spotlight" && sc.mediaEl) {
+        const el = sc.mediaEl;
+        const sw = sc.mediaType === "video" ? el.videoWidth : el.naturalWidth;
+        const sh = sc.mediaType === "video" ? el.videoHeight : el.naturalHeight;
+        if (sw > 0 && sh > 0) {
+          ctx.save();
+          const zoom = 1.03 + 0.11 * prog;
+          const panX = (scIdx % 2 === 0 ? -1 : 1) * 18 * prog;
+          const scale = Math.max(W / sw, H / sh) * zoom;
+          const dw = sw * scale, dh = sh * scale;
+          ctx.translate(W / 2 + panX, H / 2);
+          ctx.drawImage(el, -dw / 2, -dh / 2, dw, dh);
+          ctx.restore();
 
-        const r = await fetch("/api/prepare", {
+          // Dark cinematic bottom gradient so captions stay razor sharp
+          const bGrad = ctx.createLinearGradient(0, H * 0.55, 0, H);
+          bGrad.addColorStop(0, "rgba(5,6,10,0)");
+          bGrad.addColorStop(1, "rgba(5,6,10,0.88)");
+          ctx.fillStyle = bGrad;
+          ctx.fillRect(0, H * 0.55, W, H * 0.45);
+        }
+      } else if (sc.mode === "kinetic_hook") {
+        // Cold-Open Mystery Reveal
+        ctx.save();
+        ctx.translate(W / 2, H * 0.44 + (1 - entry) * 30);
+        const scScale = 0.94 + 0.06 * prog;
+        ctx.scale(scScale, scScale);
+
+        // Top glowing pill badge
+        const bw = 270, bh = 34;
+        roundRectPath(ctx, -bw / 2, -130, bw, bh, 17);
+        ctx.fillStyle = `rgba(${accentRgba}, 0.18)`;
+        ctx.fill();
+        ctx.strokeStyle = `rgba(${accentRgba}, 0.85)`;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "800 13px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("CASE FILE • THE UNTOLD STORY", 0, -113);
+
+        // Big Kinetic Headline (Short punchy hook, NOT duplicating full sentence)
+        ctx.font = `900 ${isWide ? 54 : 40}px -apple-system, BlinkMacSystemFont, sans-serif`;
+        const hLines = wrapCanvasLines(ctx, sc.headline, W * 0.78).slice(0, 3);
+        const lh = isWide ? 66 : 50;
+        const startY = -((hLines.length - 1) * lh) / 2;
+        hLines.forEach((line, i) => {
+          ctx.fillStyle = `rgba(255, 255, 255, ${entry})`;
+          ctx.fillText(line, 0, startY + i * lh);
+        });
+
+        // Animated glowing crimson laser underline
+        const barW = Math.min(W * 0.42, 420) * easeOutCubic(localT / 0.9);
+        ctx.fillStyle = accent;
+        ctx.shadowColor = accent;
+        ctx.shadowBlur = 18;
+        ctx.fillRect(-barW / 2, startY + hLines.length * lh - 12, barW, 5);
+        ctx.restore();
+
+      } else if (sc.mode === "chat_evidence") {
+        // Realistic Dark Smartphone Notification / Chat Pop-Up
+        const cw = isWide ? 620 : W * 0.86;
+        const ch = 230;
+        const cx = (W - cw) / 2;
+        const cy = H * 0.24 + (1 - spring) * 55;
+
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,0.75)";
+        ctx.shadowBlur = 40;
+        roundRectPath(ctx, cx, cy, cw, ch, 22);
+        ctx.fillStyle = "rgba(15, 23, 42, 0.95)";
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = `rgba(${accentRgba}, 0.7)`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Phone Header
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.arc(cx + 36, cy + 38, 10, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "800 16px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText("UNKNOWN NUMBER • ENCRYPTED MESSAGE", cx + 58, cy + 34);
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText("02:14 AM • JUST NOW", cx + 58, cy + 54);
+
+        // Chat Bubble
+        const bubW = cw - 56;
+        const bubY = cy + 84;
+        roundRectPath(ctx, cx + 28, bubY, bubW, 96, 16);
+        ctx.fillStyle = "rgba(30, 41, 59, 0.92)";
+        ctx.fill();
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = `700 ${isWide ? 22 : 18}px -apple-system, BlinkMacSystemFont, sans-serif`;
+        const bLines = wrapCanvasLines(ctx, `"${sc.headline}"`, bubW - 36).slice(0, 2);
+        bLines.forEach((l, li) => ctx.fillText(l, cx + 46, bubY + 34 + li * 30));
+
+        // Animated typing indicator dots
+        const dots = ".".repeat(1 + (Math.floor(globalT * 3) % 3));
+        ctx.fillStyle = accent;
+        ctx.font = "700 13px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(`Seen • Typing${dots}`, cx + 32, cy + ch - 22);
+        ctx.restore();
+
+      } else if (sc.mode === "tension_graph") {
+        // DecodingYT Signature Animated Relationship & Tension Curve
+        const cw = isWide ? 820 : W * 0.88;
+        const ch = isWide ? 360 : 380;
+        const cx = (W - cw) / 2;
+        const cy = H * 0.17;
+
+        ctx.save();
+        roundRectPath(ctx, cx, cy, cw, ch, 20);
+        ctx.fillStyle = "rgba(11, 15, 28, 0.94)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(71, 85, 105, 0.55)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = accent;
+        ctx.font = "900 14px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText("PSYCHOLOGICAL TENSION & TRUST INDEX", cx + 28, cy + 34);
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "700 16px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(sc.headline, cx + 28, cy + 60);
+
+        // Chart Axes
+        const gx1 = cx + 36, gy1 = cy + 92, gx2 = cx + cw - 36, gy2 = cy + ch - 36;
+        const gw = gx2 - gx1, gh = gy2 - gy1;
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+        ctx.lineWidth = 1;
+        for (let r = 0; r <= 3; r++) {
+          const ry = gy1 + (gh / 3) * r;
+          ctx.beginPath(); ctx.moveTo(gx1, ry); ctx.lineTo(gx2, ry); ctx.stroke();
+        }
+
+        // Animated Bezier Curve
+        const steps = 64;
+        const maxStep = Math.max(2, Math.floor(steps * easeOutCubic(Math.min(1, prog * 1.35))));
+        ctx.beginPath();
+        let lastX = gx1, lastY = gy2;
+        for (let i = 0; i <= maxStep; i++) {
+          const u = i / steps;
+          const val = Math.max(0.08, Math.min(0.94, 0.22 + 0.65 * Math.sin(u * Math.PI * 0.85) - (u > 0.66 ? (u - 0.66) * 1.9 : 0)));
+          const px = gx1 + u * gw;
+          const py = gy2 - val * gh;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+          lastX = px; lastY = py;
+        }
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 4.5;
+        ctx.shadowColor = accent;
+        ctx.shadowBlur = 16;
+        ctx.stroke();
+
+        // Area glow under curve
+        ctx.shadowBlur = 0;
+        ctx.lineTo(lastX, gy2);
+        ctx.lineTo(gx1, gy2);
+        ctx.closePath();
+        const aGrad = ctx.createLinearGradient(0, gy1, 0, gy2);
+        aGrad.addColorStop(0, `rgba(${accentRgba}, 0.28)`);
+        aGrad.addColorStop(1, `rgba(${accentRgba}, 0.0)`);
+        ctx.fillStyle = aGrad;
+        ctx.fill();
+
+        // Pulsing Glowing Beacon Dot
+        const pulseR = 10 + 5 * Math.sin(globalT * 9);
+        ctx.fillStyle = `rgba(${accentRgba}, 0.35)`;
+        ctx.beginPath(); ctx.arc(lastX, lastY, pulseR, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(lastX, lastY, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+      } else {
+        // Spotlight Dossier Card + Animated Highlighter Marker Sweep
+        const zoom = 0.96 + 0.05 * prog;
+        const cw = (isWide ? 760 : W * 0.88) * zoom;
+        const ch = 260 * zoom;
+        const cx = (W - cw) / 2;
+        const cy = H * 0.23 + (1 - entry) * 26;
+
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,0.7)";
+        ctx.shadowBlur = 36;
+        roundRectPath(ctx, cx, cy, cw, ch, 18);
+        ctx.fillStyle = "rgba(13, 18, 34, 0.95)";
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = `rgba(${accentRgba}, 0.6)`;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#f59e0b";
+        ctx.font = "900 13px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(`EXHIBIT #${String(scIdx + 1).padStart(2, "0")} • KEY STORY DETAIL`, cx + 28, cy + 36);
+
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+        ctx.beginPath(); ctx.moveTo(cx + 28, cy + 54); ctx.lineTo(cx + cw - 28, cy + 54); ctx.stroke();
+
+        ctx.font = `800 ${isWide ? 32 : 24}px -apple-system, BlinkMacSystemFont, sans-serif`;
+        const cLines = wrapCanvasLines(ctx, sc.headline, cw - 64).slice(0, 3);
+        const startY = cy + 102;
+        cLines.forEach((l, li) => {
+          const ly = startY + li * (isWide ? 46 : 36);
+          if (li === 0) {
+            const lw = ctx.measureText(l).width;
+            const sweepW = (lw + 16) * easeOutCubic(Math.min(1, localT / 0.85));
+            roundRectPath(ctx, cx + 24, ly - (isWide ? 28 : 22), sweepW, isWide ? 38 : 30, 6);
+            ctx.fillStyle = `rgba(${accentRgba}, 0.35)`;
+            ctx.fill();
+          }
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillText(l, cx + 32, ly);
+        });
+        ctx.restore();
+      }
+
+      // --- LAYER 3: CINEMATIC VIGNETTE, TIMELINE BAR & CLEAN KARAOKE CAPTIONS ---
+      const vig = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.38, W / 2, H / 2, Math.max(W, H) * 0.72);
+      vig.addColorStop(0, "rgba(0,0,0,0)");
+      vig.addColorStop(1, "rgba(0,0,0,0.68)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, W, H);
+
+      // Top thin documentary progress bar
+      const pRatio = (scIdx + prog) / Math.max(1, totalSc);
+      ctx.fillStyle = "rgba(255,255,255,0.12)";
+      ctx.fillRect(40, 20, W - 80, 3);
+      ctx.fillStyle = accent;
+      ctx.fillRect(40, 20, (W - 80) * pRatio, 3);
+
+      // Clean Minimal 3-Word Karaoke Captions (Zero Box Clutter)
+      drawCleanCaptions(ctx, W, H, sc.hinglish, prog, accent, isWide);
+
+      // Smooth 0.22s Cross-Fade In / Out
+      if (localT < 0.22) {
+        ctx.fillStyle = `rgba(0,0,0,${1 - localT / 0.22})`;
+        ctx.fillRect(0, 0, W, H);
+      } else if (scDur - localT < 0.22) {
+        ctx.fillStyle = `rgba(0,0,0,${1 - (scDur - localT) / 0.22})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    function drawCleanCaptions(ctx, W, H, text, prog, accent, isWide) {
+      const words = text.split(/\s+/).filter(Boolean);
+      if (!words.length) return;
+      const activeIdx = Math.min(words.length - 1, Math.floor(prog * words.length));
+      const grpStart = Math.floor(activeIdx / 3) * 3;
+      const grp = words.slice(grpStart, grpStart + 3);
+      const localActive = activeIdx - grpStart;
+
+      ctx.save();
+      ctx.font = `900 ${isWide ? 34 : 30}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.textBaseline = "middle";
+      const gap = 14;
+      const widths = grp.map(w => ctx.measureText(w).width);
+      const totalW = widths.reduce((a, b) => a + b, 0) + gap * (grp.length - 1);
+      let x = (W - totalW) / 2;
+      const y = isWide ? H - 62 : H - 150;
+
+      grp.forEach((w, i) => {
+        ctx.shadowColor = "rgba(0,0,0,0.95)";
+        ctx.shadowBlur = 12;
+        ctx.shadowOffsetY = 3;
+        ctx.textAlign = "left";
+        if (i === localActive) {
+          ctx.fillStyle = accent;
+          ctx.fillText(w, x, y - 3);
+        } else {
+          ctx.fillStyle = i < localActive ? "#ffffff" : "rgba(226, 232, 240, 0.72)";
+          ctx.fillText(w, x, y);
+        }
+        x += widths[i] + gap;
+      });
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 5. STUDIO VOICE PRE-FETCH & REAL-TIME GPU VIDEO RECORDER
+    // =========================================================================
+    function base64ToArrayBuffer(b64) {
+      const bin = atob(b64);
+      const len = bin.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes.buffer;
+    }
+
+    async function fetchAllVoices(audioCtx) {
+      const voiceMode = document.getElementById("voice-mode").value;
+      for (let i = 0; i < scenes.length; i++) {
+        if (abortFlag) throw new Error("Cancelled by user.");
+        const sc = scenes[i];
+        const key = `${voiceMode}|${sc.speaker}|${sc.emotion}|${sc.hindi}`;
+        if (sc.audioBuffer && sc.ttsKey === key) continue;
+
+        document.getElementById("status-txt").textContent = `🎙 Mastering Broadcast Voice (${i + 1}/${scenes.length})...`;
+        document.getElementById("prog-fill").style.width = `${Math.round(((i + 1) / scenes.length) * 35)}%`;
+
+        const res = await fetch("/api/tts", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({
+            text: sc.hindi,
+            speaker: sc.speaker,
+            voice_mode: voiceMode,
+            emotion: sc.emotion
+          })
         });
-        const d = await r.json();
-        if (!r.ok) {
-          showErr(d.error || "Failed to analyze script.");
-          return;
+        const data = await res.json();
+        if (!res.ok || !data.audio_b64) {
+          throw new Error(data.error || `Voice error on Scene ${i + 1}`);
         }
-
-        currentSessionId = d.session_id;
-        if (d.auto_title) {
-          document.getElementById("topic").value = d.auto_title;
-          syncHeaderTitle();
-        }
-        localStorage.setItem("nx_last_session_v27", currentSessionId);
-        document.getElementById("review-card").style.display = "block";
-        document.getElementById("render-card").style.display = "none";
-        refreshSessionGrid();
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "🎬 Step 1: Analyze Script & Let Auto-Director Assign Visuals";
+        const ab = base64ToArrayBuffer(data.audio_b64);
+        sc.audioBuffer = await audioCtx.decodeAudioData(ab);
+        sc.duration = Math.max(1.8, sc.audioBuffer.duration + 0.35);
+        sc.ttsKey = key;
       }
     }
 
-    function autoDownload(url, filename) {
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+    function pickBestMimeType() {
+      const candidates = [
+        "video/mp4;codecs=avc1,mp4a.40.2",
+        "video/mp4",
+        "video/webm;codecs=vp9,opus",
+        "video/webm;codecs=vp8,opus",
+        "video/webm"
+      ];
+      for (const m of candidates) {
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m;
+      }
+      return "";
     }
 
-    async function startFinalRender() {
-      showErr("");
+    function stopStudioRun() {
+      abortFlag = true;
+      if (activeRecorder && activeRecorder.state === "recording") {
+        try { activeRecorder.stop(); } catch {}
+      }
+      if (activeAudioCtx) {
+        try { activeAudioCtx.close(); } catch {}
+        activeAudioCtx = null;
+      }
+      isRunning = false;
+      document.getElementById("btn-export").disabled = false;
+      document.getElementById("btn-preview").disabled = false;
+      document.getElementById("btn-stop").style.display = "none";
+      document.getElementById("status-txt").textContent = "Stopped.";
+    }
+
+    async function startStudioRun(shouldRecord) {
+      if (isRunning || !scenes.length) return;
       showRenderErr("");
-      if (!currentSessionId) return;
+      isRunning = true;
+      abortFlag = false;
 
-      const storyTitle = document.getElementById("topic").value.trim() || "NEXORA Decoding Story";
-
-      const r = await fetch("/api/render", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          session_id: currentSessionId,
-          topic: storyTitle,
-          voice_mode: document.getElementById("voice-mode").value,
-          uploaded_audio_id: uploadedAudioId,
-          uploaded_bgm_id: uploadedBgmId
-        })
-      });
-      const d = await r.json();
-      if (!r.ok) {
-        showRenderErr(d.error || "Cannot start render yet.");
-        document.getElementById("render-card").style.display = "block";
-        return;
-      }
-
-      document.getElementById("render-card").style.display = "block";
+      document.getElementById("btn-export").disabled = true;
+      document.getElementById("btn-preview").disabled = true;
+      document.getElementById("btn-stop").style.display = "inline-flex";
       document.getElementById("result-box").innerHTML = "";
-      document.getElementById("prog-fill").style.width = "3%";
-      document.getElementById("pct-lbl").textContent = "3%";
 
-      const jobId = d.job_id;
-      document.getElementById("job-lbl").textContent = `Job: ${jobId}`;
+      const aspect = document.getElementById("aspect").value;
+      const mood = document.getElementById("genre").value;
+      const canvas = document.getElementById("studio-canvas");
+      canvas.width = aspect === "9:16" ? 720 : 1280;
+      canvas.height = aspect === "9:16" ? 1280 : 720;
+      const ctx = canvas.getContext("2d");
 
-      if (pollTimer) clearInterval(pollTimer);
-      pollTimer = setInterval(async () => {
-        try {
-          const sr = await fetch(`/api/status/${jobId}`);
-          const st = await sr.json();
-          if (!sr.ok) {
-            clearInterval(pollTimer);
-            showRenderErr(st.error || "Status error");
-            return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        activeAudioCtx = new AudioCtx();
+        if (activeAudioCtx.state === "suspended") await activeAudioCtx.resume();
+
+        await fetchAllVoices(activeAudioCtx);
+        if (abortFlag) return;
+
+        // Build master audio routing (Speakers + MediaRecorder Stream)
+        const masterBus = activeAudioCtx.createGain();
+        masterBus.gain.value = 1.0;
+        const streamDest = activeAudioCtx.createMediaStreamDestination();
+        masterBus.connect(activeAudioCtx.destination);
+        masterBus.connect(streamDest);
+
+        // Calculate exact scene timeline
+        let totalDur = 0;
+        const timeline = scenes.map(sc => {
+          const start = totalDur;
+          totalDur += sc.duration;
+          return { sc, start, end: totalDur };
+        });
+
+        // Start Ambient Bed or Custom BGM
+        if (customBgmFile) {
+          const bgmAb = await customBgmFile.arrayBuffer();
+          const bgmBuf = await activeAudioCtx.decodeAudioData(bgmAb);
+          const bgmSrc = activeAudioCtx.createBufferSource();
+          bgmSrc.buffer = bgmBuf;
+          bgmSrc.loop = true;
+          const bgmGain = activeAudioCtx.createGain();
+          bgmGain.gain.value = 0.16;
+          bgmSrc.connect(bgmGain);
+          bgmGain.connect(masterBus);
+          bgmSrc.start(activeAudioCtx.currentTime);
+          bgmSrc.stop(activeAudioCtx.currentTime + totalDur + 0.5);
+        } else {
+          startAmbientBed(activeAudioCtx, masterBus, mood, totalDur);
+        }
+
+        // Schedule Voiceovers + Synchronized Foley SFX
+        const t0 = activeAudioCtx.currentTime + 0.15;
+        timeline.forEach((item, idx) => {
+          const vSrc = activeAudioCtx.createBufferSource();
+          vSrc.buffer = item.sc.audioBuffer;
+          const vGain = activeAudioCtx.createGain();
+          vGain.gain.value = 1.15;
+          vSrc.connect(vGain);
+          vGain.connect(masterBus);
+          vSrc.start(t0 + item.start);
+
+          if (idx > 0) playWhooshSfx(activeAudioCtx, masterBus, t0 + item.start);
+          if (item.sc.mode === "chat_evidence") playPhoneChimeSfx(activeAudioCtx, masterBus, t0 + item.start + 0.18);
+          if (item.sc.mode === "tension_graph" || idx === 0) playHeartbeatSfx(activeAudioCtx, masterBus, t0 + item.start + 0.10);
+        });
+
+        // Start MediaRecorder if exporting
+        const chunks = [];
+        let mimeUsed = "";
+        if (shouldRecord) {
+          mimeUsed = pickBestMimeType();
+          const canvasStream = canvas.captureStream(30);
+          const combined = new MediaStream([
+            ...canvasStream.getVideoTracks(),
+            ...streamDest.stream.getAudioTracks()
+          ]);
+          const recOpts = mimeUsed ? { mimeType: mimeUsed, videoBitsPerSecond: 4500000 } : { videoBitsPerSecond: 4500000 };
+          activeRecorder = new MediaRecorder(combined, recOpts);
+          activeRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+          activeRecorder.start(250);
+        }
+
+        // Real-time GPU Animation Loop synced to AudioContext clock
+        document.getElementById("status-txt").textContent = shouldRecord
+          ? "🎬 Rendering & Recording 60fps GPU Motion Graphics (Keep this tab open)..."
+          : "▶ Playing Live GPU Preview...";
+
+        let activeVideoIdx = -1;
+
+        await new Promise(resolve => {
+          function tick() {
+            if (abortFlag || !activeAudioCtx) return resolve();
+            const elapsed = activeAudioCtx.currentTime - t0;
+            if (elapsed >= totalDur) return resolve();
+
+            const safeT = Math.max(0, elapsed);
+            let curItem = timeline[0];
+            for (const it of timeline) {
+              if (safeT >= it.start && safeT < it.end) { curItem = it; break; }
+            }
+
+            // Play user video element silently if active
+            if (curItem.sc.index !== activeVideoIdx) {
+              if (activeVideoIdx >= 0 && scenes[activeVideoIdx].mediaType === "video") {
+                scenes[activeVideoIdx].mediaEl.pause();
+              }
+              activeVideoIdx = curItem.sc.index;
+              if (curItem.sc.mediaType === "video") {
+                curItem.sc.mediaEl.currentTime = 0;
+                curItem.sc.mediaEl.play().catch(() => {});
+              }
+            }
+
+            const localT = safeT - curItem.start;
+            drawStudioFrame(ctx, canvas.width, canvas.height, curItem.sc, curItem.sc.index, scenes.length, localT, curItem.sc.duration, safeT, mood);
+
+            const pct = Math.min(99, Math.round(35 + (safeT / totalDur) * 64));
+            document.getElementById("prog-fill").style.width = `${pct}%`;
+            document.getElementById("render-meta").textContent = `Scene ${curItem.sc.index + 1}/${scenes.length} • ${safeT.toFixed(1)}s / ${totalDur.toFixed(1)}s`;
+            requestAnimationFrame(tick);
           }
-          document.getElementById("prog-fill").style.width = `${st.progress}%`;
-          document.getElementById("pct-lbl").textContent = `${st.progress}%`;
-          document.getElementById("scene-txt").textContent = st.current_scene;
+          requestAnimationFrame(tick);
+        });
 
-          if (st.status === "done") {
-            clearInterval(pollTimer);
-            const dlUrl = `/api/video/${jobId}?dl=1`;
-            autoDownload(dlUrl, st.file_name);
+        // Stop any playing video clips
+        scenes.forEach(s => { if (s.mediaType === "video" && s.mediaEl) s.mediaEl.pause(); });
+
+        if (shouldRecord && activeRecorder && activeRecorder.state === "recording") {
+          await new Promise(res => {
+            activeRecorder.onstop = res;
+            activeRecorder.stop();
+          });
+
+          if (!abortFlag && chunks.length) {
+            const ext = mimeUsed.includes("mp4") ? "mp4" : "webm";
+            const blob = new Blob(chunks, { type: mimeUsed || "video/webm" });
+            if (lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
+            lastBlobUrl = URL.createObjectURL(blob);
+
+            const slug = (document.getElementById("topic").value.trim() || "NEXORA_DECODING").replace(/[^a-zA-Z0-9]+/g, "_").slice(0, 30);
+            const fileName = `${slug}.${ext}`;
+            const sizeMb = (blob.size / (1024 * 1024)).toFixed(2);
+
+            const a = document.createElement("a");
+            a.href = lastBlobUrl;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+
+            document.getElementById("prog-fill").style.width = "100%";
+            document.getElementById("status-txt").textContent = `✅ Completed (${sizeMb} MB) & Downloaded!`;
             document.getElementById("result-box").innerHTML = `
-              <a class="btn btn-green" style="margin-top:10px;" href="${dlUrl}" download="${st.file_name}">⬇ Download DecodingYT 16:9 Cinema MP4 (${st.duration_min} min • ${st.size_mb} MB)</a>
-              <video src="/api/video/${jobId}" controls playsinline></video>
+              <a class="btn btn-green" style="margin-top:10px;" href="${lastBlobUrl}" download="${fileName}">⬇ Download Again (${fileName} • ${sizeMb} MB)</a>
+              <video src="${lastBlobUrl}" controls playsinline></video>
             `;
-          } else if (st.status === "error") {
-            clearInterval(pollTimer);
-            showRenderErr(st.error || "Render failed");
           }
-        } catch (e) {}
-      }, 2000);
+        } else if (!abortFlag) {
+          document.getElementById("prog-fill").style.width = "100%";
+          document.getElementById("status-txt").textContent = "✅ Live Preview Finished! Click Render & Download to save.";
+        }
+      } catch (err) {
+        showRenderErr(err.message || String(err));
+      } finally {
+        if (activeAudioCtx) {
+          try { activeAudioCtx.close(); } catch {}
+          activeAudioCtx = null;
+        }
+        isRunning = false;
+        document.getElementById("btn-export").disabled = false;
+        document.getElementById("btn-preview").disabled = false;
+        document.getElementById("btn-stop").style.display = "none";
+      }
+    }
+
+    function showRenderErr(msg) {
+      showErr("render-err-box", msg ? ("❌ Error: " + msg) : "");
     }
 
     checkHealth();
