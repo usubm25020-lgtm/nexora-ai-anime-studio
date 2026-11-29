@@ -1656,14 +1656,20 @@
       });
     }
 
-    function bindAssetFile(assetId, file) {
+    async function bindAssetFile(assetId, file) {
       if (!file) return;
-      if (ASSET_REGISTRY[assetId]?.url) {
+      if (ASSET_REGISTRY[assetId]?.url && ASSET_REGISTRY[assetId].url.startsWith("blob:")) {
         try { URL.revokeObjectURL(ASSET_REGISTRY[assetId].url); } catch {}
       }
-      const url = URL.createObjectURL(file);
+
       const isVid = file.type.startsWith("video/");
       if (isVid) {
+        document.getElementById("status-txt").textContent = `⏳ Loading video "${file.name}" into origin-safe memory...`;
+        // Gallery content:// handle theke pure in-memory Blob banano, jate canvas lock na hoy
+        const ab = await file.arrayBuffer();
+        const safeBlob = new Blob([ab], { type: file.type || "video/mp4" });
+        const url = URL.createObjectURL(safeBlob);
+
         const v = document.createElement("video");
         v.src = url;
         v.muted = true;
@@ -1672,15 +1678,25 @@
         v.preload = "auto";
         v.onloadeddata = () => renderFrame(currentTime, isPlaying);
         ASSET_REGISTRY[assetId] = { type: "video", el: v, url, name: file.name };
+        buildAssetChecklist();
+        document.getElementById("status-txt").textContent = `✅ Video "${file.name}" bound cleanly to "${assetId}".`;
       } else {
-        const img = new Image();
-        img.onload = () => renderFrame(currentTime, isPlaying);
-        img.src = url;
-        ASSET_REGISTRY[assetId] = { type: "image", el: img, url, name: file.name };
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          const img = new Image();
+          img.onload = () => {
+            renderFrame(currentTime, isPlaying);
+            buildAssetChecklist();
+          };
+          img.src = dataUrl;
+          ASSET_REGISTRY[assetId] = { type: "image", el: img, url: dataUrl, name: file.name };
+          document.getElementById("status-txt").textContent = `✅ Image "${file.name}" bound cleanly to "${assetId}".`;
+        };
+        reader.readAsDataURL(file);
       }
-      buildAssetChecklist();
-      document.getElementById("status-txt").textContent = `✅ Bound "${file.name}" to asset slot "${assetId}".`;
     }
+
 
     function buildAssetChecklist() {
       const grid = document.getElementById("asset-grid");
