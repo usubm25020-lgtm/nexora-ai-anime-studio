@@ -509,6 +509,8 @@
 
         <div class="btn-row">
           <button type="button" class="btn btn-gold" onclick="saveApiVault()">💾 Save API Keys</button>
+          <button type="button" class="btn" onclick="testSarvamVoice()">🔊 Test Sarvam Voice</button>
+
           <button type="button" class="btn" onclick="toggleKeyVisibility()">👁 Show / Hide Keys</button>
           <button type="button" class="btn btn-danger" onclick="clearApiVault()">🗑 Clear Saved Keys</button>
         </div>
@@ -1236,32 +1238,74 @@
       return bytes.buffer;
     }
 
+    async function testSarvamVoice() {
+      const keys = getActiveKeys();
+      const status = document.getElementById("status-txt");
+      const errEl = document.getElementById("render-err");
+      errEl.style.display = "none";
+      status.textContent = "🔊 Testing Sarvam AI Pro Voice...";
+      try {
+        const headers = { "Content-Type": "application/json" };
+        if (keys.sarvam) headers["X-Sarvam-Key"] = keys.sarvam;
+        const res = await fetch("/api/tts", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            text: "नमस्ते, आपका माइंडडीकोड स्टूडियो अब पूरी तरह तैयार है।",
+            speaker: keys.speaker,
+            voice_mode: "sarvam_pro",
+            emotion: "documentary"
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.audio_b64) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+        const actx = ensureLiveAudioCtx();
+        const decoded = await actx.decodeAudioData(base64ToArrayBuffer(data.audio_b64));
+        const src = actx.createBufferSource();
+        src.buffer = decoded;
+        src.connect(actx.destination);
+        src.start();
+        status.textContent = `✅ Sarvam AI Working Perfectly! (${data.engine_used} • ${data.duration}s)`;
+      } catch (e) {
+        status.textContent = "❌ Sarvam AI Test Failed — nichher error dekho:";
+        errEl.style.display = "block";
+        errEl.textContent = "Sarvam Test Error: " + (e.message || String(e));
+      }
+    }
+
     async function fetchBlueprintVoices(actx) {
       const voiceMode = document.getElementById("proj-voice-mode").value;
       const cues = blueprint?.voiceover || [];
       if (customVoiceFile || voiceMode === "mute" || !cues.length) return;
 
       const keys = getActiveKeys();
+      let activeMode = voiceMode;
+      let fallbackDecision = null; // null | "approve" | "mute"
 
       for (let i = 0; i < cues.length; i++) {
         const cue = cues[i];
+        cue._buffer = null;
         const txt = String(cue.text || "").trim();
-        if (!txt) continue;
+        if (!txt || fallbackDecision === "mute") continue;
 
         const sp = cue.speaker && cue.speaker !== "narrator" ? cue.speaker : keys.speaker;
         const emo = cue.emotion || "documentary";
-        const cacheKey = `${voiceMode}|${sp}|${emo}|${txt}`;
+        const cacheKey = `${activeMode}|${sp}|${emo}|${txt}`;
 
         if (VOICE_CACHE[cacheKey]) {
           cue._buffer = VOICE_CACHE[cacheKey];
           continue;
         }
 
-        document.getElementById("status-txt").textContent = `🎙 Generating Studio Voice (${i + 1}/${cues.length})...`;
+        document.getElementById("status-txt").textContent = `🎙 Generating Voice (${i + 1}/${cues.length})...`;
         document.getElementById("prog-fill").style.width = `${Math.round(((i + 1) / cues.length) * 30)}%`;
 
         let data = null;
-        for (let attempt = 1; attempt <= 3; attempt++) {
+        let lastErrMsg = "";
+
+        for (let attempt = 1; attempt <= 2; attempt++) {
           const headers = { "Content-Type": "application/json" };
           if (keys.sarvam) headers["X-Sarvam-Key"] = keys.sarvam;
           if (keys.hf) headers["X-HF-Token"] = keys.hf;
@@ -1272,7 +1316,7 @@
             body: JSON.stringify({
               text: txt,
               speaker: sp,
-              voice_mode: voiceMode,
+              voice_mode: activeMode,
               emotion: emo
             })
           });
@@ -1280,20 +1324,47 @@
           try {
             data = JSON.parse(rawText);
           } catch {
-            if (attempt < 3) {
-              document.getElementById("status-txt").textContent = `⏳ Server waking up... Retry ${attempt}/3`;
-              await new Promise(r => setTimeout(r, 2400));
+            if (attempt < 2) {
+              document.getElementById("status-txt").textContent = "⏳ Server waking up... Retrying...";
+              await new Promise(r => setTimeout(r, 2200));
               continue;
             }
-            throw new Error(`Voice server returned HTML (HTTP ${res.status}). Render live link use koro.`);
+            throw new Error(`Voice server returned HTML (HTTP ${res.status}). Render live HTTPS link use koro.`);
           }
+
           if (res.ok && data.audio_b64) break;
-          if (attempt === 3) throw new Error(data.error || `Voice error on cue ${i + 1}`);
+
+          lastErrMsg = data.error || `HTTP ${res.status}`;
+          // LAST-RESORT FALLBACK APPROVAL GATE
+          if (data.needs_fallback_approval && fallbackDecision === null) {
+            const approved = window.confirm(
+              `⚠️ Primary Voice (Sarvam AI / Cloning) kaj korchhe na!\n\nExact Error:\n${lastErrMsg}\n\n` +
+              `Last Option: Tumi ki Default TTS diye voice banate chao?\n` +
+              `• OK = Default TTS approved (voice banabe)\n` +
+              `• Cancel = Voice MUTE kore video banabe`
+            );
+            if (approved) {
+              fallbackDecision = "approve";
+              activeMode = "edge_approved";
+              i--; // retry this same cue with approved default TTS
+              data = null;
+              break;
+            } else {
+              fallbackDecision = "mute";
+              cues.forEach(c => (c._buffer = null));
+              document.getElementById("status-txt").textContent = "🔇 Default TTS rejected — Rendering Muted Video (BGM + SFX only)...";
+              return;
+            }
+          }
+
+          if (attempt === 2) throw new Error(lastErrMsg);
         }
+
+        if (!data || !data.audio_b64) continue;
 
         const ab = base64ToArrayBuffer(data.audio_b64);
         const decoded = await actx.decodeAudioData(ab);
-        VOICE_CACHE[cacheKey] = decoded;
+        VOICE_CACHE[`${activeMode}|${sp}|${emo}|${txt}`] = decoded;
         cue._buffer = decoded;
 
         if (data.engine_used) {
@@ -1303,17 +1374,16 @@
     }
 
     function startBuiltInAmbientPad(actx, dest, t0, dur, voiceWindows) {
-      // Minimal dark documentary sub-pad (warm, unobtrusive, auto-ducked)
       const padGain = actx.createGain();
       const baseVol = 0.065;
-      const duckVol = 0.025;
+      const duckVol = 0.024;
       padGain.gain.setValueAtTime(baseVol, t0);
 
       for (const vw of voiceWindows) {
         padGain.gain.setTargetAtTime(duckVol, t0 + Math.max(0, vw.start - 0.1), 0.09);
         padGain.gain.setTargetAtTime(baseVol, t0 + vw.end + 0.2, 0.22);
       }
-      padGain.gain.setTargetAtTime(0.0001, t0 + Math.max(0.2, dur - 0.9), 0.3);
+      padGain.gain.setTargetAtTime(0.0001, t0 + Math.max(0.2, dur - 0.8), 0.3);
 
       const flt = actx.createBiquadFilter();
       flt.type = "lowpass";
@@ -1330,7 +1400,7 @@
         osc.connect(og);
         og.connect(flt);
         osc.start(t0);
-        osc.stop(t0 + dur + 0.5);
+        osc.stop(t0 + dur + 0.8);
       });
     }
 
@@ -1348,7 +1418,7 @@
         voiceBus.connect(masterBus);
       }
 
-      // 1. Voiceover Track with ZERO-OVERLAP & ZERO-CUTOFF TAIL
+      // 1. AUTO VOICE-TO-VISUAL SYNC (Locked to scene timestamps — Zero Drift!)
       if (customVoiceFile) {
         if (!customVoiceBuffer) {
           const ab = await customVoiceFile.arrayBuffer();
@@ -1360,25 +1430,41 @@
         vGain.gain.value = 1.12;
         vSrc.connect(vGain); vGain.connect(voiceBus);
         vSrc.start(t0);
-        requiredDur = Math.max(requiredDur, customVoiceBuffer.duration + 1.4);
+        requiredDur = Math.max(requiredDur, customVoiceBuffer.duration + 1.2);
         voiceWindows.push({ start: 0, end: customVoiceBuffer.duration });
       } else if (voiceMode !== "mute" && Array.isArray(blueprint.voiceover)) {
+        const cues = blueprint.voiceover;
         let lastEnd = 0;
-        for (const cue of blueprint.voiceover) {
+
+        for (let i = 0; i < cues.length; i++) {
+          const cue = cues[i];
           if (!cue._buffer) continue;
+
           const desiredStart = Math.max(0, Number(cue.t || 0));
-          const safeStart = Math.max(desiredStart, lastEnd + 0.18);
+          const safeStart = Math.max(desiredStart, lastEnd + 0.08);
+          const nextCueStart = (i < cues.length - 1) ? Number(cues[i + 1].t || dur) : dur;
+          const allottedSlot = Math.max(1.2, nextCueStart - safeStart - 0.12);
+
+          // If voice is slightly longer than its scene window, gently pace-fit (max 1.22x)
+          let playRate = 1.0;
+          if (cue._buffer.duration > allottedSlot) {
+            playRate = Math.min(1.22, cue._buffer.duration / allottedSlot);
+          }
+
+          const effectiveDur = cue._buffer.duration / playRate;
           const vSrc = actx.createBufferSource();
           vSrc.buffer = cue._buffer;
+          vSrc.playbackRate.value = playRate;
+
           const vGain = actx.createGain();
-          vGain.gain.value = 1.15;
+          vGain.gain.value = 1.16;
           vSrc.connect(vGain); vGain.connect(voiceBus);
           vSrc.start(t0 + safeStart);
 
-          lastEnd = safeStart + cue._buffer.duration;
+          lastEnd = safeStart + effectiveDur;
           voiceWindows.push({ start: safeStart, end: lastEnd });
         }
-        requiredDur = Math.max(requiredDur, lastEnd + 1.6);
+        requiredDur = Math.max(requiredDur, lastEnd + 1.2);
       }
 
       // 2. BGM Track (Auto-Ducked)
@@ -1400,7 +1486,7 @@
         }
         bSrc.connect(bGain); bGain.connect(masterBus);
         bSrc.start(t0);
-        bSrc.stop(t0 + requiredDur + 0.4);
+        bSrc.stop(t0 + requiredDur + 0.6);
       } else {
         startBuiltInAmbientPad(actx, masterBus, t0, requiredDur, voiceWindows);
       }
@@ -1414,6 +1500,7 @@
 
       return requiredDur;
     }
+
 
     // ==================== PART 2 ENDS HERE — PASTE PART 3 DIRECTLY BELOW ====================
     // =========================================================================
@@ -1612,22 +1699,29 @@
           break;
         }
 
-        // 3. ULTRA-THIN 1PX FROSTED GLASS / MATTE EDITORIAL CARD
+        // 3. APPLE / LINEAR BENTO GLASS EDITORIAL CARD
         case "card": {
           const w = p.w || 360;
           const h = p.h || 180;
-          const r = p.radius ?? 14;
+          const r = p.radius ?? 16;
           const ax = p.anchor === "tl" ? 0 : -w / 2;
           const ay = p.anchor === "tl" ? 0 : -h / 2;
+          const accent = p.topAccent || p.glowColor || "#E5B94C";
 
-          // Deep soft drop shadow (no loud neon aura)
           if (p.shadow !== false) {
-            c.shadowColor = p.shadowColor || "rgba(0, 0, 0, 0.55)";
-            c.shadowBlur = p.shadowBlur ?? 36;
-            c.shadowOffsetY = p.shadowY ?? 14;
+            c.shadowColor = "rgba(0, 0, 0, 0.65)";
+            c.shadowBlur = p.shadowBlur ?? 44;
+            c.shadowOffsetY = p.shadowY ?? 18;
           }
           roundRectPath(c, ax, ay, w, h, r);
-          c.fillStyle = p.fill || "rgba(15, 17, 24, 0.90)";
+          if (p.fill) {
+            c.fillStyle = p.fill;
+          } else {
+            const bgG = c.createLinearGradient(ax, ay, ax, ay + h);
+            bgG.addColorStop(0, "rgba(24, 28, 42, 0.88)");
+            bgG.addColorStop(1, "rgba(11, 13, 20, 0.94)");
+            c.fillStyle = bgG;
+          }
           c.fill();
           c.shadowBlur = 0;
           c.shadowOffsetY = 0;
@@ -1637,30 +1731,50 @@
             roundRectPath(c, ax, ay, w, h, r);
             c.clip();
 
-            // Subtle top glass edge highlight
-            const sheen = c.createLinearGradient(ax, ay, ax, ay + h * 0.45);
-            sheen.addColorStop(0, "rgba(255, 255, 255, 0.055)");
-            sheen.addColorStop(1, "rgba(255, 255, 255, 0.0)");
-            c.fillStyle = sheen;
-            c.fillRect(ax, ay, w, h * 0.45);
+            // Soft Top-Center Inner Ambient Glow (Bento Lighting)
+            const innerGlow = c.createRadialGradient(ax + w * 0.5, ay, 8, ax + w * 0.5, ay, w * 0.65);
+            innerGlow.addColorStop(0, hexToRgba(accent, 0.16 + voiceEnergy * 0.08));
+            innerGlow.addColorStop(1, "rgba(0,0,0,0)");
+            c.fillStyle = innerGlow;
+            c.fillRect(ax, ay, w, h * 0.7);
+
+            // Top Glass Rim-Light Highlight
+            const rimG = c.createLinearGradient(ax, ay, ax + w, ay);
+            rimG.addColorStop(0, "rgba(255,255,255,0)");
+            rimG.addColorStop(0.5, p.topAccent ? hexToRgba(p.topAccent, 0.85) : "rgba(255,255,255,0.42)");
+            rimG.addColorStop(1, "rgba(255,255,255,0)");
+            c.fillStyle = rimG;
+            c.fillRect(ax, ay, w, 2);
 
             if (p.shimmer !== false) {
-              drawEditorialShimmer(c, ax, ay, w, h, t + (layer.zIndex || 0) * 0.6, p.shimmerPeriod || 4.8);
+              drawEditorialShimmer(c, ax, ay, w, h, t + (layer.zIndex || 0) * 0.6, p.shimmerPeriod || 4.2);
             }
-            if (p.topAccent) {
-              c.fillStyle = p.topAccent;
-              c.fillRect(ax, ay, w, p.topAccentHeight || 2.5);
+
+            // Optional Minimal Bento Pill Badge (e.g. props.badge: "● LIVE DATA")
+            if (p.badge) {
+              c.font = `700 11px ${FONT_MONO}`;
+              const bw = c.measureText(p.badge).width + 22;
+              roundRectPath(c, ax + 18, ay + 16, bw, 24, 999);
+              c.fillStyle = hexToRgba(accent, 0.14);
+              c.fill();
+              c.strokeStyle = hexToRgba(accent, 0.45);
+              c.lineWidth = 1;
+              c.stroke();
+              c.fillStyle = accent;
+              c.textAlign = "left";
+              c.textBaseline = "middle";
+              c.fillText(p.badge, ax + 29, ay + 28.5);
             }
             c.restore();
           }
 
-          // Crisp 1px architectural hairline border
           roundRectPath(c, ax, ay, w, h, r);
-          c.strokeStyle = p.stroke || "rgba(255, 255, 255, 0.11)";
+          c.strokeStyle = p.stroke || "rgba(255, 255, 255, 0.13)";
           c.lineWidth = p.lineWidth || 1.2;
           c.stroke();
           break;
         }
+
 
         // 4. EDITORIAL TYPOGRAPHY (PLUS JAKARTA SANS + PLAYFAIR ITALIC + BLUR-UP)
         case "text": {
@@ -2966,6 +3080,7 @@
         Object.values(ASSET_REGISTRY).forEach(a => {
           if (a.type === "video" && a.el && !a.el.paused) a.el.pause();
         });
+     await new Promise(r => setTimeout(r, 650)); // Flush final audio tail so last word never cuts!
 
         if (activeRecorder && activeRecorder.state === "recording") {
           await new Promise(res => { activeRecorder.onstop = res; activeRecorder.stop(); });
