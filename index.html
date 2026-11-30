@@ -2174,15 +2174,34 @@
         await fetchAllChapterVoices(decodeCtx, activeChapters);
         if (exportCancelled) throw new Error("Export cancelled by user.");
 
-        // Calculate exact stitched timeline
+      });
+        // Calculate exact stitched timeline (Auto-Extend to prevent ANY voice overlap or word cut)
         let offset = 0;
-        const segments = activeChapters.map(ch => {
-          const d = Number(ch.project?.duration || 30);
-          const seg = { chapter: ch, offset, duration: d, end: offset + d };
-          offset += d;
+        const segments = activeChapters.map((ch, idx) => {
+          const baseDur = Number(ch.project?.duration || 30);
+          const cues = ch.voiceover || [];
+          let lastEnd = 0;
+          for (let i = 0; i < cues.length; i++) {
+            const cue = cues[i];
+            if (!cue._buffer) continue;
+            const desired = Math.max(0, Number(cue.t || 0));
+            const safeLocal = Math.max(desired, lastEnd + 0.06);
+            let playRate = 1.0;
+            if (i < cues.length - 1) {
+              const nextStart = Number(cues[i + 1].t || baseDur);
+              const slot = Math.max(1.1, nextStart - safeLocal - 0.1);
+              if (cue._buffer.duration > slot) playRate = Math.min(1.20, cue._buffer.duration / slot);
+            }
+            lastEnd = safeLocal + (cue._buffer.duration / playRate);
+          }
+          const tailPad = idx === activeChapters.length - 1 ? 1.4 : 0.75;
+          const actualDur = Math.max(baseDur, lastEnd + tailPad);
+          const seg = { chapter: ch, offset, baseDuration: baseDur, duration: actualDur, end: offset + actualDur };
+          offset += actualDur;
           return seg;
         });
         const totalDuration = offset;
+
         const W = activeChapters[0].project?.width || 1280;
         const H = activeChapters[0].project?.height || 720;
         const fps = parseInt(document.getElementById("exp-fps").value, 10) || 30;
@@ -2238,7 +2257,8 @@
 
           const absT = f / fps;
           const seg = segments.find(s => absT >= s.offset && absT < s.end) || segments[segments.length - 1];
-          const localT = Math.max(0, Math.min(seg.duration - 0.01, absT - seg.offset));
+           const localT = Math.max(0, Math.min((seg.baseDuration || seg.duration) - 0.02, absT - seg.offset));
+
 
           // Seamless 0.2s Dip-to-Black Transition between stitched chapters
           let fadeBlack = 0;
