@@ -6,7 +6,6 @@ import shutil
 import asyncio
 import tempfile
 import subprocess
-import requests
 import edge_tts
 from flask import Flask, request, jsonify, send_from_directory
 
@@ -15,7 +14,7 @@ app = Flask(__name__, static_folder=".", static_url_path="")
 HAS_FFMPEG = shutil.which("ffmpeg") is not None
 
 
-def chunk_text(text: str, max_chars: int = 320):
+def chunk_text(text: str, max_chars: int = 340):
     text = re.sub(r"\s+", " ", str(text or "")).strip()
     if not text:
         return []
@@ -57,17 +56,37 @@ def get_wav_duration(wav_path: str) -> float:
         return 0.0
 
 
-def master_documentary_voice(src_audio: str, dst_wav: str) -> None:
-    """Apply warm documentary bass, vocal presence, compression & -14 LUFS loudness."""
+def master_human_deep_voice(src_audio: str, dst_wav: str, depth_preset: str = "deep_baritone") -> None:
+    """
+    Studio Broadcast Mastering Chain:
+    - Removes sub-rumble (<70Hz) & boxy robotic mid-resonance (320Hz)
+    - Boosts warm chest baritone (130Hz) & crisp vocal presence (3.4kHz + 7.5kHz air)
+    - Smooth broadcast compression & -14 LUFS YouTube loudness normalization
+    """
     if not HAS_FFMPEG:
         shutil.copyfile(src_audio, dst_wav)
         return
 
+    if depth_preset == "ultra_deep":
+        bass_gain = "5.2"
+        presence_gain = "2.6"
+    elif depth_preset == "natural_warm":
+        bass_gain = "2.5"
+        presence_gain = "2.2"
+    elif depth_preset == "crisp_studio":
+        bass_gain = "3.0"
+        presence_gain = "3.6"
+    else:  # deep_baritone (default documentary authority)
+        bass_gain = "4.2"
+        presence_gain = "2.9"
+
     af_chain = (
-        "highpass=f=75,"
-        "equalizer=f=145:t=q:w=1.2:g=3.2,"
-        "equalizer=f=3200:t=q:w=1.4:g=2.5,"
-        "acompressor=threshold=-18dB:ratio=3.0:attack=15:release=180,"
+        "highpass=f=70,"
+        f"equalizer=f=130:t=q:w=1.1:g={bass_gain},"
+        "equalizer=f=320:t=q:w=1.4:g=-2.4,"
+        f"equalizer=f=3400:t=q:w=1.3:g={presence_gain},"
+        "equalizer=f=7600:t=q:w=1.5:g=1.8,"
+        "acompressor=threshold=-18dB:ratio=3.2:attack=12:release=160,"
         "loudnorm=I=-14:TP=-1.5:LRA=11"
     )
     cmd = [
@@ -81,118 +100,84 @@ def master_documentary_voice(src_audio: str, dst_wav: str) -> None:
         shutil.copyfile(src_audio, dst_wav)
 
 
-def synthesize_clone_gpu(text: str, clone_url: str, emotion: str, dst_wav: str, work_dir: str) -> None:
-    base = str(clone_url or "").strip().rstrip("/")
-    if not base.startswith("http"):
-        raise RuntimeError("Clone GPU URL thik kore paste koro (https://....trycloudflare.com).")
-
-    chunks = chunk_text(text, 300)
-    wav_parts = []
-    for idx, ch in enumerate(chunks):
-        resp = requests.post(
-            f"{base}/clone_tts",
-            json={"text": ch, "emotion": emotion},
-            timeout=110,
-        )
-        if resp.status_code != 200:
-            raise RuntimeError(f"Clone GPU HTTP {resp.status_code}: {resp.text[:180]}")
-        body = resp.json()
-        if not body.get("audio_b64"):
-            raise RuntimeError("Clone GPU returned empty audio.")
-        part_path = os.path.join(work_dir, f"cl_{idx}.wav")
-        with open(part_path, "wb") as f:
-            f.write(base64.b64decode(body["audio_b64"]))
-        wav_parts.append(part_path)
-
-    if len(wav_parts) == 1:
-        shutil.copyfile(wav_parts[0], dst_wav)
-        return
-
-    if HAS_FFMPEG:
-        list_file = os.path.join(work_dir, "cl_concat.txt")
-        with open(list_file, "w", encoding="utf-8") as lf:
-            for wp in wav_parts:
-                lf.write(f"file '{wp}'\n")
-        subprocess.run(
-            ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_file, "-c", "copy", dst_wav],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True,
-        )
-    else:
-        shutil.copyfile(wav_parts[0], dst_wav)
-
-
-def synthesize_sarvam_tts(text: str, api_key: str, speaker: str, emotion: str, dst_wav: str, work_dir: str) -> None:
-    if not api_key:
-        raise RuntimeError("Sarvam AI API key missing.")
-
-    valid_speakers = {"aditya", "shubh", "rahul", "priya", "ritu", "rohan", "neha", "amit", "pooja"}
-    sp = speaker.lower().strip() if speaker else "aditya"
-    if sp not in valid_speakers:
-        sp = "aditya"
-
-    pace = 1.0
-    if emotion == "urgent":
-        pace = 1.06
-    elif emotion in ("calm", "whisper", "sad"):
-        pace = 0.94
-
-    chunks = chunk_text(text, 450)
-    wav_parts = []
-    for idx, ch in enumerate(chunks):
-        resp = requests.post(
-            "https://api.sarvam.ai/text-to-speech",
-            headers={
-                "api-subscription-key": api_key,
-                "Content-Type": "application/json",
-            },
-            json={
-                "inputs": [ch],
-                "target_language_code": "hi-IN",
-                "speaker": sp,
-                "model": "bulbul:v3",
-                "pace": pace,
-                "enable_preprocessing": True,
-            },
-            timeout=35,
-        )
-        if resp.status_code != 200:
-            raise RuntimeError(f"Sarvam HTTP {resp.status_code}: {resp.text[:180]}")
-        body = resp.json()
-        audios = body.get("audios") or []
-        if not audios:
-            raise RuntimeError("Sarvam AI returned no audio.")
-        part_path = os.path.join(work_dir, f"sv_{idx}.wav")
-        with open(part_path, "wb") as f:
-            f.write(base64.b64decode(audios[0]))
-        wav_parts.append(part_path)
-
-    if len(wav_parts) == 1:
-        shutil.copyfile(wav_parts[0], dst_wav)
-        return
-
-    if HAS_FFMPEG:
-        list_file = os.path.join(work_dir, "sv_concat.txt")
-        with open(list_file, "w", encoding="utf-8") as lf:
-            for wp in wav_parts:
-                lf.write(f"file '{wp}'\n")
-        subprocess.run(
-            ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_file, "-c", "copy", dst_wav],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True,
-        )
-    else:
-        shutil.copyfile(wav_parts[0], dst_wav)
-
-
-async def _run_edge_tts(text: str, voice_name: str, rate_str: str, out_mp3: str) -> None:
-    comm = edge_tts.Communicate(text, voice_name, rate=rate_str)
+async def _run_edge_chunk(text: str, voice_name: str, rate_str: str, pitch_str: str, out_mp3: str) -> None:
+    comm = edge_tts.Communicate(text, voice_name, rate=rate_str, pitch=pitch_str)
     await comm.save(out_mp3)
 
 
-def synthesize_edge_tts(text: str, speaker: str, emotion: str, dst_audio: str) -> None:
-    female_speakers = {"priya", "ritu", "neha", "pooja"}
-    voice_name = "hi-IN-SwaraNeural" if (speaker or "").lower() in female_speakers else "hi-IN-MadhurNeural"
-    rate_str = "+4%" if emotion == "urgent" else ("-4%" if emotion == "calm" else "+0%")
-    asyncio.run(_run_edge_tts(text, voice_name, rate_str, dst_audio))
+def synthesize_local_neural_tts(
+    text: str,
+    voice_profile: str,
+    emotion: str,
+    depth_preset: str,
+    dst_wav: str,
+    work_dir: str
+) -> None:
+    voice_map = {
+        "hi_male_deep": "hi-IN-MadhurNeural",
+        "hi_female_clear": "hi-IN-SwaraNeural",
+        "en_in_male": "en-IN-PrabhatNeural",
+        "en_in_female": "en-IN-NeerjaNeural",
+        "bn_male_deep": "bn-IN-BashkarNeural",
+        "bn_female_clear": "bn-IN-TanishaaNeural",
+        # Legacy speaker name compatibility
+        "aditya": "hi-IN-MadhurNeural",
+        "shubh": "hi-IN-MadhurNeural",
+        "rahul": "hi-IN-MadhurNeural",
+        "priya": "hi-IN-SwaraNeural",
+        "ritu": "hi-IN-SwaraNeural",
+    }
+    voice_name = voice_map.get((voice_profile or "").lower().strip(), "hi-IN-MadhurNeural")
+
+    # Natural human prosody rate & pitch tuning
+    if emotion == "urgent":
+        rate_str = "+4%"
+    elif emotion in ("calm", "whisper", "sad"):
+        rate_str = "-6%"
+    else:
+        rate_str = "-2%"
+
+    if depth_preset == "ultra_deep":
+        pitch_str = "-6Hz"
+    elif depth_preset == "deep_baritone":
+        pitch_str = "-4Hz"
+    elif depth_preset == "crisp_studio":
+        pitch_str = "-1Hz"
+    else:
+        pitch_str = "-2Hz"
+
+    chunks = chunk_text(text, 340)
+    wav_parts = []
+
+    for idx, ch in enumerate(chunks):
+        raw_mp3 = os.path.join(work_dir, f"chunk_{idx}.mp3")
+        raw_wav = os.path.join(work_dir, f"chunk_{idx}.wav")
+        asyncio.run(_run_edge_chunk(ch, voice_name, rate_str, pitch_str, raw_mp3))
+
+        if HAS_FFMPEG:
+            subprocess.run(
+                ["ffmpeg", "-y", "-i", raw_mp3, "-ar", "44100", "-ac", "1", "-c:a", "pcm_s16le", raw_wav],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True
+            )
+            wav_parts.append(raw_wav)
+        else:
+            wav_parts.append(raw_mp3)
+
+    if len(wav_parts) == 1:
+        shutil.copyfile(wav_parts[0], dst_wav)
+        return
+
+    if HAS_FFMPEG:
+        list_file = os.path.join(work_dir, "concat_list.txt")
+        with open(list_file, "w", encoding="utf-8") as lf:
+            for wp in wav_parts:
+                lf.write(f"file '{wp}'\n")
+        subprocess.run(
+            ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_file, "-c", "copy", dst_wav],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True
+        )
+    else:
+        shutil.copyfile(wav_parts[0], dst_wav)
 
 
 @app.route("/")
@@ -204,9 +189,7 @@ def serve_index():
 def api_health():
     return jsonify({
         "ok": True,
-        "engine": "v32.1",
-        "sarvam_env_ready": bool(os.environ.get("SARVAM_API_KEY", "").strip()),
-        "clone_env_ready": bool(os.environ.get("CLONE_GPU_URL", "").strip()),
+        "engine": "v33.0-LocalNeuralPro",
         "ffmpeg_ready": HAS_FFMPEG,
     })
 
@@ -215,61 +198,20 @@ def api_health():
 def api_tts():
     data = request.get_json(silent=True) or {}
     text = str(data.get("text", "")).strip()
-    speaker = str(data.get("speaker", "aditya")).strip()
-    voice_mode = str(data.get("voice_mode", "sarvam_pro")).strip()
+    speaker = str(data.get("speaker", "hi_male_deep")).strip()
     emotion = str(data.get("emotion", "documentary")).strip().lower()
+    depth_preset = str(data.get("depth", "deep_baritone")).strip().lower()
 
     if not text:
         return jsonify({"ok": False, "error": "Empty text provided."}), 400
 
-    sarvam_key = str(
-        request.headers.get("X-Sarvam-Key", "")
-        or data.get("sarvam_key", "")
-        or os.environ.get("SARVAM_API_KEY", "")
-    ).strip()
-
-    clone_url = str(
-        request.headers.get("X-Clone-Url", "")
-        or data.get("clone_url", "")
-        or os.environ.get("CLONE_GPU_URL", "")
-    ).strip()
-
-    work_dir = tempfile.mkdtemp(prefix="nexora_tts_")
+    work_dir = tempfile.mkdtemp(prefix="nexora_v33_")
     try:
-        raw_audio = os.path.join(work_dir, "raw_voice.wav")
-        mastered_wav = os.path.join(work_dir, "mastered.wav")
-        used_engine = voice_mode
+        raw_wav = os.path.join(work_dir, "raw_tts.wav")
+        mastered_wav = os.path.join(work_dir, "mastered_tts.wav")
 
-        if voice_mode == "clone_gpu":
-            if not clone_url:
-                return jsonify({
-                    "ok": False,
-                    "error": "Clone GPU URL pawa jayni! Colab-er trycloudflare URL-ta VOICE VAULT-e save koro."
-                }), 400
-            synthesize_clone_gpu(text, clone_url, emotion, raw_audio, work_dir)
-            used_engine = "my_cloned_voice_gpu"
-
-        elif voice_mode == "sarvam_pro":
-            try:
-                synthesize_sarvam_tts(text, sarvam_key, speaker, emotion, raw_audio, work_dir)
-                used_engine = "sarvam_bulbul_v3"
-            except Exception as sv_err:
-                return jsonify({
-                    "ok": False,
-                    "error": str(sv_err),
-                    "needs_fallback_approval": True
-                }), 502
-
-        elif voice_mode in ("edge_approved", "edge_preview"):
-            raw_mp3 = os.path.join(work_dir, "raw_edge.mp3")
-            synthesize_edge_tts(text, speaker, emotion, raw_mp3)
-            raw_audio = raw_mp3
-            used_engine = "edge_tts_neural"
-
-        else:
-            return jsonify({"ok": False, "error": f"Unknown voice_mode: {voice_mode}"}), 400
-
-        master_documentary_voice(raw_audio, mastered_wav)
+        synthesize_local_neural_tts(text, speaker, emotion, depth_preset, raw_wav, work_dir)
+        master_human_deep_voice(raw_wav, mastered_wav, depth_preset)
         dur = get_wav_duration(mastered_wav)
 
         with open(mastered_wav, "rb") as f:
@@ -278,7 +220,7 @@ def api_tts():
         return jsonify({
             "ok": True,
             "audio_b64": b64,
-            "engine_used": used_engine,
+            "engine_used": f"local_neural_{depth_preset}",
             "duration": dur,
         })
 
