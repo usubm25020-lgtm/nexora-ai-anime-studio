@@ -3,23 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NEXORA STUDIO v32 — Hardware WebCodecs & Multi-Chapter Engine</title>
+  <title>NEXORA STUDIO v33 — Local Neural Deep Voice &amp; WebCodecs H.264 Engine</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
   <style>
     :root {
-      --bg: #08090d;
-      --surface: #0f1118;
-      --surface-2: #151822;
+      --bg: #07080c;
+      --surface: #0e1017;
+      --surface-2: #141823;
       --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(229, 185, 76, 0.32);
+      --border-strong: rgba(229, 185, 76, 0.36);
       --gold: #e5b94c;
       --gold-soft: rgba(229, 185, 76, 0.14);
       --crimson: #e11d48;
       --emerald: #10b981;
-      --slate: #94a3b8;
+      --cyan: #38bdf8;
       --text: #f4f4f6;
       --muted: #8b92a5;
     }
@@ -28,8 +28,8 @@
     body {
       font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background:
-        radial-gradient(circle at 15% 0%, rgba(229, 185, 76, 0.07), transparent 40%),
-        radial-gradient(circle at 85% 10%, rgba(16, 185, 129, 0.04), transparent 36%),
+        radial-gradient(circle at 12% 0%, rgba(229, 185, 76, 0.08), transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(56, 189, 248, 0.05), transparent 38%),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
@@ -38,14 +38,18 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .app-shell { max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .app-shell { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 
     .topbar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
       padding: 14px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     }
     .brand { display: flex; align-items: center; gap: 11px; }
-    .brand-mark { width: 10px; height: 10px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 12px rgba(229, 185, 76, 0.6); }
+    .brand-mark {
+      width: 11px; height: 11px; border-radius: 50%; background: var(--gold);
+      box-shadow: 0 0 14px rgba(229, 185, 76, 0.75);
+    }
     .brand h1 { font-size: 15px; font-weight: 800; letter-spacing: 0.6px; color: var(--text); }
     .brand h1 em { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-weight: 600; color: var(--gold); }
 
@@ -56,11 +60,14 @@
       border: 1px solid var(--border); color: #cbd5e1;
     }
     .pill.gold { border-color: var(--border-strong); color: var(--gold); background: var(--gold-soft); }
-    .pill.green { border-color: rgba(16, 185, 129, 0.35); color: #6ee7b7; background: rgba(16, 185, 129, 0.08); }
+    .pill.green { border-color: rgba(16, 185, 129, 0.38); color: #6ee7b7; background: rgba(16, 185, 129, 0.09); }
 
-    .card-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .card-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+    }
     .stage-wrap {
-      position: relative; width: 100%; background: #040508; border-radius: 10px;
+      position: relative; width: 100%; background: #030407; border-radius: 10px;
       overflow: hidden; border: 1px solid var(--border); display: flex; justify-content: center; align-items: center;
     }
     #stage { width: 100%; max-height: 62vh; height: auto; display: block; object-fit: contain; }
@@ -69,8 +76,8 @@
     .scrubber-wrap { flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 4px; }
     input[type="range"] { width: 100%; accent-color: var(--gold); cursor: pointer; }
     .meta-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); font-family: "JetBrains Mono", monospace; }
-    .voice-meter { width: 68px; height: 5px; background: rgba(255, 255, 255, 0.08); border-radius: 99px; overflow: hidden; display: inline-block; vertical-align: middle; margin-left: 6px; }
-    #voice-meter-fill { height: 100%; width: 0%; background: var(--gold); transition: width 0.05s linear; }
+    .voice-meter { width: 72px; height: 5px; background: rgba(255, 255, 255, 0.08); border-radius: 99px; overflow: hidden; display: inline-block; vertical-align: middle; margin-left: 6px; }
+    #voice-meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--emerald)); transition: width 0.05s linear; }
 
     .sec-head {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
@@ -82,15 +89,15 @@
       font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
     }
 
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 10px; margin-bottom: 12px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-bottom: 10px; }
     .field label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.45px; }
     .field input, .field select, textarea {
-      width: 100%; background: #090b10; border: 1px solid var(--border); color: var(--text);
+      width: 100%; background: #080a0f; border: 1px solid var(--border); color: var(--text);
       padding: 9px 11px; border-radius: 9px; font-family: inherit; font-size: 13px; outline: none; transition: border-color 0.2s;
     }
     .field input:focus, .field select:focus, textarea:focus { border-color: var(--gold); }
-    #json-editor { min-height: 200px; font-family: "JetBrains Mono", monospace; font-size: 12px; line-height: 1.55; resize: vertical; color: #e2e8f0; }
+    #json-editor { min-height: 205px; font-family: "JetBrains Mono", monospace; font-size: 12px; line-height: 1.55; resize: vertical; color: #e2e8f0; }
 
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .btn {
@@ -99,23 +106,24 @@
       border: 1px solid var(--border); cursor: pointer; color: var(--text); background: var(--surface-2);
       text-decoration: none; transition: background 0.18s ease, border-color 0.18s ease, transform 0.1s ease;
     }
-    .btn:hover { border-color: rgba(255, 255, 255, 0.22); }
+    .btn:hover { border-color: rgba(255, 255, 255, 0.24); }
     .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.42; cursor: not-allowed; }
-    .btn-gold { background: var(--gold); border-color: var(--gold); color: #090a0f; font-weight: 800; }
-    .btn-gold:hover { background: #efc65e; border-color: #efc65e; }
+    .btn-gold { background: var(--gold); border-color: var(--gold); color: #08090d; font-weight: 800; }
+    .btn-gold:hover { background: #f0c862; border-color: #f0c862; }
     .btn-export { background: #f4f4f6; border-color: #f4f4f6; color: #08090d; font-size: 13px; font-weight: 800; padding: 11px 20px; }
     .btn-export:hover { background: #ffffff; }
     .btn-danger { background: rgba(225, 29, 72, 0.14); border-color: rgba(225, 29, 72, 0.45); color: #fda4af; }
     .btn-green { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
 
-    .api-box { background: rgba(229, 185, 76, 0.04); border: 1px solid rgba(229, 185, 76, 0.18); border-radius: 12px; padding: 14px; }
-    .api-hint { font-size: 11px; color: var(--muted); margin-top: 6px; }
+    .studio-voice-box {
+      background: linear-gradient(135deg, rgba(229, 185, 76, 0.06), rgba(16, 185, 129, 0.04));
+      border: 1px solid rgba(229, 185, 76, 0.22); border-radius: 12px; padding: 14px;
+    }
 
-    /* MULTI-CHAPTER QUEUE */
     .queue-box {
       margin-top: 12px; padding: 12px; border-radius: 11px;
-      background: rgba(16, 185, 129, 0.04); border: 1px solid rgba(16, 185, 129, 0.22);
+      background: rgba(16, 185, 129, 0.04); border: 1px solid rgba(16, 185, 129, 0.24);
     }
     .queue-list { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
     .queue-item {
@@ -128,10 +136,9 @@
     .asset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin-bottom: 12px; }
     .asset-card { background: var(--surface-2); border: 1px solid rgba(225, 29, 72, 0.35); border-radius: 10px; padding: 11px; display: flex; flex-direction: column; gap: 8px; }
     .asset-card.loaded { border-color: rgba(16, 185, 129, 0.48); }
-    .asset-thumb { width: 100%; height: 112px; object-fit: cover; border-radius: 7px; background: #040508; }
 
     .audio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--border); }
-    .audio-slot { background: #090b10; border: 1px solid var(--border); border-radius: 10px; padding: 11px; display: flex; flex-direction: column; gap: 6px; }
+    .audio-slot { background: #080a0f; border: 1px solid var(--border); border-radius: 10px; padding: 11px; display: flex; flex-direction: column; gap: 6px; }
 
     .prog-track { width: 100%; height: 7px; background: rgba(255, 255, 255, 0.06); border-radius: 99px; overflow: hidden; margin: 12px 0 8px; }
     #prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--emerald)); transition: width 0.12s ease; }
@@ -155,11 +162,11 @@
     <header class="topbar">
       <div class="brand">
         <span class="brand-mark"></span>
-        <h1>NEXORA v32 &nbsp;·&nbsp; <em>Hardware WebCodecs Studio</em></h1>
+        <h1>NEXORA v33 &nbsp;·&nbsp; <em>Neural Voice &amp; WebCodecs H.264 Studio</em></h1>
       </div>
       <div class="badges">
-        <span class="pill green" id="sys-status">Connecting Server...</span>
-        <span class="pill gold" id="gpu-badge">Checking WebCodecs...</span>
+        <span class="pill green" id="sys-status">Connecting Local TTS...</span>
+        <span class="pill gold" id="gpu-badge">Checking H.264 WebCodecs...</span>
         <span class="pill" id="stage-res-lbl">1280×720</span>
       </div>
     </header>
@@ -185,38 +192,46 @@
       </div>
     </section>
 
-    <!-- VOICE VAULT -->
+    <!-- NEURAL VOICE ENGINE (100% FREE LOCAL + BROADCAST EQ) -->
     <section class="card-box">
       <div class="sec-head">
-        <h2><span class="step-tag">VOICE VAULT</span> Sarvam AI (Bulbul v3) &amp; Audio Mastering</h2>
-        <span class="pill gold" id="vault-status">Checking Keys...</span>
+        <h2><span class="step-tag">VOICE STUDIO</span> Ultra-Realistic Local Neural TTS (Broadcast Equalized)</h2>
+        <span class="pill green">100% Free • Zero API Key • Unlimited</span>
       </div>
-      <div class="api-box">
-        <div class="grid-3" style="margin-bottom: 8px;">
+      <div class="studio-voice-box">
+        <div class="grid-3" style="margin-bottom: 10px;">
           <div class="field">
-            <label for="inp-sarvam-key">Sarvam AI API Key (Saved Locally)</label>
-            <input type="password" id="inp-sarvam-key" placeholder="Paste sk_... key here" autocomplete="off" />
+            <label for="proj-speaker">Human Neural Narrator</label>
+            <select id="proj-speaker" onchange="saveVoicePrefs()">
+              <option value="hi_male_deep" selected>Madhur — Deep Hindi / Hinglish Male (Best)</option>
+              <option value="hi_female_clear">Swara — Natural Hindi / Hinglish Female</option>
+              <option value="en_in_male">Prabhat — Deep Indian English Male</option>
+              <option value="en_in_female">Neerja — Natural Indian English Female</option>
+              <option value="bn_male_deep">Bashkar — Deep Bengali Male</option>
+              <option value="bn_female_clear">Tanishaa — Natural Bengali Female</option>
+            </select>
           </div>
           <div class="field">
-            <label for="inp-hf-token">Hugging Face Token (Optional)</label>
-            <input type="password" id="inp-hf-token" placeholder="Paste hf_... token" autocomplete="off" />
+            <label for="proj-depth">Broadcast EQ &amp; Bass Depth</label>
+            <select id="proj-depth" onchange="saveVoicePrefs()">
+              <option value="deep_baritone" selected>Deep Documentary Baritone (+4.2dB Warmth)</option>
+              <option value="ultra_deep">Ultra Heavy Cinema Bass (+5.2dB Deep)</option>
+              <option value="natural_warm">Natural Human Warmth (Balanced)</option>
+              <option value="crisp_studio">Crisp Editorial Studio (High Presence)</option>
+            </select>
           </div>
           <div class="field">
-            <label for="proj-speaker">Default Documentary Voice</label>
-            <select id="proj-speaker">
-              <option value="aditya">Aditya — Deep Editorial Male (Best v3)</option>
-              <option value="shubh">Shubh — Bold &amp; Sharp Male</option>
-              <option value="rahul">Rahul — Calm Storyteller Male</option>
-              <option value="priya">Priya — Crisp Documentary Female</option>
-              <option value="ritu">Ritu — Warm Narrative Female</option>
+            <label for="proj-voice-source">Active Voice Source</label>
+            <select id="proj-voice-source">
+              <option value="local_neural" selected>Local Neural TTS (Enhanced &amp; Equalized)</option>
+              <option value="custom_upload">My Uploaded Local Voice File (MP3/WAV)</option>
+              <option value="mute">Silent Visuals Only (BGM + SFX)</option>
             </select>
           </div>
         </div>
         <div class="btn-row">
-          <button type="button" class="btn btn-gold" onclick="saveApiVault()">💾 Save API Keys</button>
-          <button type="button" class="btn btn-green" onclick="testSarvamVoice()">🔊 Test Sarvam v3</button>
-          <button type="button" class="btn" onclick="toggleKeyVisibility()">👁 Show / Hide</button>
-          <button type="button" class="btn btn-danger" onclick="clearApiVault()">🗑 Clear</button>
+          <button type="button" class="btn btn-green" onclick="testLocalNeuralVoice()">🔊 Test Deep Equalized Voice</button>
+          <span style="font-size:11px; color:var(--muted);">FFmpeg 5-Band EQ + Chest Resonance + Compressor + -14 LUFS Mastering Active</span>
         </div>
       </div>
     </section>
@@ -224,16 +239,16 @@
     <!-- STEP 1: JSON BLUEPRINT + MULTI-CHAPTER AUTO-STITCH QUEUE -->
     <section class="card-box">
       <div class="sec-head">
-        <h2><span class="step-tag">STEP 1</span> Editorial JSON &amp; 5–10 Min Multi-Chapter Queue</h2>
+        <h2><span class="step-tag">STEP 1</span> Motion Blueprint &amp; 5–20 Min Multi-Chapter Queue</h2>
         <div class="btn-row">
-          <button type="button" class="btn" onclick="loadDefaultDemo()">✨ Load Demo</button>
+          <button type="button" class="btn" onclick="loadDefaultDemo()">✨ Load v33 Demo</button>
         </div>
       </div>
 
       <div class="grid-3">
         <div class="field">
           <label for="proj-title">Output MP4 File Name</label>
-          <input type="text" id="proj-title" value="MindDecode_HD_v32" />
+          <input type="text" id="proj-title" value="MindDecode_HD_v33" />
         </div>
         <div class="field">
           <label for="proj-aspect">Aspect Ratio</label>
@@ -243,19 +258,20 @@
           </select>
         </div>
         <div class="field">
-          <label for="proj-voice-mode">Voice Engine Mode</label>
-          <select id="proj-voice-mode">
-            <option value="sarvam_pro">Sarvam AI Pro (Bulbul v3 — Strict)</option>
-            <option value="edge_preview">Free Preview Voice (0 Credits)</option>
-            <option value="mute">Mute Auto-TTS (Custom Voice MP3)</option>
+          <label for="proj-lut">Cinema Color Grade LUT</label>
+          <select id="proj-lut" onchange="renderFrame(currentTime, false)">
+            <option value="gold_obsidian" selected>MindDecode Gold &amp; Obsidian (Signature)</option>
+            <option value="crimson_thriller">Crimson Psychological Thriller</option>
+            <option value="emerald_wealth">Emerald Finance &amp; Growth</option>
+            <option value="cyber_cyan">Deep Cyan Tech Documentary</option>
           </select>
         </div>
       </div>
 
-      <textarea id="json-editor" spellcheck="false" placeholder="Paste Part 1, Part 2... JSON Blueprint here..."></textarea>
+      <textarea id="json-editor" spellcheck="false" placeholder="Paste Part 1, Part 2, Part 3... JSON Blueprint here..."></textarea>
       <div class="btn-row" style="margin-top: 10px;">
         <button type="button" class="btn btn-gold" onclick="applyJsonFromEditor()">⚡ Parse &amp; Preview</button>
-        <button type="button" class="btn btn-green" onclick="addCurrentToQueue()">➕ Add Chapter to 5–10 Min Queue</button>
+        <button type="button" class="btn btn-green" onclick="addCurrentToQueue()">➕ Add Chapter to Multi-Chapter Queue</button>
         <button type="button" class="btn btn-danger" onclick="clearChapterQueue()">🗑 Clear Queue</button>
       </div>
       <div class="err-box" id="json-err"></div>
@@ -263,47 +279,53 @@
       <!-- MULTI-CHAPTER STITCH QUEUE -->
       <div class="queue-box">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-          <span style="font-size:12px; font-weight:800; color:#6ee7b7;">🎬 MULTI-CHAPTER AUTO-STITCH QUEUE (ZERO CAPCUT)</span>
+          <span style="font-size:12px; font-weight:800; color:#6ee7b7;">🎬 MULTI-CHAPTER AUTO-STITCH QUEUE (AUTO-EXTEND ZERO OVERLAP)</span>
           <span class="pill green" id="queue-summary">0 Chapters (Single Clip Mode)</span>
         </div>
         <div style="font-size:11px; color:var(--muted); margin-top:4px;">
-          5–10 minute video banate chaile Part 1, Part 2, Part 3... paste kore "➕ Add Chapter" chapo. Render chaplei sob chapter seamless transition diye 1-ta single MP4 hoye jabe!
+          Part 1, Part 2, Part 3... paste kore "➕ Add Chapter" chapo. Render chaple app protita chapter-er exact voice length mepe 0% overlap-e 1-ta single MP4 export korbe!
         </div>
         <div class="queue-list" id="queue-list"></div>
       </div>
     </section>
 
-    <!-- STEP 2: VISUAL ASSETS & AUDIO -->
+    <!-- STEP 2: LOCAL VOICE UPLOAD, BGM & VISUAL ASSETS -->
     <section class="card-box">
       <div class="sec-head">
-        <h2><span class="step-tag">STEP 2</span> Visual Assets &amp; Audio Tracks</h2>
+        <h2><span class="step-tag">STEP 2</span> Local Voice Upload, BGM &amp; Visual Assets</h2>
         <span class="pill" id="asset-summary">0 Assets Required</span>
       </div>
       <div class="asset-grid" id="asset-grid"></div>
       <div class="audio-grid">
         <div class="audio-slot">
-          <div style="font-size:12px; font-weight:700;">🎙 Custom Voiceover MP3 (Optional)</div>
-          <div style="font-size:11px; color:var(--muted);" id="custom-voice-status">Using Sarvam AI Pro (Bulbul v3)</div>
-          <label class="btn" style="margin-top:4px; width:fit-content;">
-            ⬆ Upload Voice MP3
-            <input type="file" accept="audio/*" style="display:none;" onchange="loadCustomVoiceFile(this)" />
-          </label>
+          <div style="font-size:12px; font-weight:700;">🎙 Upload Local Voiceover (MP3 / WAV / M4A)</div>
+          <div style="font-size:11px; color:var(--muted);" id="custom-voice-status">Optional — Overrides TTS with your own voice file</div>
+          <div class="btn-row" style="margin-top:4px;">
+            <label class="btn btn-gold" style="width:fit-content;">
+              ⬆ Upload Local Voice
+              <input type="file" id="inp-local-voice" accept="audio/*" style="display:none;" onchange="loadCustomVoiceFile(this)" />
+            </label>
+            <button type="button" class="btn btn-danger" id="btn-clear-voice" style="display:none;" onclick="clearCustomVoiceFile()">✖ Remove</button>
+          </div>
         </div>
         <div class="audio-slot">
-          <div style="font-size:12px; font-weight:700;">🎵 Background Music MP3 (Auto-Ducked)</div>
+          <div style="font-size:12px; font-weight:700;">🎵 Background Music MP3 (Auto-Ducked Behind Voice)</div>
           <div style="font-size:11px; color:var(--muted);" id="bgm-status">Built-in Dark Documentary Pad Active</div>
-          <label class="btn" style="margin-top:4px; width:fit-content;">
-            ⬆ Upload BGM MP3
-            <input type="file" accept="audio/*" style="display:none;" onchange="loadCustomBgmFile(this)" />
-          </label>
+          <div class="btn-row" style="margin-top:4px;">
+            <label class="btn" style="width:fit-content;">
+              ⬆ Upload BGM MP3
+              <input type="file" id="inp-local-bgm" accept="audio/*" style="display:none;" onchange="loadCustomBgmFile(this)" />
+            </label>
+            <button type="button" class="btn btn-danger" id="btn-clear-bgm" style="display:none;" onclick="clearCustomBgmFile()">✖ Remove</button>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- STEP 3: HARDWARE WEBCODECS FAST MP4 EXPORT -->
+    <!-- STEP 3: HARDWARE WEBCODECS H.264 DIRECT MP4 EXPORT -->
     <section class="card-box">
       <div class="sec-head">
-        <h2><span class="step-tag">STEP 3</span> Fast Hardware MP4 Export (Zero Lag • Silent Render)</h2>
+        <h2><span class="step-tag">STEP 3</span> Hardware WebCodecs H.264 MP4 Export (Zero Lag • Silent)</h2>
         <span class="pill gold" id="export-mode-pill">WebCodecs H.264 Ready</span>
       </div>
 
@@ -311,23 +333,23 @@
         <div class="field">
           <label for="exp-fps">Export Frame Rate</label>
           <select id="exp-fps">
-            <option value="30" selected>30 FPS Cinema Documentary (2x Faster • Best)</option>
+            <option value="30" selected>30 FPS Cinema Documentary (Fastest • Best)</option>
             <option value="60">60 FPS Ultra Smooth</option>
           </select>
         </div>
         <div class="field">
           <label for="exp-sfx-gain">SFX Punch Level (Voice Balance)</label>
           <select id="exp-sfx-gain">
-            <option value="2.6" selected>Pro Documentary Punch (2.6x — Recommended)</option>
-            <option value="3.4">Extra Cinematic Impact (3.4x)</option>
+            <option value="2.7" selected>Pro Documentary Punch (2.7x — Recommended)</option>
+            <option value="3.5">Extra Cinematic Impact (3.5x)</option>
             <option value="1.6">Subtle Minimal (1.6x)</option>
           </select>
         </div>
         <div class="field">
-          <label for="exp-quality">Video Bitrate</label>
+          <label for="exp-quality">H.264 Video Bitrate</label>
           <select id="exp-quality">
             <option value="6500000" selected>YouTube HD High (6.5 Mbps)</option>
-            <option value="4000000">Fast / Compact (4.0 Mbps)</option>
+            <option value="4200000">Fast / Compact (4.2 Mbps)</option>
             <option value="9500000">Master Studio (9.5 Mbps)</option>
           </select>
         </div>
@@ -336,21 +358,25 @@
       <div class="toggle-grid">
         <label class="toggle-row">
           <input type="checkbox" id="chk-captions" />
-          <span>Show Minimal Documentary Captions (Bottom Subtitles)</span>
+          <span>Minimal Documentary Subtitles (Bottom Captions)</span>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="chk-letterbox" />
+          <span>Cinema 2.39:1 Widescreen Letterbox Bars</span>
         </label>
         <label class="toggle-row">
           <input type="checkbox" id="chk-fast-grain" checked />
-          <span>GPU Fast Film Grain &amp; Cached Vignette (3x Faster Render)</span>
+          <span>GPU Cached Film Grain &amp; Vignette (3x Faster Render)</span>
         </label>
       </div>
 
       <div class="btn-row">
-        <button type="button" class="btn btn-export" id="btn-export" onclick="exportStudioVideo()">⚡ Fast Render Direct YouTube MP4</button>
+        <button type="button" class="btn btn-export" id="btn-export" onclick="exportStudioVideo()">⚡ Render Direct H.264 YouTube MP4</button>
         <button type="button" class="btn btn-danger" id="btn-cancel" style="display:none;" onclick="cancelExport()">✖ Cancel</button>
       </div>
 
       <div class="prog-track"><div id="prog-fill"></div></div>
-      <div style="font-size:12px; color:#cbd5e1; font-weight:600;" id="status-txt">Ready — Hardware WebCodecs MP4 Engine Online.</div>
+      <div style="font-size:12px; color:#cbd5e1; font-weight:600;" id="status-txt">Ready — Hardware WebCodecs H.264 &amp; Local Neural TTS Online.</div>
       <div class="err-box" id="render-err"></div>
       <div id="export-result"></div>
     </section>
@@ -358,17 +384,15 @@
 
   <script>
     // =========================================================================
-    // 1. GLOBAL ENGINE STATE, API VAULT & MULTI-CHAPTER QUEUE (NEXORA v32)
+    // 1. GLOBAL ENGINE STATE, VOICE PREFS & CACHED GPU TEXTURES (NEXORA v33)
     // =========================================================================
-    const VAULT_KEYS = {
-      sarvam: "nexora_v31_sarvam_key",
-      hf: "nexora_v31_hf_token",
-      speaker: "nexora_v31_speaker"
+    const PREF_KEYS = {
+      speaker: "nexora_v33_speaker",
+      depth: "nexora_v33_depth"
     };
 
-    let serverEnvFlags = { sarvam: false, hf: false };
     let blueprint = null;
-    let chapterQueue = []; // [{ id, title, duration, data }]
+    let chapterQueue = [];
     let currentTime = 0;
     let isPlaying = false;
     let isExporting = false;
@@ -379,11 +403,10 @@
     let liveAnalyser = null;
     let analyserBuf = new Uint8Array(256);
     let voiceEnergy = 0;
-    let exportVoiceEnvelope = null; // Float32Array @ 30Hz for exact silent offline reactivity
-    let exportCaptionCues = [];     // [{ start, end, text }]
+    let exportVoiceEnvelope = null;
+    let exportCaptionCues = [];
     let lastBlobUrl = null;
     let firedSfx = new Set();
-    let firedVoice = new Set();
 
     const ASSET_REGISTRY = {};
     const VOICE_CACHE = {};
@@ -395,7 +418,7 @@
     const canvas = document.getElementById("stage");
     const ctx = canvas.getContext("2d", { alpha: false });
 
-    const PARTICLE_SEED = Array.from({ length: 56 }, (_, i) => ({
+    const PARTICLE_SEED = Array.from({ length: 60 }, (_, i) => ({
       x: (Math.sin(i * 78.233 + 1.3) * 0.5 + 0.5),
       y: (Math.cos(i * 45.164 + 0.7) * 0.5 + 0.5),
       r: 0.9 + (i % 3) * 0.85,
@@ -405,7 +428,6 @@
       phase: i * 0.9
     }));
 
-    // Cached film grain tile & cached vignette for blazing-fast GPU rendering
     const GRAIN_TILE = (() => {
       const c = document.createElement("canvas");
       c.width = 160; c.height = 160;
@@ -431,67 +453,31 @@
       const g = c.getContext("2d");
       const vig = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.42, W / 2, H / 2, Math.max(W, H) * 0.78);
       vig.addColorStop(0, "rgba(0,0,0,0)");
-      vig.addColorStop(1, "rgba(0,0,0,0.36)");
+      vig.addColorStop(1, "rgba(0,0,0,0.38)");
       g.fillStyle = vig;
       g.fillRect(0, 0, W, H);
       CACHED_VIG = { w: W, h: H, canvas: c };
       return c;
     }
 
-    // --- API VAULT ---
-    function loadApiVault() {
+    function loadVoicePrefs() {
       try {
-        document.getElementById("inp-sarvam-key").value = localStorage.getItem(VAULT_KEYS.sarvam) || "";
-        document.getElementById("inp-hf-token").value = localStorage.getItem(VAULT_KEYS.hf) || "";
-        const sp = localStorage.getItem(VAULT_KEYS.speaker) || "aditya";
-        const sel = document.getElementById("proj-speaker");
-        if ([...sel.options].some(o => o.value === sp)) sel.value = sp;
-      } catch {}
-      refreshVaultBadge();
-    }
-
-    function saveApiVault() {
-      try {
-        localStorage.setItem(VAULT_KEYS.sarvam, document.getElementById("inp-sarvam-key").value.trim());
-        localStorage.setItem(VAULT_KEYS.hf, document.getElementById("inp-hf-token").value.trim());
-        localStorage.setItem(VAULT_KEYS.speaker, document.getElementById("proj-speaker").value);
-        refreshVaultBadge();
-        document.getElementById("status-txt").textContent = "✅ API Keys & Voice preferences saved locally.";
+        const sp = localStorage.getItem(PREF_KEYS.speaker);
+        const dp = localStorage.getItem(PREF_KEYS.depth);
+        if (sp && [...document.getElementById("proj-speaker").options].some(o => o.value === sp)) {
+          document.getElementById("proj-speaker").value = sp;
+        }
+        if (dp && [...document.getElementById("proj-depth").options].some(o => o.value === dp)) {
+          document.getElementById("proj-depth").value = dp;
+        }
       } catch {}
     }
 
-    function clearApiVault() {
+    function saveVoicePrefs() {
       try {
-        localStorage.removeItem(VAULT_KEYS.sarvam);
-        localStorage.removeItem(VAULT_KEYS.hf);
-        document.getElementById("inp-sarvam-key").value = "";
-        document.getElementById("inp-hf-token").value = "";
+        localStorage.setItem(PREF_KEYS.speaker, document.getElementById("proj-speaker").value);
+        localStorage.setItem(PREF_KEYS.depth, document.getElementById("proj-depth").value);
       } catch {}
-      refreshVaultBadge();
-    }
-
-    function toggleKeyVisibility() {
-      ["inp-sarvam-key", "inp-hf-token"].forEach(id => {
-        const el = document.getElementById(id);
-        el.type = el.type === "password" ? "text" : "password";
-      });
-    }
-
-    function getActiveKeys() {
-      return {
-        sarvam: (document.getElementById("inp-sarvam-key")?.value || "").trim(),
-        hf: (document.getElementById("inp-hf-token")?.value || "").trim(),
-        speaker: document.getElementById("proj-speaker")?.value || "aditya"
-      };
-    }
-
-    function refreshVaultBadge() {
-      const k = getActiveKeys();
-      const hasSv = Boolean(k.sarvam || serverEnvFlags.sarvam);
-      const badge = document.getElementById("vault-status");
-      if (!badge) return;
-      badge.textContent = hasSv ? "Sarvam Bulbul v3 Active" : "Add Sarvam Key";
-      badge.className = hasSv ? "pill green" : "pill gold";
     }
 
     function sampleVoiceEnergy(playingNow, tSec = 0) {
@@ -515,6 +501,7 @@
       return voiceEnergy;
     }
 
+    // ==================== PART 1 / 4 ENDS HERE — PASTE PART 2 DIRECTLY BELOW ====================
     // =========================================================================
     // 2. EASINGS, KEYFRAMES & GEOMETRY HELPERS
     // =========================================================================
@@ -610,7 +597,7 @@
       return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
     }
 
-    function drawEditorialShimmer(c, ax, ay, w, h, t, period = 4.5) {
+    function drawEditorialShimmer(c, ax, ay, w, h, t, period = 4.2) {
       const phase = (t % period) / period;
       if (phase > 0.34) return;
       const u = phase / 0.34;
@@ -633,7 +620,7 @@
     }
 
     // =========================================================================
-    // 3. 3-BUS PRO AUDIO MASTERING ENGINE (PUNCHY SFX + SILENT OFFLINE MIX)
+    // 3. 22-SFX STUDIO PROCEDURAL SYNTHESIZER (CRISP DOCUMENTARY SOUND DESIGN)
     // =========================================================================
     function triggerSfx(actx, dest, type, when) {
       if (!actx || !dest || when < 0) return;
@@ -673,7 +660,7 @@
       } else if (type === "click" || type === "typing") {
         const o = actx.createOscillator(), g = actx.createGain();
         o.type = "triangle";
-        o.frequency.setValueAtTime(type === "typing" ? 1800 : 1450, when);
+        o.frequency.setValueAtTime(type === "typing" ? 1850 : 1450, when);
         o.frequency.exponentialRampToValueAtTime(380, when + 0.032);
         g.gain.setValueAtTime(0.34, when);
         g.gain.exponentialRampToValueAtTime(0.001, when + 0.045);
@@ -767,7 +754,7 @@
         g.gain.setValueAtTime(0.28, when);
         g.gain.exponentialRampToValueAtTime(0.001, when + 0.03);
         o.connect(g); g.connect(dest); o.start(when); o.stop(when + 0.035);
-      } else if (type === "shutter") {
+      } else if (type === "shutter" || type === "camera_flash") {
         [0, 0.05].forEach(off => {
           const buf = actx.createBuffer(1, Math.floor(actx.sampleRate * 0.028), actx.sampleRate);
           const d = buf.getChannelData(0);
@@ -780,6 +767,14 @@
           src.connect(flt); flt.connect(g); g.connect(dest);
           src.start(when + off); src.stop(when + off + 0.032);
         });
+      } else if (type === "sonar_ping") {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(1046.5, when);
+        g.gain.setValueAtTime(0.001, when);
+        g.gain.linearRampToValueAtTime(0.26, when + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, when + 0.65);
+        o.connect(g); g.connect(dest); o.start(when); o.stop(when + 0.68);
       } else if (type === "chime") {
         [523.25, 783.99, 1046.5].forEach((f, idx) => {
           const o = actx.createOscillator(), g = actx.createGain();
@@ -799,43 +794,54 @@
       return bytes.buffer;
     }
 
-    async function testSarvamVoice() {
-      const keys = getActiveKeys();
+    // =========================================================================
+    // 4. LOCAL NEURAL TTS TEST & PARALLEL CHAPTER VOICE FETCHER
+    // =========================================================================
+    async function testLocalNeuralVoice() {
+      const speaker = document.getElementById("proj-speaker").value;
+      const depth = document.getElementById("proj-depth").value;
       const status = document.getElementById("status-txt");
       const errEl = document.getElementById("render-err");
       errEl.style.display = "none";
-      status.textContent = "🔊 Testing Sarvam AI Bulbul v3...";
+      status.textContent = "🔊 Generating Deep Equalized Neural Voice...";
+
+      const sampleLines = {
+        bn_male_deep: "নমস্কার, নেক্সোরা স্টুডিও ভার্সন তেত্রিশ এখন সম্পূর্ণ প্রস্তুত।",
+        bn_female_clear: "নমস্কার, নেক্সোরা স্টুডিও ভার্সন তেত্রিশ এখন সম্পূর্ণ প্রস্তুত।",
+        en_in_male: "Welcome to MindDecode. Your neural documentary studio is now online.",
+        en_in_female: "Welcome to MindDecode. Your neural documentary studio is now online."
+      };
+      const testText = sampleLines[speaker] || "नमस्ते, माइंडडीकोड डॉक्यूमेंट्री स्टूडियो अब पूरी तरह तैयार है।";
+
       try {
-        const headers = { "Content-Type": "application/json" };
-        if (keys.sarvam) headers["X-Sarvam-Key"] = keys.sarvam;
         const res = await fetch("/api/tts", {
-          method: "POST", headers,
-          body: JSON.stringify({
-            text: "नमस्ते, नेक्सोरा वर्ज़न बत्तीस हार्डवेयर स्टूडियो अब पूरी तरह तैयार है।",
-            speaker: keys.speaker, voice_mode: "sarvam_pro", emotion: "documentary"
-          })
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: testText, speaker, depth, emotion: "documentary" })
         });
         const data = await res.json();
         if (!res.ok || !data.audio_b64) throw new Error(data.error || `HTTP ${res.status}`);
+
         const actx = ensureLiveAudioCtx();
         const decoded = await actx.decodeAudioData(base64ToArrayBuffer(data.audio_b64));
-        const src = actx.createBufferSource(); src.buffer = decoded; src.connect(actx.destination); src.start();
-        status.textContent = `✅ Sarvam Bulbul v3 Ready! (${data.engine_used} • ${data.duration}s)`;
+        const src = actx.createBufferSource();
+        src.buffer = decoded;
+        src.connect(actx.destination);
+        src.start();
+        status.textContent = `✅ Neural Voice Ready! (${data.engine_used} • ${data.duration}s)`;
       } catch (e) {
-        status.textContent = "❌ Sarvam Test Failed:";
+        status.textContent = "❌ Local TTS Test Failed:";
         errEl.style.display = "block";
-        errEl.textContent = "Sarvam Error: " + (e.message || String(e));
+        errEl.textContent = "TTS Error: " + (e.message || String(e));
       }
     }
 
-    // Parallel Sarvam Voice Fetcher (3x Faster + Strict Zero Silent Fallback Approval Gate)
     async function fetchAllChapterVoices(decodeCtx, chapters) {
-      const voiceMode = document.getElementById("proj-voice-mode").value;
-      if (customVoiceFile || voiceMode === "mute") return;
+      const voiceSource = document.getElementById("proj-voice-source").value;
+      if (voiceSource !== "local_neural" || customVoiceFile) return;
 
-      const keys = getActiveKeys();
-      let activeMode = voiceMode;
-      let fallbackDecision = null;
+      const defaultSpeaker = document.getElementById("proj-speaker").value;
+      const depth = document.getElementById("proj-depth").value;
 
       const allJobs = [];
       chapters.forEach((ch, cIdx) => {
@@ -848,73 +854,52 @@
 
       let completed = 0;
       const runSingleJob = async (job) => {
-        if (exportCancelled || fallbackDecision === "mute") return;
-        const sp = job.cue.speaker && job.cue.speaker !== "narrator" ? job.cue.speaker : keys.speaker;
+        if (exportCancelled) return;
+        const sp = job.cue.speaker && job.cue.speaker !== "narrator" ? job.cue.speaker : defaultSpeaker;
         const emo = job.cue.emotion || "documentary";
-        const cKey = `${activeMode}|${sp}|${emo}|${job.txt}`;
+        const cKey = `v33|${sp}|${depth}|${emo}|${job.txt}`;
+
         if (VOICE_CACHE[cKey]) {
           job.cue._buffer = VOICE_CACHE[cKey];
           completed++;
           return;
         }
 
-        const headers = { "Content-Type": "application/json" };
-        if (keys.sarvam) headers["X-Sarvam-Key"] = keys.sarvam;
-        if (keys.hf) headers["X-HF-Token"] = keys.hf;
-
         const res = await fetch("/api/tts", {
-          method: "POST", headers,
-          body: JSON.stringify({ text: job.txt, speaker: sp, voice_mode: activeMode, emotion: emo })
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: job.txt, speaker: sp, depth, emotion: emo })
         });
         const rawText = await res.text();
         let data;
         try { data = JSON.parse(rawText); } catch {
-          throw new Error(`Voice server returned HTML (HTTP ${res.status}). Render live link use koro.`);
+          throw new Error(`Voice server returned invalid response (HTTP ${res.status}).`);
         }
-
         if (!res.ok || !data.audio_b64) {
-          const errMsg = data.error || `HTTP ${res.status}`;
-          if (data.needs_fallback_approval && fallbackDecision === null) {
-            const ok = window.confirm(
-              `⚠️ Primary Voice (Sarvam AI) kaj korchhe na!\n\nError: ${errMsg}\n\n` +
-              `Last Option: Default TTS diye voice banabe?\n• OK = Default TTS approved\n• Cancel = Voice MUTE kore video banabe`
-            );
-            if (ok) {
-              fallbackDecision = "approve";
-              activeMode = "edge_approved";
-              return runSingleJob(job);
-            } else {
-              fallbackDecision = "mute";
-              allJobs.forEach(j => (j.cue._buffer = null));
-              return;
-            }
-          }
-          if (fallbackDecision === "mute") return;
-          throw new Error(errMsg);
+          throw new Error(data.error || `HTTP ${res.status}`);
         }
 
         const decoded = await decodeCtx.decodeAudioData(base64ToArrayBuffer(data.audio_b64));
-        VOICE_CACHE[`${activeMode}|${sp}|${emo}|${job.txt}`] = decoded;
+        VOICE_CACHE[cKey] = decoded;
         job.cue._buffer = decoded;
         completed++;
-        document.getElementById("status-txt").textContent = `🎙 Fetching Voices (${completed}/${allJobs.length}) — Parallel Fast Mode...`;
-        document.getElementById("prog-fill").style.width = `${Math.round((completed / allJobs.length) * 22)}%`;
+        document.getElementById("status-txt").textContent = `🎙 Synthesizing Deep Neural Voice (${completed}/${allJobs.length})...`;
+        document.getElementById("prog-fill").style.width = `${Math.round((completed / allJobs.length) * 24)}%`;
       };
 
-      // Run first job alone (to catch API key / fallback approval before parallel burst)
-      await runSingleJob(allJobs[0]);
-      if (fallbackDecision === "mute" || exportCancelled) return;
-
-      // Remaining jobs in parallel batches of 3
-      for (let i = 1; i < allJobs.length; i += 3) {
-        if (exportCancelled || fallbackDecision === "mute") break;
-        await Promise.all(allJobs.slice(i, i + 3).map(j => runSingleJob(j)));
+      // Fetch in fast parallel batches of 4
+      for (let i = 0; i < allJobs.length; i += 4) {
+        if (exportCancelled) break;
+        await Promise.all(allJobs.slice(i, i + 4).map(j => runSingleJob(j)));
       }
     }
 
+    // =========================================================================
+    // 5. 3-BUS PRO OFFLINE AUDIO MASTERING (VOICE + PUNCHY SFX + DUCKED BGM)
+    // =========================================================================
     function startBuiltInAmbientPad(actx, dest, t0, dur, voiceWindows) {
       const padGain = actx.createGain();
-      const baseVol = 0.055, duckVol = 0.020;
+      const baseVol = 0.055, duckVol = 0.019;
       padGain.gain.setValueAtTime(baseVol, t0);
       for (const vw of voiceWindows) {
         padGain.gain.setTargetAtTime(duckVol, t0 + Math.max(0, vw.start - 0.1), 0.09);
@@ -934,16 +919,13 @@
       });
     }
 
-    // =========================================================================
-    // 4. 3-BUS PRO AUDIO MIXER (OFFLINE SILENT RENDER + VOICE ENVELOPE BUILDER)
-    // =========================================================================
     async function renderStitchedAudioOffline(timelinePlan) {
       const sampleRate = 44100;
       const totalDur = timelinePlan.totalDuration;
       const totalSamples = Math.ceil((totalDur + 0.2) * sampleRate);
       const offCtx = new OfflineAudioContext(2, totalSamples, sampleRate);
 
-      // Master Limiter (prevents any clipping when SFX hits hard)
+      // Master Broadcast Limiter
       const limiter = offCtx.createDynamicsCompressor();
       limiter.threshold.value = -2.0;
       limiter.knee.value = 6.0;
@@ -952,20 +934,20 @@
       limiter.release.value = 0.12;
       limiter.connect(offCtx.destination);
 
-      // BUS 1: VOICE BUS (Crisp Center Priority)
+      // BUS 1: VOICE BUS
       const voiceBus = offCtx.createGain();
-      voiceBus.gain.value = 1.05;
+      voiceBus.gain.value = 1.06;
       voiceBus.connect(limiter);
 
-      // BUS 2: PUNCHY SFX BUS (Boosted + Crisp High-Shelf EQ so SFX shines!)
-      const sfxGainVal = parseFloat(document.getElementById("exp-sfx-gain").value) || 2.6;
+      // BUS 2: PUNCHY SFX BUS
+      const sfxGainVal = parseFloat(document.getElementById("exp-sfx-gain").value) || 2.7;
       const sfxEq = offCtx.createBiquadFilter();
-      sfxEq.type = "highshelf"; sfxEq.frequency.value = 2600; sfxEq.gain.value = 3.5;
+      sfxEq.type = "highshelf"; sfxEq.frequency.value = 2600; sfxEq.gain.value = 3.6;
       const sfxBus = offCtx.createGain();
       sfxBus.gain.value = sfxGainVal;
       sfxBus.connect(sfxEq); sfxEq.connect(limiter);
 
-      // BUS 3: BGM BUS (Auto-Ducked behind voice)
+      // BUS 3: BGM BUS
       const bgmBus = offCtx.createGain();
       bgmBus.gain.value = 1.0;
       bgmBus.connect(limiter);
@@ -994,60 +976,63 @@
         }
       };
 
-      // Schedule Voiceovers & SFX across all stitched chapters
-      const voiceMode = document.getElementById("proj-voice-mode").value;
-      if (customVoiceFile) {
-        if (!customVoiceBuffer) {
-          customVoiceBuffer = await offCtx.decodeAudioData(await customVoiceFile.arrayBuffer());
-        }
-        const vSrc = offCtx.createBufferSource(); vSrc.buffer = customVoiceBuffer;
-        vSrc.connect(voiceBus); vSrc.start(0);
-        addBufferToEnvelope(customVoiceBuffer, 0, 1.0);
-        voiceWindows.push({ start: 0, end: customVoiceBuffer.duration });
-      } else if (voiceMode !== "mute") {
-        for (const seg of timelinePlan.segments) {
-          const cues = seg.chapter.voiceover || [];
-          let lastEnd = 0;
-          for (let i = 0; i < cues.length; i++) {
-            const cue = cues[i];
-            if (!cue._buffer) continue;
-            const desired = Math.max(0, Number(cue.t || 0));
-            const safeLocal = Math.max(desired, lastEnd + 0.06);
-            const nextStart = i < cues.length - 1 ? Number(cues[i + 1].t || seg.duration) : seg.duration;
-            const slot = Math.max(1.1, nextStart - safeLocal - 0.1);
-            let playRate = 1.0;
-            if (cue._buffer.duration > slot) playRate = Math.min(1.20, cue._buffer.duration / slot);
+      const voiceSource = document.getElementById("proj-voice-source").value;
+      if (voiceSource !== "mute") {
+        if (customVoiceFile) {
+          if (!customVoiceBuffer) {
+            customVoiceBuffer = await offCtx.decodeAudioData(await customVoiceFile.arrayBuffer());
+          }
+          const vSrc = offCtx.createBufferSource();
+          vSrc.buffer = customVoiceBuffer;
+          vSrc.connect(voiceBus);
+          vSrc.start(0);
+          addBufferToEnvelope(customVoiceBuffer, 0, 1.0);
+          voiceWindows.push({ start: 0, end: customVoiceBuffer.duration });
+        } else if (voiceSource === "local_neural") {
+          for (const seg of timelinePlan.segments) {
+            const cues = seg.chapter.voiceover || [];
+            let lastEnd = 0;
+            for (let i = 0; i < cues.length; i++) {
+              const cue = cues[i];
+              if (!cue._buffer) continue;
+              const desired = Math.max(0, Number(cue.t || 0));
+              const safeLocal = Math.max(desired, lastEnd + 0.06);
+              let playRate = 1.0;
+              if (i < cues.length - 1) {
+                const nextStart = Number(cues[i + 1].t || seg.baseDuration);
+                const slot = Math.max(1.1, nextStart - safeLocal - 0.1);
+                if (cue._buffer.duration > slot) playRate = Math.min(1.20, cue._buffer.duration / slot);
+              }
+              const effDur = cue._buffer.duration / playRate;
+              const absStart = seg.offset + safeLocal;
+              const vSrc = offCtx.createBufferSource();
+              vSrc.buffer = cue._buffer;
+              vSrc.playbackRate.value = playRate;
+              vSrc.connect(voiceBus);
+              vSrc.start(absStart);
 
-            const effDur = cue._buffer.duration / playRate;
-            const absStart = seg.offset + safeLocal;
-            const vSrc = offCtx.createBufferSource();
-            vSrc.buffer = cue._buffer;
-            vSrc.playbackRate.value = playRate;
-            vSrc.connect(voiceBus);
-            vSrc.start(absStart);
-
-            addBufferToEnvelope(cue._buffer, absStart, playRate);
-            lastEnd = safeLocal + effDur;
-            voiceWindows.push({ start: absStart, end: absStart + effDur });
-            exportCaptionCues.push({ start: absStart, end: absStart + effDur, text: String(cue.text || "") });
+              addBufferToEnvelope(cue._buffer, absStart, playRate);
+              lastEnd = safeLocal + effDur;
+              voiceWindows.push({ start: absStart, end: absStart + effDur });
+              exportCaptionCues.push({ start: absStart, end: absStart + effDur, text: String(cue.text || "") });
+            }
           }
         }
       }
 
-      // Schedule SFX for every chapter
+      // Schedule SFX across all stitched chapters
       for (const seg of timelinePlan.segments) {
         (seg.chapter.sfx || []).forEach(s => {
           if (s.t >= 0 && s.t <= seg.duration) {
             triggerSfx(offCtx, sfxBus, s.type, seg.offset + s.t);
           }
         });
-        // Subtle transition whip between stitched chapters
         if (seg.offset > 0.2) {
           triggerSfx(offCtx, sfxBus, "whoosh", Math.max(0, seg.offset - 0.15));
         }
       }
 
-      // Schedule BGM (Auto-Ducked)
+      // Schedule Auto-Ducked BGM
       if (customBgmFile) {
         if (!customBgmBuffer) {
           customBgmBuffer = await offCtx.decodeAudioData(await customBgmFile.arrayBuffer());
@@ -1070,20 +1055,35 @@
       return await offCtx.startRendering();
     }
 
-    // ==================== PART 1 ENDS HERE — PASTE PART 2 DIRECTLY BELOW ====================
+    // ==================== PART 2 / 4 ENDS HERE — PASTE PART 3 DIRECTLY BELOW ====================
     // =========================================================================
-    // 5. 3D STUDIO BACKGROUND ENGINE (GPU-OPTIMIZED + VOLUMETRIC SPOTLIGHT)
+    // 6. 3D STUDIO BACKGROUND ENGINE + CINEMA COLOR GRADE LUT PALETTES
     // =========================================================================
+    function getLutOverrides() {
+      const lut = document.getElementById("proj-lut")?.value || "gold_obsidian";
+      if (lut === "crimson_thriller") {
+        return { accent: "#E11D48", accent2: "#F59E0B", base: "#0D060A" };
+      }
+      if (lut === "emerald_wealth") {
+        return { accent: "#10B981", accent2: "#E5B94C", base: "#05100D" };
+      }
+      if (lut === "cyber_cyan") {
+        return { accent: "#38BDF8", accent2: "#818CF8", base: "#050B14" };
+      }
+      return null; // gold_obsidian uses blueprint's exact colors
+    }
+
     function drawDynamicBackground(c, p, t, localT, W, H) {
       const style = p.style || "studio_3d";
-      const baseColor = p.baseColor || "#070910";
-      const accent = p.accentColor || "#E5B94C";
-      const accent2 = p.accentColor2 || "#3B82F6";
-      const vBoost = p.voiceReactive !== false ? voiceEnergy * 0.12 : 0;
+      const lutOv = p.lockColors ? null : getLutOverrides();
+      const baseColor = p.baseColor || (lutOv ? lutOv.base : "#070910");
+      const accent = p.accentColor || (lutOv ? lutOv.accent : "#E5B94C");
+      const accent2 = p.accentColor2 || (lutOv ? lutOv.accent2 : "#3B82F6");
+      const vBoost = p.voiceReactive !== false ? voiceEnergy * 0.13 : 0;
 
       const baseGrad = c.createLinearGradient(0, 0, 0, H);
       baseGrad.addColorStop(0, baseColor);
-      baseGrad.addColorStop(1, "#040509");
+      baseGrad.addColorStop(1, "#030408");
       c.fillStyle = baseGrad;
       c.fillRect(-W, -H, W * 3, H * 3);
 
@@ -1105,10 +1105,11 @@
           c.fillRect(0, 0, W, H);
         }
       } else {
+        // Dual Volumetric Ambient Orbs
         const mx = W * (0.24 + 0.12 * Math.sin(t * 0.42));
         const my = H * (0.18 + 0.08 * Math.cos(t * 0.35));
-        const g1 = c.createRadialGradient(mx, my, 20, mx, my, Math.max(W, H) * 0.70);
-        g1.addColorStop(0, hexToRgba(accent, Math.min(0.42, 0.25 + vBoost)));
+        const g1 = c.createRadialGradient(mx, my, 20, mx, my, Math.max(W, H) * 0.72);
+        g1.addColorStop(0, hexToRgba(accent, Math.min(0.44, 0.26 + vBoost)));
         g1.addColorStop(0.45, hexToRgba(accent, 0.08));
         g1.addColorStop(1, "rgba(0,0,0,0)");
         c.fillStyle = g1;
@@ -1116,19 +1117,20 @@
 
         const mx2 = W * (0.78 + 0.10 * Math.cos(t * 0.36));
         const my2 = H * (0.82 + 0.08 * Math.sin(t * 0.32));
-        const g2 = c.createRadialGradient(mx2, my2, 10, mx2, my2, Math.max(W, H) * 0.60);
-        g2.addColorStop(0, hexToRgba(accent2, 0.20 + vBoost * 0.5));
+        const g2 = c.createRadialGradient(mx2, my2, 10, mx2, my2, Math.max(W, H) * 0.62);
+        g2.addColorStop(0, hexToRgba(accent2, 0.21 + vBoost * 0.5));
         g2.addColorStop(0.5, hexToRgba(accent2, 0.05));
         g2.addColorStop(1, "rgba(0,0,0,0)");
         c.fillStyle = g2;
         c.fillRect(0, 0, W, H);
 
+        // Volumetric Overhead Stage Light Cone
         if (p.beams !== false) {
           c.save();
           c.globalCompositeOperation = "screen";
-          const sway = Math.sin(t * 0.45) * 42;
+          const sway = Math.sin(t * 0.45) * 44;
           const beamGrad = c.createLinearGradient(W * 0.5 + sway, -40, W * 0.5, H * 0.85);
-          beamGrad.addColorStop(0, hexToRgba(accent, 0.17 + vBoost * 0.35));
+          beamGrad.addColorStop(0, hexToRgba(accent, 0.18 + vBoost * 0.35));
           beamGrad.addColorStop(0.55, hexToRgba(accent, 0.035));
           beamGrad.addColorStop(1, "rgba(0,0,0,0)");
           c.fillStyle = beamGrad;
@@ -1142,12 +1144,13 @@
           c.restore();
         }
 
+        // 3D Perspective Floor Grid / Dot Matrix / Radar
         if (style === "matte_editorial" || style === "studio_3d" || style === "cinematic_gradient") {
           const horizonY = H * 0.66;
           c.save();
           const floorFade = c.createLinearGradient(0, horizonY, 0, H);
           floorFade.addColorStop(0, "rgba(255,255,255,0)");
-          floorFade.addColorStop(0.35, hexToRgba(accent, 0.14));
+          floorFade.addColorStop(0.35, hexToRgba(accent, 0.15));
           floorFade.addColorStop(1, hexToRgba(accent, 0.03));
           c.strokeStyle = floorFade;
           c.lineWidth = 1;
@@ -1191,14 +1194,14 @@
         c.font = `800 ${p.watermarkSize || 230}px ${FONT_SANS}`;
         c.textAlign = "center";
         c.textBaseline = "middle";
-        c.fillStyle = hexToRgba(p.watermarkColor || "#FFFFFF", p.watermarkOpacity ?? 0.042);
+        c.fillStyle = hexToRgba(p.watermarkColor || "#FFFFFF", p.watermarkOpacity ?? 0.044);
         c.fillText(String(p.watermark), W * 0.5 + wmDrift, H * 0.52);
         c.restore();
       }
     }
 
     // =========================================================================
-    // 6. EDITORIAL LAYER RENDERER (BENTO GLASS + FLOATING DEPTH + GPU FAST)
+    // 7. EDITORIAL LAYER RENDERER (BENTO GLASS + STAT RING + CALLOUT + TIMELINE)
     // =========================================================================
     function syncVideoAssetTime(asset, localT, playingNow) {
       if (!asset || asset.type !== "video" || !asset.el) return;
@@ -1242,7 +1245,7 @@
         pyOff = cam.y * factor;
       }
 
-      // Subtle living micro-float for Bento groups & cards (makes scenes feel 3D & alive)
+      // Subtle living micro-float for Bento groups (adds cinematic parallax depth)
       const floatY = (type === "group" && p.float !== false) ? Math.sin(t * 1.6 + (layer.zIndex || 0)) * 3.2 : 0;
       const vrScale = layer.voiceReactive ? (1 + voiceEnergy * (p.voicePulse ?? 0.035)) : 1;
 
@@ -1348,16 +1351,16 @@
           const accent = p.topAccent || p.glowColor || "#E5B94C";
 
           if (p.shadow !== false) {
-            c.shadowColor = "rgba(0, 0, 0, 0.62)";
-            c.shadowBlur = p.shadowBlur ?? 34;
+            c.shadowColor = "rgba(0, 0, 0, 0.65)";
+            c.shadowBlur = p.shadowBlur ?? 36;
             c.shadowOffsetY = p.shadowY ?? 14;
           }
           roundRectPath(c, ax, ay, w, h, r);
           if (p.fill) { c.fillStyle = p.fill; }
           else {
             const bgG = c.createLinearGradient(ax, ay, ax, ay + h);
-            bgG.addColorStop(0, "rgba(24, 28, 42, 0.89)");
-            bgG.addColorStop(1, "rgba(11, 13, 20, 0.95)");
+            bgG.addColorStop(0, "rgba(24, 28, 42, 0.90)");
+            bgG.addColorStop(1, "rgba(10, 12, 19, 0.96)");
             c.fillStyle = bgG;
           }
           c.fill();
@@ -1367,16 +1370,16 @@
             c.save();
             roundRectPath(c, ax, ay, w, h, r); c.clip();
             const innerGlow = c.createRadialGradient(ax + w * 0.5, ay, 8, ax + w * 0.5, ay, w * 0.65);
-            innerGlow.addColorStop(0, hexToRgba(accent, 0.16 + voiceEnergy * 0.08));
+            innerGlow.addColorStop(0, hexToRgba(accent, 0.17 + voiceEnergy * 0.08));
             innerGlow.addColorStop(1, "rgba(0,0,0,0)");
             c.fillStyle = innerGlow;
             c.fillRect(ax, ay, w, h * 0.7);
 
             const rimG = c.createLinearGradient(ax, ay, ax + w, ay);
             rimG.addColorStop(0, "rgba(255,255,255,0)");
-            rimG.addColorStop(0.5, p.topAccent ? hexToRgba(p.topAccent, 0.85) : "rgba(255,255,255,0.42)");
+            rimG.addColorStop(0.5, p.topAccent ? hexToRgba(p.topAccent, 0.88) : "rgba(255,255,255,0.44)");
             rimG.addColorStop(1, "rgba(255,255,255,0)");
-            c.fillStyle = rimG; c.fillRect(ax, ay, w, 2);
+            c.fillStyle = rimG; c.fillRect(ax, ay, w, 2.2);
 
             if (p.shimmer !== false) drawEditorialShimmer(c, ax, ay, w, h, t + (layer.zIndex || 0) * 0.6, p.shimmerPeriod || 4.2);
 
@@ -1384,8 +1387,8 @@
               c.font = `700 11px ${FONT_MONO}`;
               const bw = c.measureText(p.badge).width + 22;
               roundRectPath(c, ax + 18, ay + 16, bw, 24, 999);
-              c.fillStyle = hexToRgba(accent, 0.14); c.fill();
-              c.strokeStyle = hexToRgba(accent, 0.45); c.lineWidth = 1; c.stroke();
+              c.fillStyle = hexToRgba(accent, 0.15); c.fill();
+              c.strokeStyle = hexToRgba(accent, 0.48); c.lineWidth = 1; c.stroke();
               c.fillStyle = accent; c.textAlign = "left"; c.textBaseline = "middle";
               c.fillText(p.badge, ax + 29, ay + 28.5);
             }
@@ -1393,9 +1396,155 @@
           }
 
           roundRectPath(c, ax, ay, w, h, r);
-          c.strokeStyle = p.stroke || "rgba(255, 255, 255, 0.13)";
+          c.strokeStyle = p.stroke || "rgba(255, 255, 255, 0.14)";
           c.lineWidth = p.lineWidth || 1.2;
           c.stroke();
+          break;
+        }
+
+        // NEW v33 VFX: RADIAL STAT GAUGE RING (VOX / MAGNATESMEDIA STYLE)
+        case "stat_ring": {
+          const rad = p.r || 88;
+          const lw = p.lineWidth || 12;
+          const col = p.color || "#E5B94C";
+          const targetPct = Math.max(0, Math.min(1, p.percent ?? 0.82));
+          const prog = EASINGS.easeOutQuart(Math.max(0, Math.min(1, tr.progress)));
+          const curPct = targetPct * prog;
+
+          // Track circle
+          c.strokeStyle = "rgba(255, 255, 255, 0.10)";
+          c.lineWidth = lw;
+          c.beginPath();
+          c.arc(0, 0, rad, 0, Math.PI * 2);
+          c.stroke();
+
+          // Glowing Progress Arc
+          c.save();
+          c.shadowColor = hexToRgba(col, 0.45);
+          c.shadowBlur = 14;
+          c.strokeStyle = col;
+          c.lineWidth = lw;
+          c.lineCap = "round";
+          c.beginPath();
+          c.arc(0, 0, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * curPct);
+          c.stroke();
+          c.restore();
+
+          // Center Value & Sub-label
+          const dispVal = p.labelValue || `${Math.round(curPct * 100)}%`;
+          c.fillStyle = "#F4F4F6";
+          c.font = `800 ${p.valueSize || 34}px ${FONT_MONO}`;
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.fillText(dispVal, 0, p.sub ? -10 : 0);
+
+          if (p.sub) {
+            c.fillStyle = "#94A3B8";
+            c.font = `700 11px ${FONT_MONO}`;
+            c.fillText(String(p.sub).toUpperCase(), 0, 22);
+          }
+          break;
+        }
+
+        // NEW v33 VFX: DOCUMENTARY CALLOUT PIN (TARGET DOT + ELBOW LINE + GLASS TAG)
+        case "callout_pin": {
+          const prog = EASINGS.easeOutQuart(Math.max(0, Math.min(1, tr.progress)));
+          const dx = p.dx ?? 110;
+          const dy = p.dy ?? -68;
+          const col = p.color || "#E5B94C";
+          const tagText = String(p.text || "KEY DATA POINT");
+
+          // Pulsing target dot at (0,0)
+          const pulse = 1 + 0.25 * Math.sin(t * 5.0);
+          c.fillStyle = hexToRgba(col, 0.24);
+          c.beginPath(); c.arc(0, 0, 12 * pulse, 0, Math.PI * 2); c.fill();
+          c.fillStyle = col;
+          c.beginPath(); c.arc(0, 0, 5, 0, Math.PI * 2); c.fill();
+
+          if (prog > 0.05) {
+            const p1 = Math.min(1, prog * 2);
+            const p2 = Math.max(0, (prog - 0.5) * 2);
+            const ex = dx * p1, ey = dy * p1;
+            const tailW = (dx >= 0 ? 1 : -1) * 44 * p2;
+
+            c.strokeStyle = col;
+            c.lineWidth = 2.2;
+            c.beginPath();
+            c.moveTo(0, 0);
+            c.lineTo(ex, ey);
+            if (p2 > 0) c.lineTo(ex + tailW, ey);
+            c.stroke();
+
+            if (p2 > 0.35) {
+              c.save();
+              c.globalAlpha *= Math.min(1, (p2 - 0.35) / 0.65);
+              c.font = `700 13px ${FONT_MONO}`;
+              const tw = c.measureText(tagText).width + 26;
+              const bx = dx >= 0 ? (ex + tailW + 6) : (ex + tailW - tw - 6);
+              const by = ey - 17;
+              roundRectPath(c, bx, by, tw, 34, 8);
+              c.fillStyle = "rgba(12, 14, 22, 0.94)";
+              c.fill();
+              c.strokeStyle = hexToRgba(col, 0.65);
+              c.lineWidth = 1.2;
+              c.stroke();
+              c.fillStyle = "#F4F4F6";
+              c.textAlign = "left";
+              c.textBaseline = "middle";
+              c.fillText(tagText, bx + 13, ey + 0.5);
+              c.restore();
+            }
+          }
+          break;
+        }
+
+        // NEW v33 VFX: HORIZONTAL CHRONOLOGICAL TIMELINE BAR
+        case "timeline_bar": {
+          const w = p.w || 840;
+          const nodes = Array.isArray(p.nodes) && p.nodes.length ? p.nodes : [
+            { year: "STEP 1", label: "Trigger" },
+            { year: "STEP 2", label: "Action" },
+            { year: "STEP 3", label: "Reward" }
+          ];
+          const prog = EASINGS.easeOutQuart(Math.max(0, Math.min(1, tr.progress)));
+          const col = p.color || "#E5B94C";
+          const x0 = -w / 2;
+
+          // Base rail
+          c.strokeStyle = "rgba(255, 255, 255, 0.14)";
+          c.lineWidth = 3;
+          c.beginPath(); c.moveTo(x0, 0); c.lineTo(x0 + w, 0); c.stroke();
+
+          // Active glowing rail
+          c.strokeStyle = col;
+          c.lineWidth = 3.5;
+          c.beginPath(); c.moveTo(x0, 0); c.lineTo(x0 + w * prog, 0); c.stroke();
+
+          const span = Math.max(1, nodes.length - 1);
+          nodes.forEach((nd, idx) => {
+            const u = idx / span;
+            const nx = x0 + u * w;
+            const reached = prog >= u - 0.02;
+
+            c.beginPath();
+            c.arc(nx, 0, reached ? 9 : 6, 0, Math.PI * 2);
+            c.fillStyle = reached ? col : "#1E293B";
+            c.fill();
+            c.strokeStyle = "#080A0F";
+            c.lineWidth = 2.5;
+            c.stroke();
+
+            c.fillStyle = reached ? col : "#64748B";
+            c.font = `800 13px ${FONT_MONO}`;
+            c.textAlign = "center";
+            c.textBaseline = "bottom";
+            c.fillText(nd.year || "", nx, -16);
+
+            c.fillStyle = reached ? "#F4F4F6" : "#94A3B8";
+            c.font = `600 15px ${FONT_SANS}`;
+            c.textBaseline = "top";
+            c.fillText(nd.label || "", nx, 16);
+          });
           break;
         }
 
@@ -1789,11 +1938,12 @@
       c.restore();
     }
 
+    // ==================== PART 3 / 4 ENDS HERE — PASTE PART 4 DIRECTLY BELOW ====================
     // =========================================================================
-    // 7. COMPOSITOR + OPTIONAL MINIMAL DOCUMENTARY CAPTIONS
+    // 8. COMPOSITOR, MINIMAL CAPTIONS & ANAMORPHIC LETTERBOX BARS
     // =========================================================================
     function drawMinimalCaption(c, absT, W, H, bp) {
-      if (!document.getElementById("chk-captions").checked) return;
+      if (!document.getElementById("chk-captions")?.checked) return;
       let activeTxt = "";
       if (isExporting && exportCaptionCues.length) {
         const hit = exportCaptionCues.find(q => absT >= q.start && absT <= q.end);
@@ -1808,15 +1958,18 @@
       }
       if (!activeTxt) return;
 
+      const hasLetterbox = document.getElementById("chk-letterbox")?.checked;
+      const bottomMargin = hasLetterbox ? Math.round(H * 0.095) + 18 : 36;
+
       c.save();
       c.font = `600 22px ${FONT_SANS}`;
       const lines = wrapText(c, activeTxt, W * 0.78).slice(0, 2);
       const boxW = Math.min(W * 0.84, Math.max(...lines.map(l => c.measureText(l).width)) + 44);
       const boxH = lines.length * 30 + 20;
-      const bx = (W - boxW) / 2, by = H - boxH - 36;
+      const bx = (W - boxW) / 2, by = H - boxH - bottomMargin;
       roundRectPath(c, bx, by, boxW, boxH, 10);
-      c.fillStyle = "rgba(7, 9, 14, 0.78)"; c.fill();
-      c.strokeStyle = "rgba(229, 185, 76, 0.35)"; c.lineWidth = 1; c.stroke();
+      c.fillStyle = "rgba(7, 9, 14, 0.82)"; c.fill();
+      c.strokeStyle = "rgba(229, 185, 76, 0.38)"; c.lineWidth = 1; c.stroke();
       c.fillStyle = "#F4F4F6"; c.textAlign = "center"; c.textBaseline = "middle";
       lines.forEach((l, i) => c.fillText(l, W / 2, by + 24 + i * 30));
       c.restore();
@@ -1840,7 +1993,7 @@
       const cam = evalProps(bp.camera, t, { x: 0, y: 0, zoom: 1, rotation: 0, shake: 0 });
       const prevCam = evalProps(bp.camera, Math.max(0, t - 0.03), { x: 0, y: 0, zoom: 1, rotation: 0, shake: 0 });
       const camSpeed = Math.hypot(cam.x - prevCam.x, cam.y - prevCam.y) / 0.03;
-      const fastMode = document.getElementById("chk-fast-grain").checked;
+      const fastMode = document.getElementById("chk-fast-grain")?.checked;
       const whipBlur = (!fastMode && bp.project?.whipBlur !== false && camSpeed > 950) ? Math.min(5, (camSpeed - 950) / 450) : 0;
 
       const shakeX = cam.shake > 0 ? Math.sin(t * 54) * cam.shake : 0;
@@ -1892,7 +2045,18 @@
         ctx.drawImage(getCachedVignette(W, H), 0, 0);
       }
 
-      if (bp.project?.hudFrame !== false) {
+      // Optional 2.39:1 Cinema Widescreen Letterbox Bars
+      if (document.getElementById("chk-letterbox")?.checked && W > H) {
+        const barH = Math.round(H * 0.085);
+        ctx.fillStyle = "#030407";
+        ctx.fillRect(0, 0, W, barH);
+        ctx.fillRect(0, H - barH, W, barH);
+        ctx.fillStyle = "rgba(229, 185, 76, 0.22)";
+        ctx.fillRect(0, barH, W, 1);
+        ctx.fillRect(0, H - barH - 1, W, 1);
+      }
+
+      if (bp.project?.hudFrame !== false && !document.getElementById("chk-letterbox")?.checked) {
         const m = 24, len = 18;
         ctx.save();
         ctx.strokeStyle = "rgba(255,255,255,0.16)"; ctx.lineWidth = 1.25;
@@ -1924,7 +2088,7 @@
     }
 
     // =========================================================================
-    // 8. MULTI-CHAPTER QUEUE & ASSET CHECKLIST
+    // 9. MULTI-CHAPTER QUEUE, ASSET CHECKLIST & LOCAL AUDIO UPLOADERS
     // =========================================================================
     function addCurrentToQueue() {
       applyJsonFromEditor();
@@ -1937,7 +2101,7 @@
         data: clone
       });
       renderQueueUI();
-      document.getElementById("status-txt").textContent = `✅ Added "${clone.project?.title}" to Multi-Chapter Queue (${chapterQueue.length} chapters).`;
+      document.getElementById("status-txt").textContent = `✅ Added "${clone.project?.title}" to Queue (${chapterQueue.length} chapters • Auto-Extend Zero Overlap ON).`;
     }
 
     function removeQueueItem(idx) {
@@ -1960,10 +2124,10 @@
       }
       const totalSec = chapterQueue.reduce((a, b) => a + b.duration, 0);
       const mins = Math.floor(totalSec / 60), secs = Math.round(totalSec % 60);
-      sum.textContent = `${chapterQueue.length} Chapters • Total ${mins}m ${secs}s`;
+      sum.textContent = `${chapterQueue.length} Chapters • Est. ${mins}m ${secs}s (+Auto-Extend)`;
       list.innerHTML = chapterQueue.map((ch, idx) => `
         <div class="queue-item">
-          <div><strong>PART ${idx + 1}</strong> &nbsp; ${ch.title} <span style="color:var(--muted);">(${ch.duration}s)</span></div>
+          <div><strong>PART ${idx + 1}</strong> &nbsp; ${ch.title} <span style="color:var(--muted);">(${ch.duration}s base)</span></div>
           <button type="button" class="btn btn-danger" style="padding:4px 9px; font-size:11px;" onclick="removeQueueItem(${idx})">✖ Remove</button>
         </div>
       `).join("");
@@ -1971,14 +2135,14 @@
 
     function collectRequiredAssets(bp) {
       const map = new Map();
-      (bp?.assets || []).forEach(a => { if (a?.id) map.set(a.id, { id: a.id, type: a.type || "image/video", hint: a.hint || "Upload asset", prompt: a.prompt || "" }); });
+      (bp?.assets || []).forEach(a => { if (a?.id) map.set(a.id, { id: a.id, type: a.type || "image/video", hint: a.hint || "Upload asset" }); });
       function scan(list) {
         (list || []).forEach(l => {
           const p = l.props || {};
           if ((l.type === "media" || (l.type === "bg_layer" && p.style === "media")) && p.assetId && !map.has(p.assetId)) {
-            map.set(p.assetId, { id: p.assetId, type: "image/video", hint: p.hint || p.assetId, prompt: p.prompt || "" });
+            map.set(p.assetId, { id: p.assetId, type: "image/video", hint: p.hint || p.assetId });
           }
-          if (l.type === "split_wipe") ["leftAssetId", "rightAssetId"].forEach(k => { if (p[k] && !map.has(p[k])) map.set(p[k], { id: p[k], type: "image/video", hint: k, prompt: "" }); });
+          if (l.type === "split_wipe") ["leftAssetId", "rightAssetId"].forEach(k => { if (p[k] && !map.has(p[k])) map.set(p[k], { id: p[k], type: "image/video", hint: k }); });
           if (l.type === "group") scan(l.children);
         });
       }
@@ -2025,17 +2189,40 @@
 
     function loadCustomVoiceFile(inp) {
       if (!inp.files?.[0]) return;
-      customVoiceFile = inp.files[0]; customVoiceBuffer = null;
-      document.getElementById("custom-voice-status").textContent = `✅ Loaded: ${customVoiceFile.name}`;
+      customVoiceFile = inp.files[0];
+      customVoiceBuffer = null;
+      document.getElementById("custom-voice-status").textContent = `✅ Active Local Voice: ${customVoiceFile.name}`;
+      document.getElementById("btn-clear-voice").style.display = "inline-flex";
+      document.getElementById("proj-voice-source").value = "custom_upload";
     }
+
+    function clearCustomVoiceFile() {
+      customVoiceFile = null;
+      customVoiceBuffer = null;
+      document.getElementById("inp-local-voice").value = "";
+      document.getElementById("custom-voice-status").textContent = "Optional — Overrides TTS with your own voice file";
+      document.getElementById("btn-clear-voice").style.display = "none";
+      document.getElementById("proj-voice-source").value = "local_neural";
+    }
+
     function loadCustomBgmFile(inp) {
       if (!inp.files?.[0]) return;
-      customBgmFile = inp.files[0]; customBgmBuffer = null;
-      document.getElementById("bgm-status").textContent = `✅ Loaded: ${customBgmFile.name}`;
+      customBgmFile = inp.files[0];
+      customBgmBuffer = null;
+      document.getElementById("bgm-status").textContent = `✅ Loaded BGM: ${customBgmFile.name}`;
+      document.getElementById("btn-clear-bgm").style.display = "inline-flex";
+    }
+
+    function clearCustomBgmFile() {
+      customBgmFile = null;
+      customBgmBuffer = null;
+      document.getElementById("inp-local-bgm").value = "";
+      document.getElementById("bgm-status").textContent = "Built-in Dark Documentary Pad Active";
+      document.getElementById("btn-clear-bgm").style.display = "none";
     }
 
     // =========================================================================
-    // 9. LIVE PREVIEW PLAYBACK
+    // 10. LIVE PREVIEW PLAYBACK
     // =========================================================================
     function ensureLiveAudioCtx() {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -2086,7 +2273,7 @@
     function onScrub(val) { stopPlay(); currentTime = parseFloat(val) || 0; firedSfx.clear(); renderFrame(currentTime, false); }
 
     // =========================================================================
-    // 10. HARDWARE WEBCODECS DIRECT MP4 EXPORTER (ZERO LAG • 100% SILENT • 15x FAST)
+    // 11. HARDWARE WEBCODECS H.264 MP4 EXPORTER (AUTO-EXTEND ZERO OVERLAP)
     // =========================================================================
     function cancelExport() {
       exportCancelled = true;
@@ -2147,7 +2334,7 @@
 
       if (typeof VideoEncoder === "undefined" || typeof AudioEncoder === "undefined" || typeof Mp4Muxer === "undefined") {
         errEl.style.display = "block";
-        errEl.textContent = "❌ Your browser does not support WebCodecs Hardware MP4. Please open in latest Chrome.";
+        errEl.textContent = "❌ Your browser does not support WebCodecs H.264 MP4. Please open in latest Chrome.";
         return;
       }
 
@@ -2165,17 +2352,15 @@
       try {
         if (document.fonts && document.fonts.ready) await document.fonts.ready;
 
-        // Build Multi-Chapter Stitch Plan (or Single Blueprint)
         const activeChapters = chapterQueue.length
           ? chapterQueue.map(c => c.data)
           : [blueprint];
 
-        // 1. Fetch all Sarvam AI Bulbul v3 voices in parallel
+        // 1. Fetch all Deep Equalized Local Neural TTS voices in parallel
         await fetchAllChapterVoices(decodeCtx, activeChapters);
         if (exportCancelled) throw new Error("Export cancelled by user.");
 
-      });
-        // Calculate exact stitched timeline (Auto-Extend to prevent ANY voice overlap or word cut)
+        // 2. Calculate exact stitched timeline with Auto-Extend (0% voice overlap & 0% word cut)
         let offset = 0;
         const segments = activeChapters.map((ch, idx) => {
           const baseDur = Number(ch.project?.duration || 30);
@@ -2207,13 +2392,13 @@
         const fps = parseInt(document.getElementById("exp-fps").value, 10) || 30;
         const bitrate = parseInt(document.getElementById("exp-quality").value, 10) || 6500000;
 
-        // 2. Render 100% SILENT 3-Bus Master Audio Offline (Voice + 2.6x Punchy SFX + Auto-Ducked BGM)
-        document.getElementById("status-txt").textContent = "🎛 Mastering 3-Bus Silent Audio (Voice + Punchy SFX + BGM)...";
+        // 3. Render 100% SILENT 3-Bus Master Audio Offline
+        document.getElementById("status-txt").textContent = "🎛 Mastering 3-Bus Silent Audio (Deep Voice + Punchy SFX + Auto-Ducked BGM)...";
         document.getElementById("prog-fill").style.width = "26%";
         const mixedAudio = await renderStitchedAudioOffline({ segments, totalDuration });
         if (exportCancelled) throw new Error("Export cancelled by user.");
 
-        // 3. Setup Hardware MP4 Muxer (YouTube/Insta FastStart Ready)
+        // 4. Setup Hardware H.264 MP4 Muxer
         const muxer = new Mp4Muxer.Muxer({
           target: new Mp4Muxer.ArrayBufferTarget(),
           video: { codec: "avc", width: W, height: H },
@@ -2240,14 +2425,14 @@
           bitrate: 192000
         });
 
-        // 4. Encode Audio Track First (Takes ~0.5s silently!)
+        // 5. Encode AAC Audio Track
         document.getElementById("status-txt").textContent = "🔊 Encoding AAC Studio Audio Track...";
         document.getElementById("prog-fill").style.width = "30%";
         await encodeAudioBufferToAAC(mixedAudio, audioEncoder);
         await audioEncoder.flush();
         if (encoderErr) throw encoderErr;
 
-        // 5. Frame-by-Frame Hardware GPU Video Encoding (0% FPS Drop!)
+        // 6. Frame-by-Frame Hardware GPU H.264 Video Encoding (0% FPS Drop)
         const totalFrames = Math.ceil(totalDuration * fps);
         const frameDurUs = Math.round(1_000_000 / fps);
 
@@ -2257,10 +2442,9 @@
 
           const absT = f / fps;
           const seg = segments.find(s => absT >= s.offset && absT < s.end) || segments[segments.length - 1];
-           const localT = Math.max(0, Math.min((seg.baseDuration || seg.duration) - 0.02, absT - seg.offset));
+          const localT = Math.max(0, Math.min((seg.baseDuration || seg.duration) - 0.02, absT - seg.offset));
 
-
-          // Seamless 0.2s Dip-to-Black Transition between stitched chapters
+          // Seamless 0.22s Dip-to-Black Transition between stitched chapters
           let fadeBlack = 0;
           if (segments.length > 1) {
             if (seg.offset > 0 && localT < 0.22) fadeBlack = 1 - (localT / 0.22);
@@ -2276,7 +2460,6 @@
           videoEncoder.encode(vFrame, { keyFrame: f % (fps * 2) === 0 });
           vFrame.close();
 
-          // Backpressure guard so mobile RAM stays cool even on 10-minute exports
           while (videoEncoder.encodeQueueSize > 8) {
             await new Promise(r => setTimeout(r, 6));
           }
@@ -2286,12 +2469,12 @@
             const elapsedSec = ((performance.now() - startTimeWall) / 1000).toFixed(1);
             document.getElementById("prog-fill").style.width = `${pct}%`;
             document.getElementById("status-txt").textContent =
-              `⚡ Hardware GPU Encoding: ${f}/${totalFrames} frames (${pct}%) • ${elapsedSec}s elapsed`;
+              `⚡ Hardware H.264 Encoding: ${f}/${totalFrames} frames (${pct}%) • ${elapsedSec}s elapsed`;
             await new Promise(r => setTimeout(r, 0));
           }
         }
 
-        document.getElementById("status-txt").textContent = "📦 Finalizing YouTube-Ready MP4...";
+        document.getElementById("status-txt").textContent = "📦 Finalizing YouTube-Ready H.264 MP4...";
         await videoEncoder.flush();
         muxer.finalize();
 
@@ -2299,8 +2482,8 @@
         if (lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
         lastBlobUrl = URL.createObjectURL(mp4Blob);
 
-        const slug = (document.getElementById("proj-title").value.trim() || "MindDecode_v32")
-          .replace(/[^a-zA-Z0-9_-]+/g, "_").slice(0, 40);
+        const slug = (document.getElementById("proj-title").value.trim() || "MindDecode_v33")
+          .replace(/[^a-zA-Z0-9_-]+/g, "_").slice(0, 44);
         const fname = `${slug}.mp4`;
         const mb = (mp4Blob.size / (1024 * 1024)).toFixed(2);
         const tookSec = ((performance.now() - startTimeWall) / 1000).toFixed(1);
@@ -2311,7 +2494,7 @@
 
         document.getElementById("prog-fill").style.width = "100%";
         document.getElementById("status-txt").textContent =
-          `✅ DONE in ${tookSec}s! ${fname} (${mb} MB • ${totalDuration.toFixed(1)}s • 0% FPS Drop • YouTube Ready)`;
+          `✅ DONE in ${tookSec}s! ${fname} (${mb} MB • ${totalDuration.toFixed(1)}s • 0% Overlap • YouTube Ready)`;
         document.getElementById("export-result").innerHTML = `
           <a class="btn btn-export" style="margin-top:10px;" href="${lastBlobUrl}" download="${fname}">⬇ Download MP4 Again (${mb} MB)</a>
           <video src="${lastBlobUrl}" controls playsinline></video>
@@ -2330,7 +2513,7 @@
     }
 
     // =========================================================================
-    // 11. JSON PARSER, HEALTH CHECK & SIGNATURE DEMO
+    // 12. JSON PARSER, HEALTH CHECK & v33 SIGNATURE SHOWCASE DEMO
     // =========================================================================
     function applyJsonFromEditor() {
       const err = document.getElementById("json-err");
@@ -2361,43 +2544,44 @@
 
     async function checkServerHealth() {
       const hasWC = typeof VideoEncoder !== "undefined" && typeof AudioEncoder !== "undefined" && typeof Mp4Muxer !== "undefined";
-      document.getElementById("gpu-badge").textContent = hasWC ? "Hardware WebCodecs ON" : "WebCodecs Missing";
-      document.getElementById("export-mode-pill").textContent = hasWC ? "WebCodecs H.264 Ready (15x Fast)" : "Use Latest Chrome";
+      document.getElementById("gpu-badge").textContent = hasWC ? "Hardware H.264 ON" : "WebCodecs Missing";
+      document.getElementById("export-mode-pill").textContent = hasWC ? "WebCodecs H.264 Ready (Zero Lag)" : "Use Latest Chrome";
 
       try {
         const r = await fetch("/api/health");
         const d = await r.json();
-        serverEnvFlags.sarvam = Boolean(d.sarvam_env_ready);
-        refreshVaultBadge();
-        document.getElementById("sys-status").textContent = d.ok ? `Voice Server Ready (${d.engine || "v31.3"})` : "Server Offline";
+        document.getElementById("sys-status").textContent = d.ok ? `Local Neural TTS (${d.engine || "v33"})` : "Server Offline";
       } catch {
         document.getElementById("sys-status").textContent = "Offline Mode";
       }
     }
 
     const DEMO_BLUEPRINT = {
-      project: { title: "MindDecode_v32_QuickTest", width: 1280, height: 720, fps: 30, duration: 10.0, background: "#070910", vignette: true, filmGrain: true, hudFrame: true },
+      project: { title: "MindDecode_v33_Showcase", width: 1280, height: 720, fps: 30, duration: 12.0, background: "#070910", vignette: true, filmGrain: true, hudFrame: true },
       assets: [],
-      camera: { x: [{ t: 0, v: 0 }, { t: 4.8, v: 0 }, { t: 5.3, v: 1280, ease: "easeInOutExpo" }, { t: 10, v: 1280 }], y: [{ t: 0, v: 0 }], zoom: [{ t: 0, v: 1 }, { t: 9.8, v: 1.05 }] },
+      camera: { x: [{ t: 0, v: 0 }, { t: 5.8, v: 0 }, { t: 6.4, v: 1280, ease: "easeInOutExpo" }, { t: 12.0, v: 1280 }], y: [{ t: 0, v: 0 }], zoom: [{ t: 0, v: 1 }, { t: 11.6, v: 1.05 }] },
       voiceover: [
-        { t: 0.25, speaker: "aditya", emotion: "documentary", text: "नेक्सोरा वर्ज़न बत्तीस अब हार्डवेयर जीपीयू से पंद्रह गुना तेज़ रेंडर करता है।" },
-        { t: 5.4, speaker: "aditya", emotion: "urgent", text: "ज़ीरो एफपीएस ड्रॉप, पंची साउंड इफेक्ट्स, और डायरेक्ट यूट्यूब एमपीफोर!" }
+        { t: 0.25, speaker: "hi_male_deep", emotion: "documentary", text: "नेक्सोरा वर्ज़न तेतीस अब बिना किसी एपीआई की के डीप ह्यूमन वॉइस देता है।" },
+        { t: 6.6, speaker: "hi_male_deep", emotion: "urgent", text: "ज़िरो ओवरलैप, पंची साउंड इफेक्ट्स, और हार्डवेयर एच-टू-सिक्स-फोर एमपीफोर!" }
       ],
       sfx: [
-        { t: 0.2, type: "bass_drop" },
+        { t: 0.2, type: "braam" },
         { t: 2.2, type: "pop" },
-        { t: 4.9, type: "whip" },
-        { t: 5.5, type: "hit" },
-        { t: 8.2, type: "chime" }
+        { t: 5.9, type: "whip" },
+        { t: 6.6, type: "hit" },
+        { t: 9.8, type: "chime" }
       ],
       layers: [
-        { id: "bg1", type: "bg_layer", start: 0, end: 5.5, zIndex: -10, screenSpace: true, props: { style: "studio_3d", baseColor: "#070B16", accentColor: "#E5B94C", accentColor2: "#3B82F6", watermark: "v32" } },
-        { id: "bg2", type: "bg_layer", start: 4.8, end: 10.0, zIndex: -9, screenSpace: true, keyframes: { opacity: [{ t: 0, v: 0 }, { t: 0.6, v: 1 }] }, props: { style: "studio_3d", baseColor: "#061512", accentColor: "#10B981", accentColor2: "#E5B94C", watermark: "15X" } },
-        { id: "s1_k", type: "kinetic_text", start: 0.25, end: 5.0, zIndex: 7, keyframes: { x: 640, y: 360 }, props: { text: "NEXORA v32 Hardware GPU Engine — 15x Faster Render!", highlights: ["v32", "15x", "Faster"], highlightColor: "#E5B94C", serifHighlights: true, underlineHighlights: true, size: 54, step: 0.28, maxWidth: 960 } },
-        { id: "s2_g", type: "group", start: 5.3, end: 10.0, zIndex: 7, keyframes: { x: 1920, y: 360 }, children: [
-          { id: "s2_c", type: "card", start: 0, end: 5, zIndex: 1, props: { w: 720, h: 250, radius: 18, topAccent: "#10B981", badge: "● ZERO FPS DROP · SILENT RENDER", shimmer: true } },
-          { id: "s2_t", type: "text", start: 0.1, end: 5, zIndex: 2, keyframes: { x: 0, y: 12 }, props: { text: "Punchy SFX + Direct YouTube MP4", size: 40, weight: 700, serif: true, color: "#F4F4F6" } }
-        ]}
+        { id: "bg1", type: "bg_layer", start: 0, end: 6.5, zIndex: -10, screenSpace: true, props: { style: "studio_3d", watermark: "v33" } },
+        { id: "bg2", type: "bg_layer", start: 5.8, end: 12.0, zIndex: -9, screenSpace: true, keyframes: { opacity: [{ t: 0, v: 0 }, { t: 0.6, v: 1 }] }, props: { style: "studio_3d", baseColor: "#061512", accentColor: "#10B981", accentColor2: "#E5B94C", watermark: "H.264" } },
+        { id: "s1_k", type: "kinetic_text", start: 0.25, end: 5.9, zIndex: 7, keyframes: { x: 640, y: 245 }, props: { text: "NEXORA v33 — Deep Equalized Local Neural Voice!", highlights: ["v33", "Deep", "Neural"], highlightColor: "#E5B94C", serifHighlights: true, underlineHighlights: true, size: 48, step: 0.28, maxWidth: 960 } },
+        { id: "s1_tl", type: "timeline_bar", start: 1.4, end: 5.9, zIndex: 7, keyframes: { x: 640, y: 475, progress: [{ t: 0, v: 0 }, { t: 2.8, v: 1, ease: "easeOutQuart" }] }, props: { w: 780, color: "#E5B94C", nodes: [{ year: "STEP 1", label: "Local Neural TTS" }, { year: "STEP 2", label: "5-Band Studio EQ" }, { year: "STEP 3", label: "H.264 GPU MP4" }] } },
+        { id: "s2_g", type: "group", start: 6.4, end: 12.0, zIndex: 7, keyframes: { x: 1750, y: 360 }, children: [
+          { id: "s2_c", type: "card", start: 0, end: 6, zIndex: 1, props: { w: 620, h: 270, radius: 18, topAccent: "#10B981", badge: "● ZERO OVERLAP · SILENT RENDER", shimmer: true } },
+          { id: "s2_t", type: "text", start: 0.1, end: 6, zIndex: 2, keyframes: { x: 0, y: 14 }, props: { text: "Hardware H.264 MP4 Ready", size: 38, weight: 700, serif: true, color: "#F4F4F6" } }
+        ]},
+        { id: "s2_ring", type: "stat_ring", start: 6.6, end: 12.0, zIndex: 8, keyframes: { x: 2260, y: 360, progress: [{ t: 0, v: 0 }, { t: 1.6, v: 1 }] }, props: { r: 96, percent: 1.0, labelValue: "100%", sub: "ZERO LAG", color: "#10B981" } },
+        { id: "s2_pin", type: "callout_pin", start: 7.4, end: 12.0, zIndex: 9, keyframes: { x: 2050, y: 245, progress: [{ t: 0, v: 0 }, { t: 0.9, v: 1 }] }, props: { dx: 70, dy: -65, text: "AUTO-EXTEND SYNC", color: "#E5B94C" } }
       ]
     };
 
@@ -2406,7 +2590,7 @@
       applyJsonFromEditor();
     }
 
-    loadApiVault();
+    loadVoicePrefs();
     checkServerHealth();
     loadDefaultDemo();
     if (document.fonts && document.fonts.ready) {
