@@ -18,7 +18,7 @@ except ImportError:
     HAS_EDGE_TTS = False
 
 # ==============================================================================
-# NEXORA MOTION STUDIO PRO v31.2 — ZERO SILENT FALLBACK & AUTO-SYNC ENGINE
+# NEXORA MOTION STUDIO PRO v31.3 — SARVAM BULBUL v3 & ZERO SILENT FALLBACK
 # ==============================================================================
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__)
@@ -91,16 +91,21 @@ def synthesize_sarvam_tts(
     dst_wav: str,
     work_dir: str,
 ) -> None:
+    # Map old v2 / generic speaker names to bulbul:v3 speakers
     sp_map = {
-        "narrator": "abhilash",
-        "male": "abhilash",
-        "deep_male": "karun",
-        "calm_male": "hitesh",
-        "female": "anushka",
-        "soft_female": "vidya",
+        "narrator": "aditya",
+        "male": "aditya",
+        "abhilash": "aditya",
+        "deep_male": "shubh",
+        "karun": "shubh",
+        "calm_male": "rahul",
+        "hitesh": "rahul",
+        "female": "priya",
+        "anushka": "priya",
+        "soft_female": "ritu",
+        "vidya": "ritu",
     }
-    valid_speakers = ("abhilash", "karun", "hitesh", "anushka", "manisha", "vidya", "arya")
-    sarvam_speaker = speaker if speaker in valid_speakers else sp_map.get(speaker, "abhilash")
+    sarvam_speaker = sp_map.get(speaker, speaker or "aditya")
 
     pace = 1.04
     if emotion == "urgent":
@@ -121,14 +126,18 @@ def synthesize_sarvam_tts(
             "inputs": [ch],
             "target_language_code": "hi-IN",
             "speaker": sarvam_speaker,
-            "model": "bulbul:v2",
+            "model": "bulbul:v3",
             "pace": pace,
-            "pitch": 0.0,
-            "loudness": 1.2,
             "speech_sample_rate": 22050,
             "enable_preprocessing": True,
         }
         resp = requests.post(SARVAM_TTS_URL, headers=headers, json=payload, timeout=30)
+
+        # Safe fallback: if a specific speaker name is rejected by v3, retry with default v3 speaker
+        if resp.status_code == 400 and "speaker" in resp.text.lower():
+            payload.pop("speaker", None)
+            resp = requests.post(SARVAM_TTS_URL, headers=headers, json=payload, timeout=30)
+
         if resp.status_code != 200:
             raise RuntimeError(f"Sarvam AI HTTP {resp.status_code}: {resp.text[:220]}")
 
@@ -162,7 +171,7 @@ def synthesize_sarvam_tts(
 def synthesize_edge_tts(text: str, speaker: str, emotion: str, dst_mp3: str) -> None:
     if not HAS_EDGE_TTS:
         raise RuntimeError("edge-tts is not installed.")
-    voice = "hi-IN-SwaraNeural" if speaker in ("female", "anushka", "vidya") else "hi-IN-MadhurNeural"
+    voice = "hi-IN-SwaraNeural" if speaker in ("female", "anushka", "vidya", "priya", "ritu") else "hi-IN-MadhurNeural"
     rate = "+5%" if emotion == "urgent" else "+2%"
 
     last_err = None
@@ -238,7 +247,7 @@ def index():
 def api_health():
     return jsonify({
         "ok": True,
-        "engine": "NEXORA_V31.2_STRICT",
+        "engine": "NEXORA_V31.3_BULBUL_V3",
         "ffmpeg": HAS_FFMPEG,
         "sarvam_env_ready": bool(normalize_sarvam_key(os.environ.get("SARVAM_API_KEY", ""))),
         "hf_env_ready": bool(os.environ.get("HF_TOKEN", "").strip()),
@@ -253,7 +262,7 @@ def api_tts():
     if not text:
         return jsonify({"ok": False, "error": "Empty text provided."}), 400
 
-    speaker = str(data.get("speaker", "abhilash")).lower().strip()
+    speaker = str(data.get("speaker", "aditya")).lower().strip()
     voice_mode = str(data.get("voice_mode", "sarvam_pro")).lower().strip()
     emotion = str(data.get("emotion", "documentary")).lower().strip()
 
@@ -264,7 +273,7 @@ def api_tts():
         or os.environ.get("SARVAM_API_KEY", "")
     )
 
-    is_female = speaker in ("female", "anushka", "manisha", "vidya", "arya")
+    is_female = speaker in ("female", "anushka", "manisha", "vidya", "arya", "priya", "ritu")
     work_dir = tempfile.mkdtemp(prefix="nx_v31_tts_")
 
     try:
@@ -282,7 +291,7 @@ def api_tts():
                 }), 400
             try:
                 synthesize_sarvam_tts(text, sarvam_key, speaker, emotion, raw_audio, work_dir)
-                used_engine = "sarvam_bulbul_v2"
+                used_engine = "sarvam_bulbul_v3"
             except Exception as sv_err:
                 return jsonify({
                     "ok": False,
