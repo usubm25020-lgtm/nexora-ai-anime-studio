@@ -6,7 +6,7 @@ import shutil
 import asyncio
 import tempfile
 import subprocess
-from typing import Tuple, List
+from typing import List
 
 import requests
 from flask import Flask, request, jsonify, send_file, after_this_request
@@ -18,11 +18,11 @@ except ImportError:
     HAS_EDGE_TTS = False
 
 # ==============================================================================
-# NEXORA MOTION STUDIO PRO v31.0 — MINDDECODE EDITORIAL & SARVAM AI ENGINE
+# NEXORA MOTION STUDIO PRO v31.2 — ZERO SILENT FALLBACK & AUTO-SYNC ENGINE
 # ==============================================================================
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__)
-app.config["MAX_CONTENT_LENGTH"] = 250 * 1024 * 1024  # 250MB for MP4 fix
+app.config["MAX_CONTENT_LENGTH"] = 250 * 1024 * 1024
 
 HAS_FFMPEG = shutil.which("ffmpeg") is not None
 HAS_FFPROBE = shutil.which("ffprobe") is not None
@@ -48,6 +48,14 @@ def probe_duration(path: str) -> float:
         return 0.0
 
 
+def normalize_sarvam_key(raw: str) -> str:
+    k = str(raw or "").strip()
+    # Auto-fix phone keyboard auto-capitalization (Sk_ -> sk_)
+    if k.startswith("Sk_") or k.startswith("SK_"):
+        k = "sk_" + k[3:]
+    return k
+
+
 def sanitize_text(raw: str) -> str:
     txt = str(raw or "")
     txt = txt.replace("—", ", ").replace("–", ", ").replace("…", "...")
@@ -57,7 +65,6 @@ def sanitize_text(raw: str) -> str:
 
 
 def chunk_text(text: str, max_len: int = 440) -> List[str]:
-    """Splits long narration cleanly at punctuation so Sarvam AI never truncates."""
     if len(text) <= max_len:
         return [text]
     parts = re.split(r"(?<=[।.!?])\s+", text)
@@ -84,7 +91,6 @@ def synthesize_sarvam_tts(
     dst_wav: str,
     work_dir: str,
 ) -> None:
-    """Calls Sarvam AI Bulbul v2 for crisp Indian Hindi/Hinglish documentary voice."""
     sp_map = {
         "narrator": "abhilash",
         "male": "abhilash",
@@ -93,21 +99,20 @@ def synthesize_sarvam_tts(
         "female": "anushka",
         "soft_female": "vidya",
     }
-    sarvam_speaker = speaker if speaker in (
-        "abhilash", "karun", "hitesh", "anushka", "manisha", "vidya", "arya"
-    ) else sp_map.get(speaker, "abhilash")
+    valid_speakers = ("abhilash", "karun", "hitesh", "anushka", "manisha", "vidya", "arya")
+    sarvam_speaker = speaker if speaker in valid_speakers else sp_map.get(speaker, "abhilash")
 
-    pace = 1.02
+    pace = 1.04
     if emotion == "urgent":
-        pace = 1.07
+        pace = 1.09
     elif emotion in ("calm", "whisper", "sad"):
-        pace = 0.96
+        pace = 0.98
 
     chunks = chunk_text(text, 440)
     wav_parts = []
 
     headers = {
-        "api-subscription-key": api_key.strip(),
+        "api-subscription-key": normalize_sarvam_key(api_key),
         "Content-Type": "application/json",
     }
 
@@ -119,13 +124,13 @@ def synthesize_sarvam_tts(
             "model": "bulbul:v2",
             "pace": pace,
             "pitch": 0.0,
-            "loudness": 1.25,
+            "loudness": 1.2,
             "speech_sample_rate": 22050,
             "enable_preprocessing": True,
         }
         resp = requests.post(SARVAM_TTS_URL, headers=headers, json=payload, timeout=30)
         if resp.status_code != 200:
-            raise RuntimeError(f"Sarvam AI HTTP {resp.status_code}: {resp.text[:180]}")
+            raise RuntimeError(f"Sarvam AI HTTP {resp.status_code}: {resp.text[:220]}")
 
         body = resp.json()
         audios = body.get("audios") or []
@@ -158,7 +163,7 @@ def synthesize_edge_tts(text: str, speaker: str, emotion: str, dst_mp3: str) -> 
     if not HAS_EDGE_TTS:
         raise RuntimeError("edge-tts is not installed.")
     voice = "hi-IN-SwaraNeural" if speaker in ("female", "anushka", "vidya") else "hi-IN-MadhurNeural"
-    rate = "+4%" if emotion == "urgent" else "+1%"
+    rate = "+5%" if emotion == "urgent" else "+2%"
 
     last_err = None
     for attempt in range(3):
@@ -181,29 +186,23 @@ def synthesize_edge_tts(text: str, speaker: str, emotion: str, dst_mp3: str) -> 
             last_err = exc
             time.sleep(0.4 * (attempt + 1))
 
-    raise RuntimeError(f"Preview voice timeout ({last_err})")
+    raise RuntimeError(f"Default TTS timeout ({last_err})")
 
 
 def master_editorial_voice(raw_audio: str, out_mp3: str, is_female: bool) -> None:
-    """
-    Zero-cutoff studio mastering:
-    - NO aggressive end-trimming (prevents last-word clipping!)
-    - Adds 0.25s clean tail pad for smooth breathing
-    - Warm documentary EQ + Broadcast -14 LUFS loudness
-    """
     if not HAS_FFMPEG:
         shutil.copyfile(raw_audio, out_mp3)
         return
 
-    bass = "3.0" if not is_female else "1.5"
+    bass = "2.8" if not is_female else "1.4"
     chain = (
         "highpass=f=65,"
         f"equalizer=f=120:t=q:w=1.2:g={bass},"
-        "equalizer=f=300:t=q:w=1.3:g=-2.2,"
-        "equalizer=f=3400:t=q:w=1.2:g=2.4,"
-        "acompressor=threshold=0.14:ratio=2.6:attack=6:release=110:makeup=1.5,"
+        "equalizer=f=300:t=q:w=1.3:g=-2.0,"
+        "equalizer=f=3400:t=q:w=1.2:g=2.2,"
+        "acompressor=threshold=0.14:ratio=2.5:attack=6:release=110:makeup=1.4,"
         "loudnorm=I=-14:TP=-1.5:LRA=9,"
-        "apad=pad_dur=0.25"
+        "apad=pad_dur=0.35"
     )
     res = subprocess.run(
         [
@@ -217,11 +216,10 @@ def master_editorial_voice(raw_audio: str, out_mp3: str, is_female: bool) -> Non
     if res.returncode == 0 and os.path.exists(out_mp3) and os.path.getsize(out_mp3) > 500:
         return
 
-    # Safe fallback without loudnorm
     fb = subprocess.run(
         [
             "ffmpeg", "-y", "-i", raw_audio,
-            "-af", "highpass=f=65,apad=pad_dur=0.25",
+            "-af", "highpass=f=65,apad=pad_dur=0.35",
             "-ar", "44100", "-ac", "2", "-b:a", "192k",
             out_mp3,
         ],
@@ -240,9 +238,9 @@ def index():
 def api_health():
     return jsonify({
         "ok": True,
-        "engine": "NEXORA_V31_EDITORIAL",
+        "engine": "NEXORA_V31.2_STRICT",
         "ffmpeg": HAS_FFMPEG,
-        "sarvam_env_ready": bool(os.environ.get("SARVAM_API_KEY", "").strip()),
+        "sarvam_env_ready": bool(normalize_sarvam_key(os.environ.get("SARVAM_API_KEY", ""))),
         "hf_env_ready": bool(os.environ.get("HF_TOKEN", "").strip()),
         "edge_preview": HAS_EDGE_TTS,
     })
@@ -253,22 +251,17 @@ def api_tts():
     data = request.get_json(silent=True) or {}
     text = sanitize_text(data.get("text", ""))
     if not text:
-        return jsonify({"error": "Empty text provided."}), 400
+        return jsonify({"ok": False, "error": "Empty text provided."}), 400
 
     speaker = str(data.get("speaker", "abhilash")).lower().strip()
     voice_mode = str(data.get("voice_mode", "sarvam_pro")).lower().strip()
     emotion = str(data.get("emotion", "documentary")).lower().strip()
 
-    # Priority: Render Environment Variable -> User-saved key from Studio UI
-    sarvam_key = (
-        os.environ.get("SARVAM_API_KEY", "").strip()
-        or str(request.headers.get("X-Sarvam-Key", "")).strip()
-        or str(data.get("sarvam_key", "")).strip()
-    )
-    hf_token = (
-        os.environ.get("HF_TOKEN", "").strip()
-        or str(request.headers.get("X-HF-Token", "")).strip()
-        or str(data.get("hf_token", "")).strip()
+    # Priority: User's Voice Vault Key -> Render Environment Variable
+    sarvam_key = normalize_sarvam_key(
+        request.headers.get("X-Sarvam-Key", "")
+        or data.get("sarvam_key", "")
+        or os.environ.get("SARVAM_API_KEY", "")
     )
 
     is_female = speaker in ("female", "anushka", "manisha", "vidya", "arya")
@@ -279,27 +272,31 @@ def api_tts():
         master_mp3 = os.path.join(work_dir, "master.mp3")
         used_engine = "unknown"
 
-        # SMART AUTO-SWITCHER & ENGINE ROUTING
+        # STRICT MODE: NEVER silently fall back to edge-tts!
         if voice_mode in ("sarvam_pro", "auto_switcher"):
-            # (Hook ready for HF Voice Cloning tomorrow morning; auto-falls back to Sarvam AI)
-            if sarvam_key:
-                try:
-                    synthesize_sarvam_tts(text, sarvam_key, speaker, emotion, raw_audio, work_dir)
-                    used_engine = "sarvam_bulbul_v2"
-                except Exception as sv_err:
-                    # Auto fallback to free preview if Sarvam credit runs out or fails
-                    raw_audio = os.path.join(work_dir, "raw_edge.mp3")
-                    synthesize_edge_tts(text, speaker, emotion, raw_audio)
-                    used_engine = f"edge_fallback ({str(sv_err)[:50]})"
-            else:
-                raw_audio = os.path.join(work_dir, "raw_edge.mp3")
-                synthesize_edge_tts(text, speaker, emotion, raw_audio)
-                used_engine = "edge_preview (add SARVAM_API_KEY for Pro)"
-        else:
-            # Free Preview Mode (saves Sarvam credits while testing visuals!)
+            if not sarvam_key:
+                return jsonify({
+                    "ok": False,
+                    "needs_fallback_approval": True,
+                    "error": "Sarvam AI API Key pawa jayni! VOICE VAULT-e key save koro ba Render Environment-e SARVAM_API_KEY dao."
+                }), 400
+            try:
+                synthesize_sarvam_tts(text, sarvam_key, speaker, emotion, raw_audio, work_dir)
+                used_engine = "sarvam_bulbul_v2"
+            except Exception as sv_err:
+                return jsonify({
+                    "ok": False,
+                    "needs_fallback_approval": True,
+                    "error": str(sv_err)
+                }), 502
+
+        elif voice_mode in ("edge_approved", "edge_preview"):
+            # Only runs if user explicitly approved last-resort fallback OR chose Free Preview
             raw_audio = os.path.join(work_dir, "raw_edge.mp3")
             synthesize_edge_tts(text, speaker, emotion, raw_audio)
-            used_engine = "edge_free_preview"
+            used_engine = "edge_tts_approved" if voice_mode == "edge_approved" else "edge_free_preview"
+        else:
+            return jsonify({"ok": False, "error": f"Unknown voice_mode: {voice_mode}"}), 400
 
         master_editorial_voice(raw_audio, master_mp3, is_female)
 
@@ -318,7 +315,7 @@ def api_tts():
             "mime": "audio/mpeg",
         })
     except Exception as exc:
-        return jsonify({"error": str(exc)}), 500
+        return jsonify({"ok": False, "error": str(exc)}), 500
     finally:
         shutil.rmtree(work_dir, ignore_errors=True)
 
