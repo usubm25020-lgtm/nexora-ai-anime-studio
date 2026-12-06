@@ -1,6 +1,4 @@
 flask
-gunicorn
-numpy
-Pillow
+flask-cors
 edge-tts
-requests
+gunicorn
