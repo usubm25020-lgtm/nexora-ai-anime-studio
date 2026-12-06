@@ -1,63 +1,105 @@
+
+"""
+NEXORA STUDIO — Production Flask + Edge-TTS Backend
+Ready for Render deployment:
+    gunicorn app:app --bind 0.0.0.0:$PORT --timeout 120
+"""
+
 import asyncio
+import base64
 import io
-import os
-from flask import Flask, request, send_file, jsonify, send_from_directory
+import logging
+from flask import Flask, Response, jsonify, request
 from flask_cors import CORS
 import edge_tts
 
-app = Flask(__name__, static_folder=".")
+# Configure logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("nexora-tts")
+
+app = Flask(__name__)
 CORS(app, resources={r"/*": {"origins": "*"}})
 
+ALLOWED_VOICES = {
+    "hi-IN-MadhurNeural",
+    "hi-IN-SwaraNeural",
+    "en-IN-PrabhatNeural",
+    "en-IN-NeerjaNeural",
+}
+DEFAULT_VOICE = "hi-IN-MadhurNeural"
 
-@app.route("/")
-def serve_index():
-    if os.path.exists("index.html"):
-        return send_from_directory(".", "index.html")
-    return jsonify({"status": "ok", "service": "NEXORA Render TTS Backend"})
+
+async def synthesize_mp3_bytes(text: str, voice: str, rate: str = "+0%", pitch: str = "+0Hz") -> bytes:
+    """Stream neural TTS audio from edge-tts directly into an in-memory buffer."""
+    communicate = edge_tts.Communicate(text=text, voice=voice, rate=rate, pitch=pitch)
+    buffer = io.BytesIO()
+    async for chunk in communicate.stream():
+        if chunk.get("type") == "audio" and chunk.get("data"):
+            buffer.write(chunk["data"])
+    audio_bytes = buffer.getvalue()
+    if not audio_bytes:
+        raise RuntimeError("Edge-TTS returned an empty audio stream.")
+    return audio_bytes
 
 
-@app.route("/health")
-def health():
-    return jsonify({"status": "healthy"})
+@app.route("/", methods=["GET"])
+@app.route("/health", methods=["GET"])
+def health_check():
+    """Health check endpoint for Render monitoring."""
+    return jsonify({
+        "status": "ok",
+        "service": "NEXORA STUDIO Neural TTS Engine",
+        "voices": sorted(ALLOWED_VOICES),
+    }), 200
 
 
 @app.route("/api/tts", methods=["POST", "OPTIONS"])
-def generate_tts():
+def api_tts():
+    """
+    Synthesize Hinglish / Hindi / Indian-English speech via Edge-TTS.
+    Returns raw `audio/mpeg` binary by default, or Base64 JSON if `format == "json"`.
+    """
     if request.method == "OPTIONS":
         return ("", 204)
 
-    data = request.get_json(silent=True) or {}
-    text = (data.get("text") or "").strip()
-    voice = (data.get("voice") or "hi-IN-MadhurNeural").strip()
-    rate = (data.get("rate") or "-6%").strip()
-
-    if not text:
-        return jsonify({"error": "Text is required"}), 400
-
-    async def _synthesize():
-        communicate = edge_tts.Communicate(text=text, voice=voice, rate=rate)
-        audio_buffer = io.BytesIO()
-        async for chunk in communicate.stream():
-            if chunk["type"] == "audio":
-                audio_buffer.write(chunk["data"])
-        audio_buffer.seek(0)
-        return audio_buffer
-
     try:
-        mp3_stream = asyncio.run(_synthesize())
-        if mp3_stream.getbuffer().nbytes < 256:
-            return jsonify({"error": "Generated audio was empty"}), 500
+        data = request.get_json(silent=True) or {}
+        text = str(data.get("text", "")).strip()
+        voice = str(data.get("voice", DEFAULT_VOICE)).strip() or DEFAULT_VOICE
+        rate = str(data.get("rate", "+0%")).strip() or "+0%"
+        pitch = str(data.get("pitch", "+0Hz")).strip() or "+0Hz"
+        out_format = str(data.get("format", "binary")).strip().lower()
 
-        return send_file(
-            mp3_stream,
+        if not text:
+            return jsonify({"error": "Missing required 'text' field."}), 400
+        if len(text) > 5000:
+            return jsonify({"error": "Text exceeds maximum length of 5000 characters."}), 400
+        if voice not in ALLOWED_VOICES:
+            logger.warning("Requested unsupported voice '%s'; falling back to '%s'", voice, DEFAULT_VOICE)
+            voice = DEFAULT_VOICE
+
+        audio_bytes = asyncio.run(synthesize_mp3_bytes(text=text, voice=voice, rate=rate, pitch=pitch))
+
+        if out_format == "json":
+            return jsonify({
+                "voice": voice,
+                "mime": "audio/mpeg",
+                "audio_base64": base64.b64encode(audio_bytes).decode("ascii"),
+            }), 200
+
+        return Response(
+            audio_bytes,
+            status=200,
             mimetype="audio/mpeg",
-            as_attachment=False,
-            download_name="voice.mp3"
+            headers={
+                "Content-Disposition": 'inline; filename="nexora-voiceover.mp3"',
+                "Cache-Control": "no-store",
+            },
         )
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
+    except Exception as exc:
+        logger.exception("TTS synthesis failed")
+        return jsonify({"error": f"TTS synthesis failed: {str(exc)}"}), 500
 
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port)
+    app.run(host="0.0.0.0", port=5000, debug=False)
