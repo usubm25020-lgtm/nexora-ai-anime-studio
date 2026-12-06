@@ -3,33 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NEXORA STUDIO v33 — Local Neural Deep Voice &amp; WebCodecs H.264 Engine</title>
+  <title>NEXORA ROMANCE v1.0 — Hinglish Midnight Love Story &amp; Render Voice Cinema Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
   <style>
     :root {
-      --bg: #07080c;
-      --surface: #0e1017;
-      --surface-2: #141823;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(229, 185, 76, 0.36);
-      --gold: #e5b94c;
-      --gold-soft: rgba(229, 185, 76, 0.14);
-      --crimson: #e11d48;
+      --bg: #07040a;
+      --surface: #100914;
+      --surface-2: #190f20;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(244, 63, 94, 0.42);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+      --gold: #f59e0b;
+      --violet: #a855f7;
       --emerald: #10b981;
-      --cyan: #38bdf8;
-      --text: #f4f4f6;
-      --muted: #8b92a5;
+      --text: #f8fafc;
+      --muted: #94a3b8;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background:
-        radial-gradient(circle at 12% 0%, rgba(229, 185, 76, 0.08), transparent 42%),
-        radial-gradient(circle at 88% 8%, rgba(56, 189, 248, 0.05), transparent 38%),
+        radial-gradient(circle at 16% 0%, rgba(244, 63, 94, 0.13), transparent 44%),
+        radial-gradient(circle at 86% 8%, rgba(168, 85, 247, 0.10), transparent 42%),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
@@ -43,61 +43,60 @@
     .topbar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
       padding: 14px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
     }
     .brand { display: flex; align-items: center; gap: 11px; }
     .brand-mark {
-      width: 11px; height: 11px; border-radius: 50%; background: var(--gold);
-      box-shadow: 0 0 14px rgba(229, 185, 76, 0.75);
+      width: 11px; height: 11px; border-radius: 50%; background: var(--rose);
+      box-shadow: 0 0 18px rgba(244, 63, 94, 0.9);
     }
-    .brand h1 { font-size: 15px; font-weight: 800; letter-spacing: 0.6px; color: var(--text); }
-    .brand h1 em { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-weight: 600; color: var(--gold); }
+    .brand h1 { font-size: 15px; font-weight: 800; letter-spacing: 0.5px; color: var(--text); }
+    .brand h1 em { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-weight: 600; color: #fda4af; }
 
     .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .pill {
       font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 600;
-      padding: 5px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border); color: #cbd5e1;
+      padding: 5px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border); color: #e2e8f0;
     }
-    .pill.gold { border-color: var(--border-strong); color: var(--gold); background: var(--gold-soft); }
-    .pill.green { border-color: rgba(16, 185, 129, 0.38); color: #6ee7b7; background: rgba(16, 185, 129, 0.09); }
+    .pill.rose { border-color: var(--border-strong); color: #fda4af; background: var(--rose-soft); }
+    .pill.green { border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; background: rgba(16, 185, 129, 0.10); }
 
     .card-box {
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
-      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.42);
     }
     .stage-wrap {
-      position: relative; width: 100%; background: #030407; border-radius: 10px;
+      position: relative; width: 100%; background: #040206; border-radius: 10px;
       overflow: hidden; border: 1px solid var(--border); display: flex; justify-content: center; align-items: center;
     }
     #stage { width: 100%; max-height: 62vh; height: auto; display: block; object-fit: contain; }
 
     .transport { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
     .scrubber-wrap { flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 4px; }
-    input[type="range"] { width: 100%; accent-color: var(--gold); cursor: pointer; }
+    input[type="range"] { width: 100%; accent-color: var(--rose); cursor: pointer; }
     .meta-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); font-family: "JetBrains Mono", monospace; }
-    .voice-meter { width: 72px; height: 5px; background: rgba(255, 255, 255, 0.08); border-radius: 99px; overflow: hidden; display: inline-block; vertical-align: middle; margin-left: 6px; }
-    #voice-meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--emerald)); transition: width 0.05s linear; }
+    .audio-meter { width: 76px; height: 5px; background: rgba(255, 255, 255, 0.08); border-radius: 99px; overflow: hidden; display: inline-block; vertical-align: middle; margin-left: 6px; }
+    #audio-meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--rose), var(--gold)); transition: width 0.05s linear; }
 
     .sec-head {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
       margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
     }
-    .sec-head h2 { font-size: 13px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: #e2e8f0; display: flex; align-items: center; gap: 8px; }
+    .sec-head h2 { font-size: 13px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: #f1f5f9; display: flex; align-items: center; gap: 8px; }
     .step-tag {
-      background: var(--gold-soft); border: 1px solid var(--border-strong); color: var(--gold);
+      background: var(--rose-soft); border: 1px solid var(--border-strong); color: #fda4af;
       font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
     }
 
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 10px; margin-bottom: 12px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-bottom: 10px; }
     .field label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.45px; }
-    .field input, .field select, textarea {
-      width: 100%; background: #080a0f; border: 1px solid var(--border); color: var(--text);
+    .field input, .field select, textarea, input[type="text"] {
+      width: 100%; background: #08040c; border: 1px solid var(--border); color: var(--text);
       padding: 9px 11px; border-radius: 9px; font-family: inherit; font-size: 13px; outline: none; transition: border-color 0.2s;
     }
-    .field input:focus, .field select:focus, textarea:focus { border-color: var(--gold); }
-    #json-editor { min-height: 205px; font-family: "JetBrains Mono", monospace; font-size: 12px; line-height: 1.55; resize: vertical; color: #e2e8f0; }
+    .field input:focus, .field select:focus, textarea:focus, input[type="text"]:focus { border-color: var(--rose); }
+    #json-editor { min-height: 205px; font-family: "JetBrains Mono", monospace; font-size: 12px; line-height: 1.55; resize: vertical; color: #f1f5f9; }
 
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .btn {
@@ -109,21 +108,20 @@
     .btn:hover { border-color: rgba(255, 255, 255, 0.24); }
     .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.42; cursor: not-allowed; }
-    .btn-gold { background: var(--gold); border-color: var(--gold); color: #08090d; font-weight: 800; }
-    .btn-gold:hover { background: #f0c862; border-color: #f0c862; }
-    .btn-export { background: #f4f4f6; border-color: #f4f4f6; color: #08090d; font-size: 13px; font-weight: 800; padding: 11px 20px; }
-    .btn-export:hover { background: #ffffff; }
+    .btn-rose { background: var(--rose); border-color: var(--rose); color: #ffffff; font-weight: 800; }
+    .btn-rose:hover { background: #fb7185; border-color: #fb7185; }
+    .btn-export { background: linear-gradient(135deg, #f43f5e, #e11d48); border-color: #fb7185; color: #ffffff; font-size: 13px; font-weight: 800; padding: 11px 20px; }
     .btn-danger { background: rgba(225, 29, 72, 0.14); border-color: rgba(225, 29, 72, 0.45); color: #fda4af; }
     .btn-green { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
 
-    .studio-voice-box {
-      background: linear-gradient(135deg, rgba(229, 185, 76, 0.06), rgba(16, 185, 129, 0.04));
-      border: 1px solid rgba(229, 185, 76, 0.22); border-radius: 12px; padding: 14px;
+    .sound-design-box {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.09), rgba(168, 85, 247, 0.06));
+      border: 1px solid rgba(244, 63, 94, 0.28); border-radius: 12px; padding: 14px;
     }
 
     .queue-box {
       margin-top: 12px; padding: 12px; border-radius: 11px;
-      background: rgba(16, 185, 129, 0.04); border: 1px solid rgba(16, 185, 129, 0.24);
+      background: rgba(244, 63, 94, 0.05); border: 1px solid rgba(244, 63, 94, 0.24);
     }
     .queue-list { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
     .queue-item {
@@ -131,17 +129,18 @@
       background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 8px 11px;
       font-size: 12px;
     }
-    .queue-item strong { color: var(--gold); font-family: "JetBrains Mono", monospace; }
+    .queue-item strong { color: #fda4af; font-family: "JetBrains Mono", monospace; }
 
     .asset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin-bottom: 12px; }
-    .asset-card { background: var(--surface-2); border: 1px solid rgba(225, 29, 72, 0.35); border-radius: 10px; padding: 11px; display: flex; flex-direction: column; gap: 8px; }
+    .asset-card { background: var(--surface-2); border: 1px solid rgba(244, 63, 94, 0.35); border-radius: 10px; padding: 11px; display: flex; flex-direction: column; gap: 8px; }
     .asset-card.loaded { border-color: rgba(16, 185, 129, 0.48); }
 
-    .audio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--border); }
-    .audio-slot { background: #080a0f; border: 1px solid var(--border); border-radius: 10px; padding: 11px; display: flex; flex-direction: column; gap: 6px; }
+    .audio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .audio-slot { background: #08040c; border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .audio-slot.primary-voice { border-color: rgba(244, 63, 94, 0.45); background: rgba(244, 63, 94, 0.05); }
 
     .prog-track { width: 100%; height: 7px; background: rgba(255, 255, 255, 0.06); border-radius: 99px; overflow: hidden; margin: 12px 0 8px; }
-    #prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--emerald)); transition: width 0.12s ease; }
+    #prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--rose), var(--gold)); transition: width 0.12s ease; }
 
     .err-box {
       display: none; margin-top: 10px; padding: 10px 12px; border-radius: 9px;
@@ -150,8 +149,8 @@
     }
 
     .toggle-grid { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 12px; }
-    .toggle-row { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: #cbd5e1; cursor: pointer; }
-    .toggle-row input { width: 15px; height: 15px; accent-color: var(--gold); cursor: pointer; }
+    .toggle-row { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: #e2e8f0; cursor: pointer; }
+    .toggle-row input { width: 15px; height: 15px; accent-color: var(--rose); cursor: pointer; }
 
     #export-result video { width: 100%; max-height: 360px; margin-top: 12px; border-radius: 10px; border: 1px solid var(--border); background: #000; }
   </style>
@@ -162,158 +161,167 @@
     <header class="topbar">
       <div class="brand">
         <span class="brand-mark"></span>
-        <h1>NEXORA v33 &nbsp;·&nbsp; <em>Neural Voice &amp; WebCodecs H.264 Studio</em></h1>
+        <h1>NEXORA ROMANCE v1.0 &nbsp;·&nbsp; <em>Hinglish Midnight Love Story &amp; Render Voice Cinema</em></h1>
       </div>
       <div class="badges">
-        <span class="pill green" id="sys-status">Connecting Local TTS...</span>
-        <span class="pill gold" id="gpu-badge">Checking H.264 WebCodecs...</span>
-        <span class="pill" id="stage-res-lbl">1280×720</span>
+        <span class="pill green" id="sys-status">Render TTS + GPU Engine</span>
+        <span class="pill rose" id="gpu-badge">Checking H.264 WebCodecs...</span>
+        <span class="pill" id="stage-res-lbl">720×1280</span>
       </div>
     </header>
 
     <!-- LIVE GPU PREVIEW STAGE -->
     <section class="card-box">
       <div class="stage-wrap">
-        <canvas id="stage" width="1280" height="720"></canvas>
+        <canvas id="stage" width="720" height="1280"></canvas>
       </div>
       <div class="transport">
-        <button type="button" class="btn btn-gold" id="btn-play" onclick="togglePlay()">▶ Play</button>
+        <button type="button" class="btn btn-rose" id="btn-play" onclick="togglePlay()">▶ Play</button>
         <button type="button" class="btn" onclick="restartPreview()">⏮ Restart</button>
         <div class="scrubber-wrap">
-          <input type="range" id="scrubber" min="0" max="15" step="0.01" value="0" oninput="onScrub(this.value)" />
+          <input type="range" id="scrubber" min="0" max="30" step="0.01" value="0" oninput="onScrub(this.value)" />
           <div class="meta-row">
-            <span id="time-lbl">00.00 / 15.00s</span>
+            <span id="time-lbl">00.00 / 30.00s</span>
             <span>
               <span id="layer-count">0 Layers</span>
-              <span class="voice-meter" title="Voice-Reactive Energy"><span id="voice-meter-fill"></span></span>
+              <span class="audio-meter" title="Voice & Beat Energy"><span id="audio-meter-fill"></span></span>
             </span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- NEURAL VOICE ENGINE (100% FREE LOCAL + BROADCAST EQ) -->
+    <!-- ROMANTIC SOUND DESIGN, RAIN AMBIENCE & VOICE AUTO-DUCKING -->
     <section class="card-box">
       <div class="sec-head">
-        <h2><span class="step-tag">VOICE STUDIO</span> Ultra-Realistic Local Neural TTS (Broadcast Equalized)</h2>
-        <span class="pill green">100% Free • Zero API Key • Unlimited</span>
+        <h2><span class="step-tag">AUDIO &amp; MOOD</span> Midnight Lo-Fi Piano, Rain Ambience &amp; Voice Sync</h2>
+        <span class="pill rose">Auto-Ducks BGM Under Render Voice</span>
       </div>
-      <div class="studio-voice-box">
+      <div class="sound-design-box">
         <div class="grid-3" style="margin-bottom: 10px;">
           <div class="field">
-            <label for="proj-speaker">Human Neural Narrator</label>
-            <select id="proj-speaker" onchange="saveVoicePrefs()">
-              <option value="hi_male_deep" selected>Madhur — Deep Hindi / Hinglish Male (Best)</option>
-              <option value="hi_female_clear">Swara — Natural Hindi / Hinglish Female</option>
-              <option value="en_in_male">Prabhat — Deep Indian English Male</option>
-              <option value="en_in_female">Neerja — Natural Indian English Female</option>
-              <option value="bn_male_deep">Bashkar — Deep Bengali Male</option>
-              <option value="bn_female_clear">Tanishaa — Natural Bengali Female</option>
+            <label for="proj-score-mood">Background Romantic Score</label>
+            <select id="proj-score-mood">
+              <option value="midnight_rain_piano" selected>Midnight Sad Piano &amp; Soft Rain (Emotional)</option>
+              <option value="late_night_tension">Late-Night Secret Love Warm Synth (Intense)</option>
+              <option value="heartbreak_strings">Deep Heartbreak Sub-Pad (Awarapan Vibe)</option>
+              <option value="custom_only">Use My Uploaded Romantic Song / BGM Only</option>
             </select>
           </div>
           <div class="field">
-            <label for="proj-depth">Broadcast EQ &amp; Bass Depth</label>
-            <select id="proj-depth" onchange="saveVoicePrefs()">
-              <option value="deep_baritone" selected>Deep Documentary Baritone (+4.2dB Warmth)</option>
-              <option value="ultra_deep">Ultra Heavy Cinema Bass (+5.2dB Deep)</option>
-              <option value="natural_warm">Natural Human Warmth (Balanced)</option>
-              <option value="crisp_studio">Crisp Editorial Studio (High Presence)</option>
+            <label for="proj-foley-mode">Story Sound Effects (Typing, Pop &amp; Heartbeat)</label>
+            <select id="proj-foley-mode">
+              <option value="full_foley" selected>Full Story Foley (DM Pops, Typing, Heartbeat &amp; Whoosh)</option>
+              <option value="subtle_foley">Minimal Emotional Foley (Heartbeat &amp; Transitions)</option>
+              <option value="json_only">JSON Explicit SFX Only</option>
             </select>
           </div>
           <div class="field">
-            <label for="proj-voice-source">Active Voice Source</label>
-            <select id="proj-voice-source">
-              <option value="local_neural" selected>Local Neural TTS (Enhanced &amp; Equalized)</option>
-              <option value="custom_upload">My Uploaded Local Voice File (MP3/WAV)</option>
-              <option value="mute">Silent Visuals Only (BGM + SFX)</option>
+            <label for="exp-sfx-gain">Heartbeat &amp; Foley Level</label>
+            <select id="exp-sfx-gain">
+              <option value="2.8" selected>Cinema Emotional Balance (2.8x — Recommended)</option>
+              <option value="3.6">Deep Heartbeat &amp; Bass Boost (3.6x)</option>
+              <option value="2.0">Soft Whisper Mode (2.0x)</option>
             </select>
           </div>
         </div>
         <div class="btn-row">
-          <button type="button" class="btn btn-green" onclick="testLocalNeuralVoice()">🔊 Test Deep Equalized Voice</button>
-          <span style="font-size:11px; color:var(--muted);">FFmpeg 5-Band EQ + Chest Resonance + Compressor + -14 LUFS Mastering Active</span>
+          <button type="button" class="btn btn-rose" onclick="previewRomanticFoley()">🎧 Test Midnight Chat &amp; Heartbeat Audio</button>
+          <span style="font-size:11px; color:var(--muted);">Generate Hinglish voice from Render in Step 2 — BGM automatically ducks under the voiceover.</span>
         </div>
       </div>
     </section>
 
-    <!-- STEP 1: JSON BLUEPRINT + MULTI-CHAPTER AUTO-STITCH QUEUE -->
+    <!-- STEP 1: HINGLISH STORY JSON BLUEPRINT & CHAPTER QUEUE -->
     <section class="card-box">
       <div class="sec-head">
-        <h2><span class="step-tag">STEP 1</span> Motion Blueprint &amp; 5–20 Min Multi-Chapter Queue</h2>
+        <h2><span class="step-tag">STEP 1</span> Hinglish Story Blueprint &amp; Episode Stitch Queue</h2>
         <div class="btn-row">
-          <button type="button" class="btn" onclick="loadDefaultDemo()">✨ Load v33 Demo</button>
+          <button type="button" class="btn btn-rose" onclick="loadMidnightShortDemo()">💔 Load 9:16 Midnight Story Demo</button>
+          <button type="button" class="btn" onclick="loadLongRomanceDemo()">🎬 Load 16:9 Full Episode Demo</button>
         </div>
       </div>
 
       <div class="grid-3">
         <div class="field">
           <label for="proj-title">Output MP4 File Name</label>
-          <input type="text" id="proj-title" value="MindDecode_HD_v33" />
+          <input type="text" id="proj-title" value="Raat_Ke_2_Baje_Secret_Love_Story_Hinglish" />
         </div>
         <div class="field">
           <label for="proj-aspect">Aspect Ratio</label>
           <select id="proj-aspect" onchange="updateAspectQuick()">
-            <option value="16:9">16:9 YouTube Landscape (1280×720)</option>
-            <option value="9:16">9:16 Shorts / Reels (720×1280)</option>
+            <option value="9:16" selected>9:16 YouTube Shorts / Reels (720×1280)</option>
+            <option value="16:9">16:9 Long Story Episode (1280×720)</option>
           </select>
         </div>
         <div class="field">
-          <label for="proj-lut">Cinema Color Grade LUT</label>
+          <label for="proj-lut">Romantic Color Grade LUT</label>
           <select id="proj-lut" onchange="renderFrame(currentTime, false)">
-            <option value="gold_obsidian" selected>MindDecode Gold &amp; Obsidian (Signature)</option>
-            <option value="crimson_thriller">Crimson Psychological Thriller</option>
-            <option value="emerald_wealth">Emerald Finance &amp; Growth</option>
-            <option value="cyber_cyan">Deep Cyan Tech Documentary</option>
+            <option value="crimson_velvet" selected>Crimson Velvet &amp; Midnight Rose (Intense)</option>
+            <option value="warm_candle">Warm Amber &amp; Late-Night Gold (Passionate)</option>
+            <option value="rainy_midnight">Rainy Indigo &amp; Silver Tears (Heartbreak)</option>
           </select>
         </div>
       </div>
 
-      <textarea id="json-editor" spellcheck="false" placeholder="Paste Part 1, Part 2, Part 3... JSON Blueprint here..."></textarea>
+      <textarea id="json-editor" spellcheck="false" placeholder="Paste your Hinglish Romantic Story JSON Blueprint here..."></textarea>
       <div class="btn-row" style="margin-top: 10px;">
-        <button type="button" class="btn btn-gold" onclick="applyJsonFromEditor()">⚡ Parse &amp; Preview</button>
-        <button type="button" class="btn btn-green" onclick="addCurrentToQueue()">➕ Add Chapter to Multi-Chapter Queue</button>
+        <button type="button" class="btn btn-rose" onclick="applyJsonFromEditor()">⚡ Parse &amp; Preview Story</button>
+        <button type="button" class="btn btn-green" onclick="addCurrentToQueue()">➕ Add Part to Episode Queue</button>
         <button type="button" class="btn btn-danger" onclick="clearChapterQueue()">🗑 Clear Queue</button>
       </div>
       <div class="err-box" id="json-err"></div>
 
-      <!-- MULTI-CHAPTER STITCH QUEUE -->
       <div class="queue-box">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-          <span style="font-size:12px; font-weight:800; color:#6ee7b7;">🎬 MULTI-CHAPTER AUTO-STITCH QUEUE (AUTO-EXTEND ZERO OVERLAP)</span>
-          <span class="pill green" id="queue-summary">0 Chapters (Single Clip Mode)</span>
-        </div>
-        <div style="font-size:11px; color:var(--muted); margin-top:4px;">
-          Part 1, Part 2, Part 3... paste kore "➕ Add Chapter" chapo. Render chaple app protita chapter-er exact voice length mepe 0% overlap-e 1-ta single MP4 export korbe!
+          <span style="font-size:12px; font-weight:800; color:#fda4af;">🎬 MULTI-PART STORY STITCH QUEUE (0.0s INSTANT HOOK — NO INTRO DELAY)</span>
+          <span class="pill rose" id="queue-summary">0 Parts (Single Story Mode)</span>
         </div>
         <div class="queue-list" id="queue-list"></div>
       </div>
     </section>
 
-    <!-- STEP 2: LOCAL VOICE UPLOAD, BGM & VISUAL ASSETS -->
+    <!-- STEP 2: RENDER SERVER AI HINGLISH VOICE + ROMANTIC BGM + VISUAL ASSETS -->
     <section class="card-box">
       <div class="sec-head">
-        <h2><span class="step-tag">STEP 2</span> Local Voice Upload, BGM &amp; Visual Assets</h2>
-        <span class="pill" id="asset-summary">0 Assets Required</span>
+        <h2><span class="step-tag">STEP 2</span> Render AI Hinglish Voice, Romantic Song &amp; Visual Assets</h2>
+        <span class="pill" id="asset-summary">0 External Images/Videos Required</span>
       </div>
       <div class="asset-grid" id="asset-grid"></div>
       <div class="audio-grid">
-        <div class="audio-slot">
-          <div style="font-size:12px; font-weight:700;">🎙 Upload Local Voiceover (MP3 / WAV / M4A)</div>
-          <div style="font-size:11px; color:var(--muted);" id="custom-voice-status">Optional — Overrides TTS with your own voice file</div>
-          <div class="btn-row" style="margin-top:4px;">
-            <label class="btn btn-gold" style="width:fit-content;">
-              ⬆ Upload Local Voice
+        <div class="audio-slot primary-voice">
+          <div style="font-size:12px; font-weight:800; color:#fda4af;">🎙 Render Server AI Hinglish Voice + Local Upload</div>
+          <div style="font-size:11px; color:var(--muted);" id="custom-voice-status">Render server theke direct emotional Hindi/Hinglish voice generate koro ba MP3 upload koro!</div>
+          <div class="grid-3" style="margin: 6px 0 4px; gap: 6px;">
+            <input type="text" id="render-api-url" value="https://nexora-render-backend.onrender.com" placeholder="Your Render Backend URL" style="font-size:11px; padding:6px 8px;" />
+            <select id="tts-voice-id" style="font-size:11px; padding:6px 8px;">
+              <option value="hi-IN-MadhurNeural" selected>Madhur (Deep Emotional Male — Hindi/Hinglish)</option>
+              <option value="hi-IN-SwaraNeural">Swara (Soft Late-Night Female — Hindi/Hinglish)</option>
+              <option value="en-IN-PrabhatNeural">Prabhat (Indian Male Storyteller)</option>
+              <option value="en-IN-NeerjaNeural">Neerja (Indian Female Storyteller)</option>
+            </select>
+            <select id="tts-voice-rate" style="font-size:11px; padding:6px 8px;">
+              <option value="-8%" selected>Slow &amp; Deep (-8% Late-Night Vibe)</option>
+              <option value="+0%">Normal Pace (0%)</option>
+              <option value="-14%">Whisper Slow (-14% Heartbreak)</option>
+            </select>
+          </div>
+          <textarea id="tts-script-box" rows="2" placeholder="Ekhane Hinglish voiceover script likho (JSON parse korle auto-fill hobe)..." style="font-size:11px; min-height:54px; margin-bottom:6px;"></textarea>
+          <div class="btn-row">
+            <button type="button" class="btn btn-rose" id="btn-gen-tts" onclick="generateRenderVoiceover()">⚡ Generate Voice from Render</button>
+            <label class="btn" style="width:fit-content;">
+              ⬆ Upload MP3
               <input type="file" id="inp-local-voice" accept="audio/*" style="display:none;" onchange="loadCustomVoiceFile(this)" />
             </label>
             <button type="button" class="btn btn-danger" id="btn-clear-voice" style="display:none;" onclick="clearCustomVoiceFile()">✖ Remove</button>
           </div>
         </div>
         <div class="audio-slot">
-          <div style="font-size:12px; font-weight:700;">🎵 Background Music MP3 (Auto-Ducked Behind Voice)</div>
-          <div style="font-size:11px; color:var(--muted);" id="bgm-status">Built-in Dark Documentary Pad Active</div>
+          <div style="font-size:12px; font-weight:700;">🎵 Custom Romantic Song / Lo-Fi BGM MP3 (Auto-Ducked)</div>
+          <div style="font-size:11px; color:var(--muted);" id="bgm-status">Built-in Midnight Sad Piano &amp; Rain Score Active</div>
           <div class="btn-row" style="margin-top:4px;">
             <label class="btn" style="width:fit-content;">
-              ⬆ Upload BGM MP3
+              ⬆ Upload Song / BGM MP3
               <input type="file" id="inp-local-bgm" accept="audio/*" style="display:none;" onchange="loadCustomBgmFile(this)" />
             </label>
             <button type="button" class="btn btn-danger" id="btn-clear-bgm" style="display:none;" onclick="clearCustomBgmFile()">✖ Remove</button>
@@ -325,44 +333,39 @@
     <!-- STEP 3: HARDWARE WEBCODECS H.264 DIRECT MP4 EXPORT -->
     <section class="card-box">
       <div class="sec-head">
-        <h2><span class="step-tag">STEP 3</span> Hardware WebCodecs H.264 MP4 Export (Zero Lag • Silent)</h2>
-        <span class="pill gold" id="export-mode-pill">WebCodecs H.264 Ready</span>
+        <h2><span class="step-tag">STEP 3</span> Direct H.264 MP4 Export (Instant 0.0s Hook • High Retention)</h2>
+        <span class="pill rose" id="export-mode-pill">WebCodecs H.264 Ready</span>
       </div>
 
       <div class="grid-3" style="margin-bottom: 10px;">
         <div class="field">
           <label for="exp-fps">Export Frame Rate</label>
           <select id="exp-fps">
-            <option value="30" selected>30 FPS Cinema Documentary (Fastest • Best)</option>
+            <option value="30" selected>30 FPS Cinema Story (Fastest • Best)</option>
             <option value="60">60 FPS Ultra Smooth</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="exp-sfx-gain">SFX Punch Level (Voice Balance)</label>
-          <select id="exp-sfx-gain">
-            <option value="2.7" selected>Pro Documentary Punch (2.7x — Recommended)</option>
-            <option value="3.5">Extra Cinematic Impact (3.5x)</option>
-            <option value="1.6">Subtle Minimal (1.6x)</option>
           </select>
         </div>
         <div class="field">
           <label for="exp-quality">H.264 Video Bitrate</label>
           <select id="exp-quality">
-            <option value="6500000" selected>YouTube HD High (6.5 Mbps)</option>
-            <option value="4200000">Fast / Compact (4.2 Mbps)</option>
-            <option value="9500000">Master Studio (9.5 Mbps)</option>
+            <option value="7000000" selected>YouTube HD High (7.0 Mbps)</option>
+            <option value="4500000">Fast / Compact (4.5 Mbps)</option>
+            <option value="10000000">Master Studio (10.0 Mbps)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="exp-beat-pulse">Voice &amp; Heartbeat Visual Glow</label>
+          <select id="exp-beat-pulse">
+            <option value="1.0" selected>Voice-Reactive Glow &amp; Pulse (Active)</option>
+            <option value="0.0">Static Subtle</option>
           </select>
         </div>
       </div>
 
       <div class="toggle-grid">
         <label class="toggle-row">
-          <input type="checkbox" id="chk-captions" />
-          <span>Minimal Documentary Subtitles (Bottom Captions)</span>
-        </label>
-        <label class="toggle-row">
           <input type="checkbox" id="chk-letterbox" />
-          <span>Cinema 2.39:1 Widescreen Letterbox Bars</span>
+          <span>Cinema 2.39:1 Widescreen Letterbox Bars (16:9 Only)</span>
         </label>
         <label class="toggle-row">
           <input type="checkbox" id="chk-fast-grain" checked />
@@ -371,12 +374,12 @@
       </div>
 
       <div class="btn-row">
-        <button type="button" class="btn btn-export" id="btn-export" onclick="exportStudioVideo()">⚡ Render Direct H.264 YouTube MP4</button>
+        <button type="button" class="btn btn-export" id="btn-export" onclick="exportStudioVideo()">⚡ Render Hinglish Story MP4</button>
         <button type="button" class="btn btn-danger" id="btn-cancel" style="display:none;" onclick="cancelExport()">✖ Cancel</button>
       </div>
 
       <div class="prog-track"><div id="prog-fill"></div></div>
-      <div style="font-size:12px; color:#cbd5e1; font-weight:600;" id="status-txt">Ready — Hardware WebCodecs H.264 &amp; Local Neural TTS Online.</div>
+      <div style="font-size:12px; color:#e2e8f0; font-weight:600;" id="status-txt">Ready — Render TTS + 0.0s Instant Hook + DM Chat Engine + Rain/Rose Particles Online.</div>
       <div class="err-box" id="render-err"></div>
       <div id="export-result"></div>
     </section>
@@ -384,13 +387,8 @@
 
   <script>
     // =========================================================================
-    // 1. GLOBAL ENGINE STATE, VOICE PREFS & CACHED GPU TEXTURES (NEXORA v33)
+    // 1. GLOBAL ENGINE STATE & ROMANTIC PARTICLE SEEDS (NEXORA ROMANCE v1.0)
     // =========================================================================
-    const PREF_KEYS = {
-      speaker: "nexora_v33_speaker",
-      depth: "nexora_v33_depth"
-    };
-
     let blueprint = null;
     let chapterQueue = [];
     let currentTime = 0;
@@ -402,30 +400,30 @@
     let liveAudioCtx = null;
     let liveAnalyser = null;
     let analyserBuf = new Uint8Array(256);
-    let voiceEnergy = 0;
-    let exportVoiceEnvelope = null;
-    let exportCaptionCues = [];
+    let beatEnergy = 0;
+    let exportAudioEnvelope = null;
     let lastBlobUrl = null;
-    let firedSfx = new Set();
+    let firedEvents = new Set();
 
     const ASSET_REGISTRY = {};
-    const VOICE_CACHE = {};
     let customVoiceFile = null;
     let customVoiceBuffer = null;
+    let liveVoiceSource = null;
     let customBgmFile = null;
     let customBgmBuffer = null;
 
     const canvas = document.getElementById("stage");
     const ctx = canvas.getContext("2d", { alpha: false });
 
-    const PARTICLE_SEED = Array.from({ length: 60 }, (_, i) => ({
+    const PARTICLE_SEED = Array.from({ length: 85 }, (_, i) => ({
       x: (Math.sin(i * 78.233 + 1.3) * 0.5 + 0.5),
       y: (Math.cos(i * 45.164 + 0.7) * 0.5 + 0.5),
-      r: 0.9 + (i % 3) * 0.85,
-      vx: ((i % 7) - 3) * 0.0032,
-      vy: -0.0045 - (i % 5) * 0.0022,
-      a: 0.10 + (i % 4) * 0.06,
-      phase: i * 0.9
+      r: 1.0 + (i % 4) * 0.9,
+      vx: ((i % 7) - 3) * 0.004,
+      vy: 0.012 + (i % 5) * 0.006,
+      a: 0.16 + (i % 4) * 0.08,
+      phase: i * 1.1,
+      rot: (i * 47) % 360
     }));
 
     const GRAIN_TILE = (() => {
@@ -451,39 +449,22 @@
       const c = document.createElement("canvas");
       c.width = W; c.height = H;
       const g = c.getContext("2d");
-      const vig = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.42, W / 2, H / 2, Math.max(W, H) * 0.78);
+      const vig = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.38, W / 2, H / 2, Math.max(W, H) * 0.78);
       vig.addColorStop(0, "rgba(0,0,0,0)");
-      vig.addColorStop(1, "rgba(0,0,0,0.38)");
+      vig.addColorStop(1, "rgba(4,1,8,0.52)");
       g.fillStyle = vig;
       g.fillRect(0, 0, W, H);
       CACHED_VIG = { w: W, h: H, canvas: c };
       return c;
     }
 
-    function loadVoicePrefs() {
-      try {
-        const sp = localStorage.getItem(PREF_KEYS.speaker);
-        const dp = localStorage.getItem(PREF_KEYS.depth);
-        if (sp && [...document.getElementById("proj-speaker").options].some(o => o.value === sp)) {
-          document.getElementById("proj-speaker").value = sp;
-        }
-        if (dp && [...document.getElementById("proj-depth").options].some(o => o.value === dp)) {
-          document.getElementById("proj-depth").value = dp;
-        }
-      } catch {}
-    }
+    function sampleBeatEnergy(playingNow, tSec = 0) {
+      const mult = parseFloat(document.getElementById("exp-beat-pulse")?.value ?? "1.0");
+      if (mult <= 0) { beatEnergy = 0; return 0; }
 
-    function saveVoicePrefs() {
-      try {
-        localStorage.setItem(PREF_KEYS.speaker, document.getElementById("proj-speaker").value);
-        localStorage.setItem(PREF_KEYS.depth, document.getElementById("proj-depth").value);
-      } catch {}
-    }
-
-    function sampleVoiceEnergy(playingNow, tSec = 0) {
-      if (isExporting && exportVoiceEnvelope) {
-        const idx = Math.max(0, Math.min(exportVoiceEnvelope.length - 1, Math.floor(tSec * 30)));
-        voiceEnergy = voiceEnergy * 0.55 + exportVoiceEnvelope[idx] * 0.45;
+      if (isExporting && exportAudioEnvelope) {
+        const idx = Math.max(0, Math.min(exportAudioEnvelope.length - 1, Math.floor(tSec * 30)));
+        beatEnergy = (beatEnergy * 0.48 + exportAudioEnvelope[idx] * 0.52) * mult;
       } else if (playingNow && liveAnalyser) {
         if (analyserBuf.length !== liveAnalyser.fftSize) analyserBuf = new Uint8Array(liveAnalyser.fftSize);
         liveAnalyser.getByteTimeDomainData(analyserBuf);
@@ -492,16 +473,15 @@
           const v = (analyserBuf[i] - 128) / 128;
           sum += v * v;
         }
-        voiceEnergy = voiceEnergy * 0.7 + Math.min(1, Math.sqrt(sum / analyserBuf.length) * 3.4) * 0.3;
+        beatEnergy = (beatEnergy * 0.62 + Math.min(1, Math.sqrt(sum / analyserBuf.length) * 4.0) * 0.38) * mult;
       } else {
-        voiceEnergy *= 0.85;
+        beatEnergy *= 0.85;
       }
-      const fill = document.getElementById("voice-meter-fill");
-      if (fill) fill.style.width = `${Math.round(voiceEnergy * 100)}%`;
-      return voiceEnergy;
+      const fill = document.getElementById("audio-meter-fill");
+      if (fill) fill.style.width = `${Math.round(Math.min(1, beatEnergy) * 100)}%`;
+      return beatEnergy;
     }
 
-    // ==================== PART 1 / 4 ENDS HERE — PASTE PART 2 DIRECTLY BELOW ====================
     // =========================================================================
     // 2. EASINGS, KEYFRAMES & GEOMETRY HELPERS
     // =========================================================================
@@ -516,7 +496,6 @@
       easeInExpo: t => (t === 0 ? 0 : Math.pow(2, 10 * t - 10)),
       easeOutExpo: t => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t)),
       easeInOutExpo: t => (t === 0 || t === 1 ? t : t < 0.5 ? Math.pow(2, 20 * t - 10) / 2 : (2 - Math.pow(2, -20 * t + 10)) / 2),
-      easeOutBack: t => { const c1 = 0.85, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); },
       spring: t => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.exp(-8.5 * t) * Math.cos(6.0 * t)),
       step: t => (t >= 1 ? 1 : 0)
     };
@@ -564,33 +543,24 @@
     }
 
     function wrapText(c, text, maxW) {
-      const words = String(text || "").split(/\s+/).filter(Boolean);
-      if (!words.length) return [];
+      const rawParas = String(text || "").split("\n");
       const lines = [];
-      let cur = "";
-      for (const w of words) {
-        const test = cur ? cur + " " + w : w;
-        if (c.measureText(test).width <= maxW) cur = test;
-        else { if (cur) lines.push(cur); cur = w; }
+      for (const para of rawParas) {
+        const words = para.split(/\s+/).filter(Boolean);
+        if (!words.length) continue;
+        let cur = "";
+        for (const w of words) {
+          const test = cur ? cur + " " + w : w;
+          if (c.measureText(test).width <= maxW) cur = test;
+          else { if (cur) lines.push(cur); cur = w; }
+        }
+        if (cur) lines.push(cur);
       }
-      if (cur) lines.push(cur);
       return lines;
     }
 
-    function evalQuadBezier(p0, p1, p2, t) {
-      const mt = 1 - t;
-      return { x: mt * mt * p0.x + 2 * mt * t * p1.x + t * t * p2.x, y: mt * mt * p0.y + 2 * mt * t * p1.y + t * t * p2.y };
-    }
-    function evalQuadTangent(p0, p1, p2, t) {
-      return Math.atan2(2 * (1 - t) * (p1.y - p0.y) + 2 * t * (p2.y - p1.y), 2 * (1 - t) * (p1.x - p0.x) + 2 * t * (p2.x - p1.x));
-    }
-    function formatCounter(val, p) {
-      const d = p.decimals || 0;
-      const num = d > 0 ? Number(val).toFixed(d) : Math.round(val).toLocaleString("en-IN");
-      return `${p.prefix || ""}${num}${p.suffix || ""}`;
-    }
     function hexToRgba(hex, alpha) {
-      if (!hex || typeof hex !== "string" || !hex.startsWith("#")) return hex || `rgba(229,185,76,${alpha})`;
+      if (!hex || typeof hex !== "string" || !hex.startsWith("#")) return hex || `rgba(244,63,94,${alpha})`;
       let h = hex.slice(1);
       if (h.length === 3) h = h.split("").map(x => x + x).join("");
       const n = parseInt(h, 16);
@@ -606,7 +576,7 @@
       c.save();
       const grad = c.createLinearGradient(sweepX - sw, ay, sweepX + sw, ay + h);
       grad.addColorStop(0, "rgba(255,255,255,0)");
-      grad.addColorStop(0.5, "rgba(255,255,255,0.08)");
+      grad.addColorStop(0.5, "rgba(255,228,235,0.10)");
       grad.addColorStop(1, "rgba(255,255,255,0)");
       c.fillStyle = grad;
       c.beginPath();
@@ -620,474 +590,324 @@
     }
 
     // =========================================================================
-    // 3. 22-SFX STUDIO PROCEDURAL SYNTHESIZER (CRISP DOCUMENTARY SOUND DESIGN)
+    // 3. ROMANTIC FOLEY, HEARTBEAT & MIDNIGHT PIANO AUDIO ENGINE
     // =========================================================================
-    function triggerSfx(actx, dest, type, when) {
+    function triggerSfx(actx, dest, type, when, volScale = 1.0) {
       if (!actx || !dest || when < 0) return;
-      if (type === "whoosh" || type === "whip") {
+
+      if (type === "whoosh" || type === "whip" || type === "air_whoosh") {
         const dur = type === "whip" ? 0.24 : 0.38;
-        const buf = actx.createBuffer(1, Math.floor(actx.sampleRate * dur), actx.sampleRate);
-        const d = buf.getChannelData(0);
-        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.65;
-        const src = actx.createBufferSource(); src.buffer = buf;
-        const flt = actx.createBiquadFilter(); flt.type = "bandpass"; flt.Q.value = 1.6;
-        flt.frequency.setValueAtTime(220, when);
-        flt.frequency.exponentialRampToValueAtTime(type === "whip" ? 2400 : 1500, when + dur * 0.42);
-        flt.frequency.exponentialRampToValueAtTime(240, when + dur);
-        const g = actx.createGain();
-        g.gain.setValueAtTime(0.001, when);
-        g.gain.linearRampToValueAtTime(type === "whip" ? 0.42 : 0.32, when + dur * 0.32);
-        g.gain.exponentialRampToValueAtTime(0.001, when + dur);
-        src.connect(flt); flt.connect(g); g.connect(dest);
-        src.start(when); src.stop(when + dur + 0.02);
-      } else if (type === "pop" || type === "tick") {
-        const o = actx.createOscillator(), g = actx.createGain();
-        o.type = "sine";
-        o.frequency.setValueAtTime(type === "tick" ? 1100 : 340, when);
-        o.frequency.exponentialRampToValueAtTime(type === "tick" ? 480 : 620, when + 0.055);
-        g.gain.setValueAtTime(0.001, when);
-        g.gain.linearRampToValueAtTime(0.32, when + 0.008);
-        g.gain.exponentialRampToValueAtTime(0.001, when + 0.09);
-        o.connect(g); g.connect(dest); o.start(when); o.stop(when + 0.11);
-      } else if (type === "thud") {
-        const o = actx.createOscillator(), g = actx.createGain();
-        o.type = "sine";
-        o.frequency.setValueAtTime(150, when);
-        o.frequency.exponentialRampToValueAtTime(42, when + 0.19);
-        g.gain.setValueAtTime(0.55, when);
-        g.gain.exponentialRampToValueAtTime(0.001, when + 0.22);
-        o.connect(g); g.connect(dest); o.start(when); o.stop(when + 0.24);
-      } else if (type === "click" || type === "typing") {
-        const o = actx.createOscillator(), g = actx.createGain();
-        o.type = "triangle";
-        o.frequency.setValueAtTime(type === "typing" ? 1850 : 1450, when);
-        o.frequency.exponentialRampToValueAtTime(380, when + 0.032);
-        g.gain.setValueAtTime(0.34, when);
-        g.gain.exponentialRampToValueAtTime(0.001, when + 0.045);
-        o.connect(g); g.connect(dest); o.start(when); o.stop(when + 0.055);
-      } else if (type === "pen" || type === "paper") {
-        const dur = type === "paper" ? 0.30 : 0.40;
-        const buf = actx.createBuffer(1, Math.floor(actx.sampleRate * dur), actx.sampleRate);
-        const d = buf.getChannelData(0);
-        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.55;
-        const src = actx.createBufferSource(); src.buffer = buf;
-        const flt = actx.createBiquadFilter();
-        flt.type = type === "paper" ? "bandpass" : "highpass";
-        flt.frequency.value = type === "paper" ? 1300 : 2100;
-        const g = actx.createGain();
-        g.gain.setValueAtTime(0.001, when);
-        g.gain.linearRampToValueAtTime(0.28, when + 0.04);
-        g.gain.exponentialRampToValueAtTime(0.001, when + dur);
-        src.connect(flt); flt.connect(g); g.connect(dest);
-        src.start(when); src.stop(when + dur + 0.02);
-      } else if (type === "hit" || type === "bass_drop") {
-        const dur = type === "bass_drop" ? 0.90 : 0.45;
-        const o = actx.createOscillator(), g = actx.createGain();
-        o.type = "sine";
-        o.frequency.setValueAtTime(type === "bass_drop" ? 96 : 120, when);
-        o.frequency.exponentialRampToValueAtTime(28, when + dur * 0.85);
-        g.gain.setValueAtTime(type === "bass_drop" ? 0.65 : 0.55, when);
-        g.gain.exponentialRampToValueAtTime(0.001, when + dur);
-        o.connect(g); g.connect(dest); o.start(when); o.stop(when + dur + 0.04);
-      } else if (type === "braam") {
-        const dur = 1.25;
-        [55, 110.5, 165].forEach((f, idx) => {
-          const o = actx.createOscillator(), flt = actx.createBiquadFilter(), g = actx.createGain();
-          o.type = "sawtooth"; o.frequency.setValueAtTime(f, when);
-          flt.type = "lowpass"; flt.frequency.setValueAtTime(420, when);
-          flt.frequency.exponentialRampToValueAtTime(120, when + dur);
-          g.gain.setValueAtTime(0.001, when);
-          g.gain.linearRampToValueAtTime(idx === 0 ? 0.34 : 0.16, when + 0.06);
-          g.gain.exponentialRampToValueAtTime(0.001, when + dur);
-          o.connect(flt); flt.connect(g); g.connect(dest);
-          o.start(when); o.stop(when + dur + 0.05);
-        });
-      } else if (type === "heartbeat") {
-        [0, 0.24].forEach((off, idx) => {
-          const o = actx.createOscillator(), g = actx.createGain();
-          o.type = "sine";
-          o.frequency.setValueAtTime(idx === 0 ? 82 : 68, when + off);
-          o.frequency.exponentialRampToValueAtTime(32, when + off + 0.16);
-          g.gain.setValueAtTime(0.55, when + off);
-          g.gain.exponentialRampToValueAtTime(0.001, when + off + 0.18);
-          o.connect(g); g.connect(dest); o.start(when + off); o.stop(when + off + 0.20);
-        });
-      } else if (type === "glitch_zap") {
-        const dur = 0.18;
-        const o = actx.createOscillator(), g = actx.createGain();
-        o.type = "sawtooth";
-        o.frequency.setValueAtTime(920, when);
-        o.frequency.setValueAtTime(240, when + 0.05);
-        o.frequency.setValueAtTime(1400, when + 0.10);
-        g.gain.setValueAtTime(0.28, when);
-        g.gain.exponentialRampToValueAtTime(0.001, when + dur);
-        o.connect(g); g.connect(dest); o.start(when); o.stop(when + dur + 0.02);
-      } else if (type === "riser" || type === "reverse_cymbal") {
-        const dur = 1.1;
         const buf = actx.createBuffer(1, Math.floor(actx.sampleRate * dur), actx.sampleRate);
         const d = buf.getChannelData(0);
         for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.55;
         const src = actx.createBufferSource(); src.buffer = buf;
         const flt = actx.createBiquadFilter(); flt.type = "bandpass"; flt.Q.value = 1.4;
-        flt.frequency.setValueAtTime(300, when);
-        flt.frequency.exponentialRampToValueAtTime(4200, when + dur);
+        flt.frequency.setValueAtTime(180, when);
+        flt.frequency.exponentialRampToValueAtTime(1550, when + dur * 0.42);
+        flt.frequency.exponentialRampToValueAtTime(200, when + dur);
         const g = actx.createGain();
         g.gain.setValueAtTime(0.001, when);
-        g.gain.exponentialRampToValueAtTime(0.36, when + dur * 0.94);
+        g.gain.linearRampToValueAtTime(0.28 * volScale, when + dur * 0.3);
+        g.gain.exponentialRampToValueAtTime(0.001, when + dur);
+        src.connect(flt); flt.connect(g); g.connect(dest);
+        src.start(when); src.stop(when + dur + 0.02);
+
+      } else if (type === "pop" || type === "dm_pop" || type === "dm_recv") {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = "sine";
+        const fStart = type === "dm_recv" ? 520 : 420;
+        const fEnd = type === "dm_recv" ? 880 : 740;
+        o.frequency.setValueAtTime(fStart, when);
+        o.frequency.exponentialRampToValueAtTime(fEnd, when + 0.055);
+        g.gain.setValueAtTime(0.001, when);
+        g.gain.linearRampToValueAtTime(0.28 * volScale, when + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.001, when + 0.09);
+        o.connect(g); g.connect(dest); o.start(when); o.stop(when + 0.11);
+
+      } else if (type === "typing" || type === "mech_key" || type === "click") {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = "triangle";
+        o.frequency.setValueAtTime(1280, when);
+        o.frequency.exponentialRampToValueAtTime(340, when + 0.024);
+        g.gain.setValueAtTime(0.18 * volScale, when);
+        g.gain.exponentialRampToValueAtTime(0.001, when + 0.036);
+        o.connect(g); g.connect(dest); o.start(when); o.stop(when + 0.045);
+
+      } else if (type === "heartbeat") {
+        [0, 0.26].forEach((off, idx) => {
+          const o = actx.createOscillator(), g = actx.createGain();
+          o.type = "sine";
+          o.frequency.setValueAtTime(idx === 0 ? 82 : 64, when + off);
+          o.frequency.exponentialRampToValueAtTime(28, when + off + 0.20);
+          g.gain.setValueAtTime(0.58 * volScale, when + off);
+          g.gain.exponentialRampToValueAtTime(0.001, when + off + 0.22);
+          o.connect(g); g.connect(dest); o.start(when + off); o.stop(when + off + 0.24);
+        });
+
+      } else if (type === "hit" || type === "bass_drop" || type === "sub_thud") {
+        const dur = type === "bass_drop" ? 0.95 : 0.46;
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(92, when);
+        o.frequency.exponentialRampToValueAtTime(27, when + dur * 0.85);
+        g.gain.setValueAtTime(0.62 * volScale, when);
+        g.gain.exponentialRampToValueAtTime(0.001, when + dur);
+        o.connect(g); g.connect(dest); o.start(when); o.stop(when + dur + 0.04);
+
+      } else if (type === "braam") {
+        const dur = 1.45;
+        [55, 82.41, 110].forEach((f, idx) => {
+          const o = actx.createOscillator(), flt = actx.createBiquadFilter(), g = actx.createGain();
+          o.type = "sawtooth"; o.frequency.setValueAtTime(f, when);
+          flt.type = "lowpass"; flt.frequency.setValueAtTime(340, when);
+          flt.frequency.exponentialRampToValueAtTime(95, when + dur);
+          g.gain.setValueAtTime(0.001, when);
+          g.gain.linearRampToValueAtTime((idx === 0 ? 0.34 : 0.14) * volScale, when + 0.08);
+          g.gain.exponentialRampToValueAtTime(0.001, when + dur);
+          o.connect(flt); flt.connect(g); g.connect(dest);
+          o.start(when); o.stop(when + dur + 0.05);
+        });
+
+      } else if (type === "riser") {
+        const dur = 1.1;
+        const buf = actx.createBuffer(1, Math.floor(actx.sampleRate * dur), actx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.45;
+        const src = actx.createBufferSource(); src.buffer = buf;
+        const flt = actx.createBiquadFilter(); flt.type = "bandpass"; flt.Q.value = 1.5;
+        flt.frequency.setValueAtTime(240, when);
+        flt.frequency.exponentialRampToValueAtTime(3200, when + dur);
+        const g = actx.createGain();
+        g.gain.setValueAtTime(0.001, when);
+        g.gain.exponentialRampToValueAtTime(0.28 * volScale, when + dur * 0.92);
         g.gain.linearRampToValueAtTime(0.001, when + dur);
         src.connect(flt); flt.connect(g); g.connect(dest);
         src.start(when); src.stop(when + dur + 0.03);
-      } else if (type === "coin") {
-        [1318.5, 1760.0].forEach((f, idx) => {
+
+      } else if (type === "chime" || type === "piano_chord") {
+        [220.0, 261.63, 329.63, 493.88].forEach((f, idx) => {
           const o = actx.createOscillator(), g = actx.createGain();
-          o.type = "sine"; o.frequency.setValueAtTime(f, when + idx * 0.06);
-          g.gain.setValueAtTime(0.001, when + idx * 0.06);
-          g.gain.linearRampToValueAtTime(0.30, when + idx * 0.06 + 0.01);
-          g.gain.exponentialRampToValueAtTime(0.001, when + idx * 0.06 + 0.36);
-          o.connect(g); g.connect(dest); o.start(when + idx * 0.06); o.stop(when + idx * 0.06 + 0.38);
-        });
-      } else if (type === "clock") {
-        const o = actx.createOscillator(), g = actx.createGain();
-        o.type = "triangle";
-        o.frequency.setValueAtTime(1600, when);
-        o.frequency.exponentialRampToValueAtTime(680, when + 0.018);
-        g.gain.setValueAtTime(0.28, when);
-        g.gain.exponentialRampToValueAtTime(0.001, when + 0.03);
-        o.connect(g); g.connect(dest); o.start(when); o.stop(when + 0.035);
-      } else if (type === "shutter" || type === "camera_flash") {
-        [0, 0.05].forEach(off => {
-          const buf = actx.createBuffer(1, Math.floor(actx.sampleRate * 0.028), actx.sampleRate);
-          const d = buf.getChannelData(0);
-          for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.7;
-          const src = actx.createBufferSource(); src.buffer = buf;
-          const flt = actx.createBiquadFilter(); flt.type = "highpass"; flt.frequency.value = 1800;
-          const g = actx.createGain();
-          g.gain.setValueAtTime(0.34, when + off);
-          g.gain.exponentialRampToValueAtTime(0.001, when + off + 0.028);
-          src.connect(flt); flt.connect(g); g.connect(dest);
-          src.start(when + off); src.stop(when + off + 0.032);
-        });
-      } else if (type === "sonar_ping") {
-        const o = actx.createOscillator(), g = actx.createGain();
-        o.type = "sine";
-        o.frequency.setValueAtTime(1046.5, when);
-        g.gain.setValueAtTime(0.001, when);
-        g.gain.linearRampToValueAtTime(0.26, when + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.001, when + 0.65);
-        o.connect(g); g.connect(dest); o.start(when); o.stop(when + 0.68);
-      } else if (type === "chime") {
-        [523.25, 783.99, 1046.5].forEach((f, idx) => {
-          const o = actx.createOscillator(), g = actx.createGain();
-          o.type = "sine"; o.frequency.setValueAtTime(f, when + idx * 0.08);
-          g.gain.setValueAtTime(0.001, when + idx * 0.08);
-          g.gain.linearRampToValueAtTime(0.24, when + idx * 0.08 + 0.02);
-          g.gain.exponentialRampToValueAtTime(0.001, when + idx * 0.08 + 0.45);
-          o.connect(g); g.connect(dest); o.start(when + idx * 0.08); o.stop(when + idx * 0.08 + 0.48);
+          o.type = "sine"; o.frequency.setValueAtTime(f, when + idx * 0.09);
+          g.gain.setValueAtTime(0.001, when + idx * 0.09);
+          g.gain.linearRampToValueAtTime(0.20 * volScale, when + idx * 0.09 + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.001, when + idx * 0.09 + 0.95);
+          o.connect(g); g.connect(dest); o.start(when + idx * 0.09); o.stop(when + idx * 0.09 + 1.0);
         });
       }
     }
 
-    function base64ToArrayBuffer(b64) {
-      const bin = atob(b64);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return bytes.buffer;
+    function generateAutoFoleyEvents(bp, foleyMode) {
+      if (foleyMode === "json_only" || !bp) return [];
+      const events = [];
+      const isFull = foleyMode === "full_foley";
+
+      function scanLayers(layers, parentOffset = 0) {
+        (layers || []).forEach(l => {
+          const st = parentOffset + (l.start ?? 0);
+          const p = l.props || {};
+          const type = l.type;
+
+          if (type === "word_slam") {
+            events.push({ t: st, type: "sub_thud", vol: 0.85 });
+          } else if (type === "dm_chat") {
+            const msgs = Array.isArray(p.messages) ? p.messages : [];
+            msgs.forEach(m => {
+              const mt = st + (m.t || 0);
+              if (m.typingDur && m.typingDur > 0.2 && isFull) {
+                for (let k = 0; k < Math.min(5, Math.floor(m.typingDur / 0.22)); k++) {
+                  events.push({ t: Math.max(st, mt - m.typingDur + k * 0.22), type: "typing", vol: 0.45 });
+                }
+              }
+              events.push({ t: mt, type: m.side === "left" ? "dm_recv" : "dm_pop", vol: 0.9 });
+            });
+          } else if (type === "ecg_line") {
+            events.push({ t: st + 0.2, type: "heartbeat", vol: 0.95 });
+          } else if (type === "card" && st > 0.1 && isFull) {
+            events.push({ t: st, type: "whoosh", vol: 0.45 });
+          }
+
+          if (type === "group" && Array.isArray(l.children)) {
+            scanLayers(l.children, st);
+          }
+        });
+      }
+
+      scanLayers(bp.layers, 0);
+      return events;
     }
 
-    // =========================================================================
-    // 4. LOCAL NEURAL TTS TEST & PARALLEL CHAPTER VOICE FETCHER
-    // =========================================================================
-    async function testLocalNeuralVoice() {
-      const speaker = document.getElementById("proj-speaker").value;
-      const depth = document.getElementById("proj-depth").value;
-      const status = document.getElementById("status-txt");
-      const errEl = document.getElementById("render-err");
-      errEl.style.display = "none";
-      status.textContent = "🔊 Generating Deep Equalized Neural Voice...";
-
-      const sampleLines = {
-        bn_male_deep: "নমস্কার, নেক্সোরা স্টুডিও ভার্সন তেত্রিশ এখন সম্পূর্ণ প্রস্তুত।",
-        bn_female_clear: "নমস্কার, নেক্সোরা স্টুডিও ভার্সন তেত্রিশ এখন সম্পূর্ণ প্রস্তুত।",
-        en_in_male: "Welcome to MindDecode. Your neural documentary studio is now online.",
-        en_in_female: "Welcome to MindDecode. Your neural documentary studio is now online."
-      };
-      const testText = sampleLines[speaker] || "नमस्ते, माइंडडीकोड डॉक्यूमेंट्री स्टूडियो अब पूरी तरह तैयार है।";
-
-      try {
-        const res = await fetch("/api/tts", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: testText, speaker, depth, emotion: "documentary" })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.audio_b64) throw new Error(data.error || `HTTP ${res.status}`);
-
-        const actx = ensureLiveAudioCtx();
-        const decoded = await actx.decodeAudioData(base64ToArrayBuffer(data.audio_b64));
-        const src = actx.createBufferSource();
-        src.buffer = decoded;
-        src.connect(actx.destination);
-        src.start();
-        status.textContent = `✅ Neural Voice Ready! (${data.engine_used} • ${data.duration}s)`;
-      } catch (e) {
-        status.textContent = "❌ Local TTS Test Failed:";
-        errEl.style.display = "block";
-        errEl.textContent = "TTS Error: " + (e.message || String(e));
-      }
+    function previewRomanticFoley() {
+      const actx = ensureLiveAudioCtx();
+      const dest = liveAnalyser || actx.destination;
+      const now = actx.currentTime + 0.05;
+      triggerSfx(actx, dest, "piano_chord", now, 1.0);
+      triggerSfx(actx, dest, "typing", now + 0.55, 0.8);
+      triggerSfx(actx, dest, "typing", now + 0.75, 0.8);
+      triggerSfx(actx, dest, "dm_recv", now + 1.05, 1.0);
+      triggerSfx(actx, dest, "heartbeat", now + 1.55, 1.1);
+      document.getElementById("status-txt").textContent = "🎧 Playing Midnight Piano Chord → Typing → Secret DM Pop → Heartbeat!";
     }
 
-    async function fetchAllChapterVoices(decodeCtx, chapters) {
-      const voiceSource = document.getElementById("proj-voice-source").value;
-      if (voiceSource !== "local_neural" || customVoiceFile) return;
+    function startRomanticCinemaScore(actx, dest, t0, dur, mood, hasVoice) {
+      if (mood === "custom_only") return;
 
-      const defaultSpeaker = document.getElementById("proj-speaker").value;
-      const depth = document.getElementById("proj-depth").value;
-
-      const allJobs = [];
-      chapters.forEach((ch, cIdx) => {
-        (ch.voiceover || []).forEach((cue, i) => {
-          const txt = String(cue.text || "").trim();
-          if (txt) allJobs.push({ cue, txt, cIdx, idx: i });
-        });
-      });
-      if (!allJobs.length) return;
-
-      let completed = 0;
-      const runSingleJob = async (job) => {
-        if (exportCancelled) return;
-        const sp = job.cue.speaker && job.cue.speaker !== "narrator" ? job.cue.speaker : defaultSpeaker;
-        const emo = job.cue.emotion || "documentary";
-        const cKey = `v33|${sp}|${depth}|${emo}|${job.txt}`;
-
-        if (VOICE_CACHE[cKey]) {
-          job.cue._buffer = VOICE_CACHE[cKey];
-          completed++;
-          return;
-        }
-
-        const res = await fetch("/api/tts", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: job.txt, speaker: sp, depth, emotion: emo })
-        });
-        const rawText = await res.text();
-        let data;
-        try { data = JSON.parse(rawText); } catch {
-          throw new Error(`Voice server returned invalid response (HTTP ${res.status}).`);
-        }
-        if (!res.ok || !data.audio_b64) {
-          throw new Error(data.error || `HTTP ${res.status}`);
-        }
-
-        const decoded = await decodeCtx.decodeAudioData(base64ToArrayBuffer(data.audio_b64));
-        VOICE_CACHE[cKey] = decoded;
-        job.cue._buffer = decoded;
-        completed++;
-        document.getElementById("status-txt").textContent = `🎙 Synthesizing Deep Neural Voice (${completed}/${allJobs.length})...`;
-        document.getElementById("prog-fill").style.width = `${Math.round((completed / allJobs.length) * 24)}%`;
-      };
-
-      // Fetch in fast parallel batches of 4
-      for (let i = 0; i < allJobs.length; i += 4) {
-        if (exportCancelled) break;
-        await Promise.all(allJobs.slice(i, i + 4).map(j => runSingleJob(j)));
-      }
-    }
-
-    // =========================================================================
-    // 5. 3-BUS PRO OFFLINE AUDIO MASTERING (VOICE + PUNCHY SFX + DUCKED BGM)
-    // =========================================================================
-    function startBuiltInAmbientPad(actx, dest, t0, dur, voiceWindows) {
-      const padGain = actx.createGain();
-      const baseVol = 0.055, duckVol = 0.019;
-      padGain.gain.setValueAtTime(baseVol, t0);
-      for (const vw of voiceWindows) {
-        padGain.gain.setTargetAtTime(duckVol, t0 + Math.max(0, vw.start - 0.1), 0.09);
-        padGain.gain.setTargetAtTime(baseVol, t0 + vw.end + 0.18, 0.22);
-      }
-      padGain.gain.setTargetAtTime(0.0001, t0 + Math.max(0.2, dur - 0.7), 0.28);
+      const masterBgm = actx.createGain();
+      const baseVol = hasVoice ? 0.065 : 0.125;
+      masterBgm.gain.setValueAtTime(0.001, t0);
+      masterBgm.gain.linearRampToValueAtTime(baseVol, t0 + 0.8);
+      masterBgm.gain.setTargetAtTime(0.0001, t0 + Math.max(0.2, dur - 1.0), 0.4);
 
       const flt = actx.createBiquadFilter();
-      flt.type = "lowpass"; flt.frequency.value = 390;
-      flt.connect(padGain); padGain.connect(dest);
+      flt.type = "lowpass";
+      flt.frequency.setValueAtTime(520, t0);
+      flt.connect(masterBgm);
+      masterBgm.connect(dest);
 
-      [55.0, 82.41, 110.0, 130.81].forEach((freq, idx) => {
-        const osc = actx.createOscillator(); osc.type = "sine"; osc.frequency.value = freq;
-        const og = actx.createGain(); og.gain.value = idx === 0 ? 0.40 : 0.16;
+      const padFreqs = mood === "heartbreak_strings"
+        ? [{ f: 55.0, g: 0.44 }, { f: 110.0, g: 0.16 }, { f: 130.81, g: 0.12 }, { f: 164.81, g: 0.10 }]
+        : [{ f: 65.41, g: 0.40 }, { f: 130.81, g: 0.15 }, { f: 196.00, g: 0.12 }, { f: 246.94, g: 0.09 }];
+
+      padFreqs.forEach(v => {
+        const osc = actx.createOscillator(), og = actx.createGain();
+        osc.type = "sine"; osc.frequency.setValueAtTime(v.f, t0);
+        og.gain.value = v.g;
         osc.connect(og); og.connect(flt);
-        osc.start(t0); osc.stop(t0 + dur + 0.5);
+        osc.start(t0); osc.stop(t0 + dur + 0.6);
       });
+
+      if (mood === "midnight_rain_piano") {
+        const rainDur = dur + 0.4;
+        const rBuf = actx.createBuffer(1, Math.floor(actx.sampleRate * rainDur), actx.sampleRate);
+        const rd = rBuf.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < rd.length; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.997 * b0 + white * 0.029;
+          b1 = 0.985 * b1 + white * 0.032;
+          b2 = 0.950 * b2 + white * 0.048;
+          rd[i] = (b0 + b1 + b2) * 0.18;
+        }
+        const rSrc = actx.createBufferSource(); rSrc.buffer = rBuf;
+        const rFlt = actx.createBiquadFilter(); rFlt.type = "bandpass"; rFlt.frequency.value = 1100; rFlt.Q.value = 0.6;
+        const rGain = actx.createGain(); rGain.gain.value = 0.24;
+        rSrc.connect(rFlt); rFlt.connect(rGain); rGain.connect(masterBgm);
+        rSrc.start(t0); rSrc.stop(t0 + rainDur);
+      }
+
+      const notes = [329.63, 293.66, 261.63, 246.94, 220.0, 261.63];
+      let idx = 0;
+      for (let st = 0.8; st < dur - 1.2; st += 3.5) {
+        const freq = notes[idx % notes.length]; idx++;
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(freq, t0 + st);
+        g.gain.setValueAtTime(0.001, t0 + st);
+        g.gain.linearRampToValueAtTime(0.22, t0 + st + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + st + 2.4);
+        o.connect(g); g.connect(masterBgm);
+        o.start(t0 + st); o.stop(t0 + st + 2.5);
+      }
     }
 
     async function renderStitchedAudioOffline(timelinePlan) {
       const sampleRate = 44100;
       const totalDur = timelinePlan.totalDuration;
-      const totalSamples = Math.ceil((totalDur + 0.2) * sampleRate);
+      const totalSamples = Math.ceil((totalDur + 0.25) * sampleRate);
       const offCtx = new OfflineAudioContext(2, totalSamples, sampleRate);
 
-      // Master Broadcast Limiter
       const limiter = offCtx.createDynamicsCompressor();
-      limiter.threshold.value = -2.0;
-      limiter.knee.value = 6.0;
-      limiter.ratio.value = 12.0;
-      limiter.attack.value = 0.003;
-      limiter.release.value = 0.12;
+      limiter.threshold.value = -2.0; limiter.knee.value = 6.0; limiter.ratio.value = 12.0;
+      limiter.attack.value = 0.003; limiter.release.value = 0.12;
       limiter.connect(offCtx.destination);
 
-      // BUS 1: VOICE BUS
-      const voiceBus = offCtx.createGain();
-      voiceBus.gain.value = 1.06;
-      voiceBus.connect(limiter);
+      const sfxGainVal = parseFloat(document.getElementById("exp-sfx-gain").value) || 2.8;
+      const sfxBus = offCtx.createGain(); sfxBus.gain.value = sfxGainVal; sfxBus.connect(limiter);
+      const bgmBus = offCtx.createGain(); bgmBus.gain.value = 1.0; bgmBus.connect(limiter);
+      const voiceBus = offCtx.createGain(); voiceBus.gain.value = 1.18; voiceBus.connect(limiter);
 
-      // BUS 2: PUNCHY SFX BUS
-      const sfxGainVal = parseFloat(document.getElementById("exp-sfx-gain").value) || 2.7;
-      const sfxEq = offCtx.createBiquadFilter();
-      sfxEq.type = "highshelf"; sfxEq.frequency.value = 2600; sfxEq.gain.value = 3.6;
-      const sfxBus = offCtx.createGain();
-      sfxBus.gain.value = sfxGainVal;
-      sfxBus.connect(sfxEq); sfxEq.connect(limiter);
+      const foleyMode = document.getElementById("proj-foley-mode").value;
+      const scoreMood = document.getElementById("proj-score-mood").value;
+      const hasVoice = Boolean(customVoiceFile);
 
-      // BUS 3: BGM BUS
-      const bgmBus = offCtx.createGain();
-      bgmBus.gain.value = 1.0;
-      bgmBus.connect(limiter);
-
-      const voiceWindows = [];
-      exportCaptionCues = [];
-      const envLen = Math.ceil((totalDur + 1) * 30);
-      exportVoiceEnvelope = new Float32Array(envLen);
-
-      const addBufferToEnvelope = (buf, startSec, playRate) => {
-        const ch0 = buf.getChannelData(0);
-        const sr = buf.sampleRate;
-        const effDur = buf.duration / playRate;
-        const startFrame = Math.floor(startSec * 30);
-        const endFrame = Math.min(envLen - 1, Math.ceil((startSec + effDur) * 30));
-        for (let f = Math.max(0, startFrame); f <= endFrame; f++) {
-          const localT = (f / 30 - startSec) * playRate;
-          const sIdx = Math.floor(localT * sr);
-          if (sIdx < 0 || sIdx >= ch0.length) continue;
-          let sum = 0, cnt = 0;
-          const step = Math.max(1, Math.floor(sr / 300));
-          const win = Math.min(ch0.length, sIdx + Math.floor(sr / 30));
-          for (let j = sIdx; j < win; j += step) { sum += ch0[j] * ch0[j]; cnt++; }
-          const rms = cnt ? Math.min(1, Math.sqrt(sum / cnt) * 3.4) : 0;
-          if (rms > exportVoiceEnvelope[f]) exportVoiceEnvelope[f] = rms;
-        }
-      };
-
-      const voiceSource = document.getElementById("proj-voice-source").value;
-      if (voiceSource !== "mute") {
-        if (customVoiceFile) {
-          if (!customVoiceBuffer) {
-            customVoiceBuffer = await offCtx.decodeAudioData(await customVoiceFile.arrayBuffer());
-          }
-          const vSrc = offCtx.createBufferSource();
-          vSrc.buffer = customVoiceBuffer;
-          vSrc.connect(voiceBus);
-          vSrc.start(0);
-          addBufferToEnvelope(customVoiceBuffer, 0, 1.0);
-          voiceWindows.push({ start: 0, end: customVoiceBuffer.duration });
-        } else if (voiceSource === "local_neural") {
-          for (const seg of timelinePlan.segments) {
-            const cues = seg.chapter.voiceover || [];
-            let lastEnd = 0;
-            for (let i = 0; i < cues.length; i++) {
-              const cue = cues[i];
-              if (!cue._buffer) continue;
-              const desired = Math.max(0, Number(cue.t || 0));
-              const safeLocal = Math.max(desired, lastEnd + 0.06);
-              let playRate = 1.0;
-              if (i < cues.length - 1) {
-                const nextStart = Number(cues[i + 1].t || seg.baseDuration);
-                const slot = Math.max(1.1, nextStart - safeLocal - 0.1);
-                if (cue._buffer.duration > slot) playRate = Math.min(1.20, cue._buffer.duration / slot);
-              }
-              const effDur = cue._buffer.duration / playRate;
-              const absStart = seg.offset + safeLocal;
-              const vSrc = offCtx.createBufferSource();
-              vSrc.buffer = cue._buffer;
-              vSrc.playbackRate.value = playRate;
-              vSrc.connect(voiceBus);
-              vSrc.start(absStart);
-
-              addBufferToEnvelope(cue._buffer, absStart, playRate);
-              lastEnd = safeLocal + effDur;
-              voiceWindows.push({ start: absStart, end: absStart + effDur });
-              exportCaptionCues.push({ start: absStart, end: absStart + effDur, text: String(cue.text || "") });
-            }
-          }
-        }
-      }
-
-      // Schedule SFX across all stitched chapters
       for (const seg of timelinePlan.segments) {
-        (seg.chapter.sfx || []).forEach(s => {
+        const explicitSfx = Array.isArray(seg.chapter.sfx) ? seg.chapter.sfx : [];
+        const autoSfx = generateAutoFoleyEvents(seg.chapter, foleyMode);
+
+        explicitSfx.forEach(s => {
           if (s.t >= 0 && s.t <= seg.duration) {
-            triggerSfx(offCtx, sfxBus, s.type, seg.offset + s.t);
+            triggerSfx(offCtx, sfxBus, s.type, seg.offset + s.t, s.vol || 1.0);
           }
         });
-        if (seg.offset > 0.2) {
-          triggerSfx(offCtx, sfxBus, "whoosh", Math.max(0, seg.offset - 0.15));
-        }
+        autoSfx.forEach(a => {
+          if (a.t >= 0 && a.t <= seg.duration) {
+            const absT = seg.offset + a.t;
+            const clash = explicitSfx.some(e => Math.abs((seg.offset + e.t) - absT) < 0.08);
+            if (!clash) triggerSfx(offCtx, sfxBus, a.type, absT, a.vol || 0.75);
+          }
+        });
       }
 
-      // Schedule Auto-Ducked BGM
+      if (customVoiceFile) {
+        if (!customVoiceBuffer) customVoiceBuffer = await offCtx.decodeAudioData(await customVoiceFile.arrayBuffer());
+        const vSrc = offCtx.createBufferSource();
+        vSrc.buffer = customVoiceBuffer;
+        vSrc.connect(voiceBus);
+        vSrc.start(0);
+      }
+
       if (customBgmFile) {
-        if (!customBgmBuffer) {
-          customBgmBuffer = await offCtx.decodeAudioData(await customBgmFile.arrayBuffer());
-        }
+        if (!customBgmBuffer) customBgmBuffer = await offCtx.decodeAudioData(await customBgmFile.arrayBuffer());
         const bSrc = offCtx.createBufferSource();
         bSrc.buffer = customBgmBuffer; bSrc.loop = true;
         const bGain = offCtx.createGain();
-        const baseVol = 0.20, duckVol = 0.065;
-        bGain.gain.setValueAtTime(baseVol, 0);
-        for (const vw of voiceWindows) {
-          bGain.gain.setTargetAtTime(duckVol, Math.max(0, vw.start - 0.12), 0.08);
-          bGain.gain.setTargetAtTime(baseVol, vw.end + 0.18, 0.20);
-        }
+        bGain.gain.value = hasVoice ? 0.11 : 0.24;
         bSrc.connect(bGain); bGain.connect(bgmBus);
         bSrc.start(0); bSrc.stop(totalDur + 0.1);
       } else {
-        startBuiltInAmbientPad(offCtx, bgmBus, 0, totalDur, voiceWindows);
+        startRomanticCinemaScore(offCtx, bgmBus, 0, totalDur, scoreMood, hasVoice);
       }
 
-      return await offCtx.startRendering();
+      const rendered = await offCtx.startRendering();
+
+      const envLen = Math.ceil((totalDur + 1) * 30);
+      exportAudioEnvelope = new Float32Array(envLen);
+      const ch0 = rendered.getChannelData(0);
+      const sr = rendered.sampleRate;
+      const winSize = Math.floor(sr / 30);
+      for (let f = 0; f < envLen; f++) {
+        const startIdx = f * winSize;
+        if (startIdx >= ch0.length) break;
+        let sum = 0, cnt = 0;
+        const endIdx = Math.min(ch0.length, startIdx + winSize);
+        for (let j = startIdx; j < endIdx; j += 8) { sum += ch0[j] * ch0[j]; cnt++; }
+        exportAudioEnvelope[f] = cnt ? Math.min(1, Math.sqrt(sum / cnt) * 4.0) : 0;
+      }
+
+      return rendered;
     }
 
-    // ==================== PART 2 / 4 ENDS HERE — PASTE PART 3 DIRECTLY BELOW ====================
     // =========================================================================
-    // 6. 3D STUDIO BACKGROUND ENGINE + CINEMA COLOR GRADE LUT PALETTES
+    // 4. ROMANTIC VELVET BACKGROUNDS + RAIN / ROSE PETAL / FIREFLY ENGINE
     // =========================================================================
     function getLutOverrides() {
-      const lut = document.getElementById("proj-lut")?.value || "gold_obsidian";
-      if (lut === "crimson_thriller") {
-        return { accent: "#E11D48", accent2: "#F59E0B", base: "#0D060A" };
-      }
-      if (lut === "emerald_wealth") {
-        return { accent: "#10B981", accent2: "#E5B94C", base: "#05100D" };
-      }
-      if (lut === "cyber_cyan") {
-        return { accent: "#38BDF8", accent2: "#818CF8", base: "#050B14" };
-      }
-      return null; // gold_obsidian uses blueprint's exact colors
+      const lut = document.getElementById("proj-lut")?.value || "crimson_velvet";
+      if (lut === "warm_candle") return { accent: "#F59E0B", accent2: "#F43F5e", base: "#120906" };
+      if (lut === "rainy_midnight") return { accent: "#38BDF8", accent2: "#A855F7", base: "#050914" };
+      return { accent: "#F43F5E", accent2: "#A855F7", base: "#0C040E" };
     }
 
     function drawDynamicBackground(c, p, t, localT, W, H) {
-      const style = p.style || "studio_3d";
+      const style = p.style || "velvet_romance";
       const lutOv = p.lockColors ? null : getLutOverrides();
-      const baseColor = p.baseColor || (lutOv ? lutOv.base : "#070910");
-      const accent = p.accentColor || (lutOv ? lutOv.accent : "#E5B94C");
-      const accent2 = p.accentColor2 || (lutOv ? lutOv.accent2 : "#3B82F6");
-      const vBoost = p.voiceReactive !== false ? voiceEnergy * 0.13 : 0;
+      const baseColor = p.baseColor || lutOv.base;
+      const accent = p.accentColor || lutOv.accent;
+      const accent2 = p.accentColor2 || lutOv.accent2;
+      const bBoost = p.beatReactive !== false ? beatEnergy * 0.16 : 0;
 
       const baseGrad = c.createLinearGradient(0, 0, 0, H);
       baseGrad.addColorStop(0, baseColor);
-      baseGrad.addColorStop(1, "#030408");
+      baseGrad.addColorStop(1, "#030106");
       c.fillStyle = baseGrad;
       c.fillRect(-W, -H, W * 3, H * 3);
-
-      if (style === "solid") return;
 
       if (style === "media" && p.assetId && ASSET_REGISTRY[p.assetId]?.el) {
         const asset = ASSET_REGISTRY[p.assetId];
@@ -1096,112 +916,59 @@
         const sh = asset.type === "video" ? el.videoHeight : el.naturalHeight;
         if (sw > 0 && sh > 0) {
           c.save();
-          const kbZoom = 1.0 + Math.min(0.14, localT * (p.zoomSpeed ?? 0.012));
+          const kbZoom = 1.0 + Math.min(0.14, localT * 0.01);
           const scale = Math.max(W / sw, H / sh) * kbZoom;
-          if ((p.bgBlur ?? 0) > 0.3) c.filter = `blur(${p.bgBlur}px) saturate(${p.saturate ?? 0.9})`;
+          if ((p.bgBlur ?? 2) > 0.3) c.filter = `blur(${p.bgBlur ?? 2}px) saturate(0.9)`;
           c.drawImage(el, (W - sw * scale) / 2, (H - sh * scale) / 2, sw * scale, sh * scale);
           c.restore();
-          c.fillStyle = `rgba(6, 8, 14, ${p.tintOpacity ?? 0.58})`;
+          c.fillStyle = `rgba(8, 3, 12, ${p.tintOpacity ?? 0.62})`;
           c.fillRect(0, 0, W, H);
         }
       } else {
-        // Dual Volumetric Ambient Orbs
-        const mx = W * (0.24 + 0.12 * Math.sin(t * 0.42));
-        const my = H * (0.18 + 0.08 * Math.cos(t * 0.35));
+        const mx = W * (0.28 + 0.12 * Math.sin(t * 0.4));
+        const my = H * (0.22 + 0.08 * Math.cos(t * 0.35));
         const g1 = c.createRadialGradient(mx, my, 20, mx, my, Math.max(W, H) * 0.72);
-        g1.addColorStop(0, hexToRgba(accent, Math.min(0.44, 0.26 + vBoost)));
-        g1.addColorStop(0.45, hexToRgba(accent, 0.08));
+        g1.addColorStop(0, hexToRgba(accent, Math.min(0.45, 0.24 + bBoost)));
+        g1.addColorStop(0.5, hexToRgba(accent, 0.07));
         g1.addColorStop(1, "rgba(0,0,0,0)");
         c.fillStyle = g1;
         c.fillRect(0, 0, W, H);
 
-        const mx2 = W * (0.78 + 0.10 * Math.cos(t * 0.36));
-        const my2 = H * (0.82 + 0.08 * Math.sin(t * 0.32));
-        const g2 = c.createRadialGradient(mx2, my2, 10, mx2, my2, Math.max(W, H) * 0.62);
-        g2.addColorStop(0, hexToRgba(accent2, 0.21 + vBoost * 0.5));
-        g2.addColorStop(0.5, hexToRgba(accent2, 0.05));
+        const mx2 = W * (0.76 + 0.10 * Math.cos(t * 0.32));
+        const my2 = H * (0.78 + 0.08 * Math.sin(t * 0.30));
+        const g2 = c.createRadialGradient(mx2, my2, 10, mx2, my2, Math.max(W, H) * 0.65);
+        g2.addColorStop(0, hexToRgba(accent2, 0.22 + bBoost * 0.5));
         g2.addColorStop(1, "rgba(0,0,0,0)");
         c.fillStyle = g2;
         c.fillRect(0, 0, W, H);
 
-        // Volumetric Overhead Stage Light Cone
-        if (p.beams !== false) {
-          c.save();
-          c.globalCompositeOperation = "screen";
-          const sway = Math.sin(t * 0.45) * 44;
-          const beamGrad = c.createLinearGradient(W * 0.5 + sway, -40, W * 0.5, H * 0.85);
-          beamGrad.addColorStop(0, hexToRgba(accent, 0.18 + vBoost * 0.35));
-          beamGrad.addColorStop(0.55, hexToRgba(accent, 0.035));
-          beamGrad.addColorStop(1, "rgba(0,0,0,0)");
-          c.fillStyle = beamGrad;
-          c.beginPath();
-          c.moveTo(W * 0.32 + sway, -20);
-          c.lineTo(W * 0.68 + sway, -20);
-          c.lineTo(W * 0.92 + sway * 0.4, H);
-          c.lineTo(W * 0.08 + sway * 0.4, H);
-          c.closePath();
-          c.fill();
-          c.restore();
-        }
-
-        // 3D Perspective Floor Grid / Dot Matrix / Radar
-        if (style === "matte_editorial" || style === "studio_3d" || style === "cinematic_gradient") {
-          const horizonY = H * 0.66;
-          c.save();
-          const floorFade = c.createLinearGradient(0, horizonY, 0, H);
-          floorFade.addColorStop(0, "rgba(255,255,255,0)");
-          floorFade.addColorStop(0.35, hexToRgba(accent, 0.15));
-          floorFade.addColorStop(1, hexToRgba(accent, 0.03));
-          c.strokeStyle = floorFade;
-          c.lineWidth = 1;
-          for (let i = -12; i <= 12; i++) {
-            c.beginPath();
-            c.moveTo(W * 0.5 + i * 54, horizonY);
-            c.lineTo(W * 0.5 + i * 245, H + 20);
-            c.stroke();
-          }
-          const rows = 7, scroll = (t * 0.35) % 1;
-          for (let r = 0; r < rows; r++) {
-            const u = (r + scroll) / rows;
-            const py = horizonY + Math.pow(u, 2.2) * (H - horizonY + 20);
-            c.beginPath(); c.moveTo(0, py); c.lineTo(W, py); c.stroke();
-          }
-          c.restore();
-        } else if (style === "dot_matrix") {
-          const step = p.gridSize || 42;
-          const ox = (t * (p.driftX ?? 6)) % step;
-          const oy = (t * (p.driftY ?? 4)) % step;
-          c.fillStyle = p.lineColor || "rgba(255, 255, 255, 0.14)";
-          for (let x = -step + ox; x < W + step; x += step) {
-            for (let y = -step + oy; y < H + step; y += step) {
-              c.beginPath(); c.arc(x, y, 1.3, 0, Math.PI * 2); c.fill();
-            }
-          }
-        } else if (style === "radial_radar") {
-          const cx = W * 0.5, cy = H * 0.5, maxR = Math.max(W, H) * 0.62;
-          c.strokeStyle = p.lineColor || hexToRgba(accent, 0.16);
-          c.lineWidth = 1.1;
-          for (let i = 1; i <= 5; i++) {
-            const r = (i / 5) * maxR + ((t * 18) % (maxR / 5));
-            c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke();
-          }
-        }
+        c.save();
+        c.globalCompositeOperation = "screen";
+        const sway = Math.sin(t * 0.4) * 35;
+        const beamGrad = c.createLinearGradient(W * 0.5 + sway, -30, W * 0.5, H * 0.85);
+        beamGrad.addColorStop(0, hexToRgba(accent, 0.16 + bBoost * 0.3));
+        beamGrad.addColorStop(1, "rgba(0,0,0,0)");
+        c.fillStyle = beamGrad;
+        c.beginPath();
+        c.moveTo(W * 0.34 + sway, -20); c.lineTo(W * 0.66 + sway, -20);
+        c.lineTo(W * 0.90, H); c.lineTo(W * 0.10, H);
+        c.closePath(); c.fill();
+        c.restore();
       }
 
       if (p.watermark) {
         c.save();
-        const wmDrift = Math.sin(t * 0.25) * 32;
-        c.font = `800 ${p.watermarkSize || 230}px ${FONT_SANS}`;
-        c.textAlign = "center";
-        c.textBaseline = "middle";
-        c.fillStyle = hexToRgba(p.watermarkColor || "#FFFFFF", p.watermarkOpacity ?? 0.044);
-        c.fillText(String(p.watermark), W * 0.5 + wmDrift, H * 0.52);
+        const wmDrift = Math.sin(t * 0.25) * 24;
+        c.font = `italic 800 ${p.watermarkSize || 190}px ${FONT_SERIF}`;
+        c.textAlign = "center"; c.textBaseline = "middle";
+        c.fillStyle = hexToRgba("#FDA4AF", p.watermarkOpacity ?? 0.042);
+        c.fillText(String(p.watermark), W * 0.5 + wmDrift, H * 0.50);
         c.restore();
       }
     }
 
     // =========================================================================
-    // 7. EDITORIAL LAYER RENDERER (BENTO GLASS + STAT RING + CALLOUT + TIMELINE)
+    // 5. ROMANTIC VISUAL LAYER RENDERER (DM CHAT, RAIN, ROSE PETALS, CAPTIONS)
     // =========================================================================
     function syncVideoAssetTime(asset, localT, playingNow) {
       if (!asset || asset.type !== "video" || !asset.el) return;
@@ -1226,61 +993,51 @@
       const localT = t - start;
       const tr = evalProps(layer.keyframes, localT, {
         x: 0, y: 0, scale: 1, scaleX: 1, scaleY: 1,
-        rotation: 0, opacity: 1, blur: 0, progress: 1, value: 0, activeIndex: -1
+        rotation: 0, opacity: 1, blur: 0, progress: 1, value: 0
       });
       if (tr.opacity <= 0.004) return;
 
       const p = layer.props || {};
-      const type = layer.type === "grid_bg" ? "bg_layer" : layer.type;
+      const type = layer.type;
 
       c.save();
       c.globalAlpha = Math.max(0, Math.min(1, tr.opacity));
       if (layer.blendMode) c.globalCompositeOperation = layer.blendMode;
       if (tr.blur > 0.35) c.filter = `blur(${tr.blur.toFixed(1)}px)`;
 
-      let pxOff = 0, pyOff = 0;
-      if (!layer.screenSpace && cam && layer.parallax !== undefined && layer.parallax !== 1) {
-        const factor = 1 - layer.parallax;
-        pxOff = cam.x * factor;
-        pyOff = cam.y * factor;
-      }
-
-      // Subtle living micro-float for Bento groups (adds cinematic parallax depth)
-      const floatY = (type === "group" && p.float !== false) ? Math.sin(t * 1.6 + (layer.zIndex || 0)) * 3.2 : 0;
-      const vrScale = layer.voiceReactive ? (1 + voiceEnergy * (p.voicePulse ?? 0.035)) : 1;
+      const floatY = (type === "group" && p.float !== false) ? Math.sin(t * 1.5 + (layer.zIndex || 0)) * 3.0 : 0;
+      const bScale = (layer.beatReactive || layer.voiceReactive) ? (1 + beatEnergy * 0.035) : 1;
 
       if (type === "bg_layer") {
-        if (p.style === "media" && p.assetId && ASSET_REGISTRY[p.assetId]) {
-          syncVideoAssetTime(ASSET_REGISTRY[p.assetId], localT, playingNow);
-        }
+        if (p.style === "media" && p.assetId && ASSET_REGISTRY[p.assetId]) syncVideoAssetTime(ASSET_REGISTRY[p.assetId], localT, playingNow);
         drawDynamicBackground(c, p, t, localT, W, H);
         c.restore();
         return;
       }
 
-      if (type === "backdrop_blur") {
-        const dim = (p.dimOpacity ?? 0.64) * Math.max(0, Math.min(1, tr.progress));
-        c.fillStyle = hexToRgba(p.tintColor || "#07080c", dim);
-        c.fillRect(-W, -H, W * 3, H * 3);
-        if (p.glowColor) {
-          const rg = c.createRadialGradient(W * 0.5, H * 0.5, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.52);
-          rg.addColorStop(0, hexToRgba(p.glowColor, 0.11 * tr.progress));
-          rg.addColorStop(1, "rgba(0,0,0,0)");
-          c.fillStyle = rg;
-          c.fillRect(0, 0, W, H);
+      if (type === "chroma_flash") {
+        c.globalCompositeOperation = "screen";
+        const prog = Math.max(0, Math.min(1, tr.progress));
+        const intensity = Math.sin(prog * Math.PI);
+        if (intensity > 0.02) {
+          const shift = (p.shift || 20) * intensity;
+          c.fillStyle = `rgba(244, 63, 94, ${(0.22 * intensity).toFixed(3)})`;
+          c.fillRect(-shift, 0, W, H);
+          c.fillStyle = `rgba(168, 85, 247, ${(0.22 * intensity).toFixed(3)})`;
+          c.fillRect(shift, 0, W, H);
         }
         c.restore();
         return;
       }
 
       if (type === "light_leak") {
-        c.globalCompositeOperation = layer.blendMode || "screen";
-        const col1 = p.color1 || "#E5B94C", col2 = p.color2 || "#F4F4F6";
+        c.globalCompositeOperation = "screen";
+        const col1 = p.color1 || "#F43F5E", col2 = p.color2 || "#F59E0B";
         const prog = Math.max(0, Math.min(1, tr.progress));
         const sweepX = W * (-0.15 + prog * 1.3);
         const sweepY = H * (0.28 + 0.22 * Math.sin(prog * Math.PI));
         const g1 = c.createRadialGradient(sweepX, sweepY, 10, sweepX, sweepY, Math.max(W, H) * 0.58);
-        g1.addColorStop(0, hexToRgba(col1, 0.36));
+        g1.addColorStop(0, hexToRgba(col1, 0.34));
         g1.addColorStop(0.45, hexToRgba(col2, 0.14));
         g1.addColorStop(1, "rgba(0,0,0,0)");
         c.fillStyle = g1;
@@ -1289,713 +1046,335 @@
         return;
       }
 
-      if (type === "spotlight") {
-        const shape = p.shape || "rect";
-        const dim = p.dimOpacity ?? 0.74;
-        const borderCol = p.borderColor || "#E5B94C";
-        const rx = (p.w || 420) * tr.scale * tr.scaleX;
-        const ry = (p.h || 220) * tr.scale * tr.scaleY;
-        const rad = (p.r || 150) * tr.scale;
-        const sxCenter = tr.x + pxOff, syCenter = tr.y + pyOff;
-        c.fillStyle = `rgba(5, 6, 10, ${dim})`;
-        c.beginPath(); c.rect(-W, -H, W * 3, H * 3);
-        if (shape === "circle") { c.moveTo(sxCenter + rad, syCenter); c.arc(sxCenter, syCenter, rad, 0, Math.PI * 2, true); }
-        else {
-          const sx = sxCenter - rx / 2, sy = syCenter - ry / 2, cr = Math.min(p.radius ?? 14, rx / 2, ry / 2);
-          c.moveTo(sx + cr, sy); c.lineTo(sx, sy + cr); c.lineTo(sx, sy + ry - cr); c.lineTo(sx + cr, sy + ry);
-          c.lineTo(sx + rx - cr, sy + ry); c.lineTo(sx + rx, sy + ry - cr); c.lineTo(sx + rx, sy + cr); c.lineTo(sx + rx - cr, sy);
-          c.closePath();
-        }
-        c.fill("evenodd");
-        if (p.showBorder !== false) {
-          c.strokeStyle = borderCol; c.lineWidth = p.lineWidth || 1.75;
-          if (shape === "circle") { c.beginPath(); c.arc(sxCenter, syCenter, rad, 0, Math.PI * 2); c.stroke(); }
-          else { roundRectPath(c, sxCenter - rx / 2, syCenter - ry / 2, rx, ry, p.radius ?? 14); c.stroke(); }
-        }
-        c.restore();
-        return;
-      }
-
-      c.translate(tr.x + pxOff, tr.y + pyOff + floatY);
+      c.translate(tr.x, tr.y + floatY);
       if (tr.rotation !== 0) c.rotate((tr.rotation * Math.PI) / 180);
-      c.scale(tr.scale * tr.scaleX * vrScale, tr.scale * tr.scaleY * vrScale);
+      c.scale(tr.scale * tr.scaleX * bScale, tr.scale * tr.scaleY * bScale);
 
       switch (type) {
         case "group": {
-          const children = Array.isArray(layer.children) ? layer.children : [];
-          for (const child of children) drawLayer(c, child, localT, W, H, playingNow, null);
+          (layer.children || []).forEach(child => drawLayer(c, child, localT, W, H, playingNow, null));
           break;
         }
 
         case "particles": {
-          const count = Math.min(PARTICLE_SEED.length, p.count || 32);
-          const col = p.color || "229, 185, 76";
-          const speed = p.speed ?? 0.7;
-          const vPulse = 1 + voiceEnergy * 0.16;
+          const mode = p.mode || "rose_petals";
+          const count = Math.min(PARTICLE_SEED.length, p.count || 48);
           for (let i = 0; i < count; i++) {
             const pt = PARTICLE_SEED[i];
-            const px = (((pt.x + pt.vx * t * speed) % 1) + 1) % 1 * W;
-            const py = (((pt.y + pt.vy * t * speed) % 1) + 1) % 1 * H;
-            const twinkle = 0.5 + 0.5 * Math.sin(t * 1.9 + pt.phase);
-            c.fillStyle = `rgba(${col}, ${(pt.a * twinkle).toFixed(3)})`;
-            c.beginPath(); c.arc(px, py, pt.r * (p.sizeScale || 1.1) * 1.6 * vPulse, 0, Math.PI * 2); c.fill();
+            if (mode === "rain") {
+              const px = (((pt.x + t * 0.08) % 1) + 1) % 1 * W;
+              const py = (((pt.y + t * (1.2 + (i % 4) * 0.2)) % 1) + 1) % 1 * H;
+              c.strokeStyle = `rgba(186, 230, 253, ${(0.16 + (i % 3) * 0.08).toFixed(2)})`;
+              c.lineWidth = 1.2;
+              c.beginPath(); c.moveTo(px, py); c.lineTo(px - 4, py + 22); c.stroke();
+            } else if (mode === "rose_petals") {
+              const sway = Math.sin(t * 1.4 + pt.phase) * 28;
+              const px = (((pt.x + pt.vx * t) % 1) + 1) % 1 * W + sway;
+              const py = (((pt.y + pt.vy * t * 3.2) % 1) + 1) % 1 * H;
+              c.save();
+              c.translate(px, py);
+              c.rotate((pt.rot + t * 45) * Math.PI / 180);
+              c.fillStyle = i % 2 === 0 ? "rgba(244, 63, 94, 0.34)" : "rgba(251, 113, 133, 0.26)";
+              c.beginPath(); c.ellipse(0, 0, 6.5, 3.8, 0, 0, Math.PI * 2); c.fill();
+              c.restore();
+            } else {
+              const px = (((pt.x + Math.sin(t * 0.5 + i) * 0.04) % 1) + 1) % 1 * W;
+              const py = (((pt.y - pt.vy * t * 1.5) % 1) + 1) % 1 * H;
+              const pulse = 0.4 + 0.6 * Math.sin(t * 2.5 + pt.phase);
+              c.fillStyle = `rgba(251, 191, 36, ${(0.38 * pulse).toFixed(2)})`;
+              c.beginPath(); c.arc(px, py, 2.4 * pulse + 1, 0, Math.PI * 2); c.fill();
+            }
           }
           break;
         }
 
-        // APPLE / LINEAR BENTO GLASS EDITORIAL CARD
-        case "card": {
-          const w = p.w || 360, h = p.h || 180, r = p.radius ?? 16;
-          const ax = p.anchor === "tl" ? 0 : -w / 2;
-          const ay = p.anchor === "tl" ? 0 : -h / 2;
-          const accent = p.topAccent || p.glowColor || "#E5B94C";
+        case "dm_chat": {
+          const w = Math.min(p.w || 610, W - 56);
+          const h = p.h || 560;
+          const ax = -w / 2, ay = -h / 2;
 
-          if (p.shadow !== false) {
-            c.shadowColor = "rgba(0, 0, 0, 0.65)";
-            c.shadowBlur = p.shadowBlur ?? 36;
-            c.shadowOffsetY = p.shadowY ?? 14;
+          c.shadowColor = "rgba(0,0,0,0.68)"; c.shadowBlur = 32;
+          roundRectPath(c, ax, ay, w, h, 24);
+          c.fillStyle = "rgba(15, 10, 20, 0.94)"; c.fill(); c.shadowBlur = 0;
+          roundRectPath(c, ax, ay, w, h, 24);
+          c.strokeStyle = "rgba(244, 63, 94, 0.35)"; c.lineWidth = 1.4; c.stroke();
+
+          c.fillStyle = "rgba(255,255,255,0.04)";
+          roundRectPath(c, ax + 10, ay + 10, w - 20, 62, 16); c.fill();
+
+          c.fillStyle = p.avatarColor || "#F43F5E";
+          c.beginPath(); c.arc(ax + 44, ay + 41, 18, 0, Math.PI * 2); c.fill();
+          c.fillStyle = "#FFF"; c.font = `800 15px ${FONT_SANS}`; c.textAlign = "center"; c.textBaseline = "middle";
+          c.fillText((p.contactName || "A")[0].toUpperCase(), ax + 44, ay + 41);
+
+          c.textAlign = "left";
+          c.fillStyle = "#F8FAFC"; c.font = `700 16px ${FONT_SANS}`;
+          c.fillText(p.contactName || "Unknown ❤️", ax + 74, ay + 32);
+
+          const isBlocked = p.blockedAt && localT >= p.blockedAt;
+          c.fillStyle = isBlocked ? "#F43F5E" : "#34D399";
+          c.font = `600 11px ${FONT_MONO}`;
+          c.fillText(isBlocked ? "🚫 YOU CAN NO LONGER MESSAGE THIS ACCOUNT" : (p.status || "● ONLINE · 2:14 AM"), ax + 74, ay + 52);
+
+          const msgs = Array.isArray(p.messages) ? p.messages : [];
+          let curY = ay + 94;
+          const bubbleMaxW = w * 0.72;
+
+          for (const m of msgs) {
+            const mt = m.t || 0;
+            const typingDur = m.typingDur || 0;
+            if (localT < mt - typingDur) continue;
+
+            if (localT < mt) {
+              const bx = m.side === "right" ? (ax + w - 135) : (ax + 24);
+              roundRectPath(c, bx, curY, 110, 38, 16);
+              c.fillStyle = "rgba(255,255,255,0.09)"; c.fill();
+              const dots = ".".repeat(1 + (Math.floor(t * 4) % 3));
+              c.fillStyle = "#FDA4AF"; c.font = `700 13px ${FONT_MONO}`; c.textAlign = "left";
+              c.fillText(`typing${dots}`, bx + 16, curY + 20);
+              curY += 50;
+              continue;
+            }
+
+            const popU = Math.min(1, (localT - mt) / 0.25);
+            c.save();
+            c.globalAlpha *= popU;
+            c.font = `600 16px ${FONT_SANS}`;
+            const lines = wrapText(c, m.text || "", bubbleMaxW - 32);
+            const bw = Math.min(bubbleMaxW, Math.max(130, Math.max(...lines.map(ln => c.measureText(ln).width)) + 36));
+            const bh = lines.length * 23 + 30;
+            const isRight = m.side === "right";
+            const bx = isRight ? (ax + w - bw - 22) : (ax + 22);
+
+            roundRectPath(c, bx, curY, bw, bh, 16);
+            if (isRight) {
+              const rg = c.createLinearGradient(bx, curY, bx + bw, curY + bh);
+              rg.addColorStop(0, "#E11D48"); rg.addColorStop(1, "#9333EA");
+              c.fillStyle = rg;
+            } else {
+              c.fillStyle = "rgba(34, 24, 42, 0.96)";
+            }
+            c.fill();
+            c.strokeStyle = isRight ? "rgba(255,255,255,0.18)" : "rgba(244,63,94,0.28)";
+            c.lineWidth = 1; c.stroke();
+
+            c.fillStyle = "#F8FAFC"; c.textAlign = "left"; c.textBaseline = "top";
+            lines.forEach((ln, li) => c.fillText(ln, bx + 16, curY + 11 + li * 23));
+
+            c.font = `600 10px ${FONT_MONO}`;
+            c.fillStyle = isRight ? "#93C5FD" : "#94A3B8";
+            c.textAlign = "right";
+            c.fillText(`${m.time || "2:14 AM"} ${isRight ? "✓✓" : ""}`, bx + bw - 12, curY + bh - 15);
+            c.restore();
+
+            curY += bh + 12;
           }
+          break;
+        }
+
+        case "story_caption": {
+          const w = Math.min(p.w || 640, W - 48);
+          const h = p.h || 118;
+          const ax = -w / 2, ay = -h / 2;
+
+          roundRectPath(c, ax, ay, w, h, 16);
+          c.fillStyle = "rgba(10, 5, 16, 0.88)"; c.fill();
+          roundRectPath(c, ax, ay, w, h, 16);
+          c.strokeStyle = hexToRgba(p.accentColor || "#F43F5E", 0.45 + beatEnergy * 0.35);
+          c.lineWidth = 1.4; c.stroke();
+
+          if (p.speaker) {
+            c.fillStyle = p.accentColor || "#FDA4AF";
+            c.font = `800 11px ${FONT_MONO}`; c.textAlign = "center"; c.textBaseline = "middle";
+            c.fillText(String(p.speaker).toUpperCase(), 0, ay + 20);
+          }
+
+          c.fillStyle = "#F8FAFC";
+          c.font = `italic 700 ${p.size || 23}px ${FONT_SERIF}`;
+          c.textAlign = "center"; c.textBaseline = "middle";
+          const lines = wrapText(c, p.text || "", w - 40);
+          const startY = (p.speaker ? 10 : 0) - ((lines.length - 1) * 28) / 2;
+          lines.forEach((ln, idx) => c.fillText(ln, 0, startY + idx * 28));
+          break;
+        }
+
+        case "ecg_line": {
+          const w = Math.min(p.w || 520, W - 80);
+          const col = p.color || "#F43F5E";
+          c.strokeStyle = col; c.lineWidth = 3;
+          c.shadowColor = hexToRgba(col, 0.6); c.shadowBlur = 14;
+          c.beginPath();
+          const steps = 80;
+          for (let i = 0; i <= steps; i++) {
+            const u = i / steps;
+            const px = -w / 2 + u * w;
+            const phase = (u * 3 + t * 1.4) % 1;
+            let py = 0;
+            if (phase > 0.42 && phase < 0.46) py = -22;
+            else if (phase >= 0.46 && phase < 0.50) py = 46;
+            else if (phase >= 0.50 && phase < 0.55) py = -54 - beatEnergy * 24;
+            else if (phase >= 0.55 && phase < 0.60) py = 24;
+            if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+          }
+          c.stroke(); c.shadowBlur = 0;
+          break;
+        }
+
+        case "word_slam": {
+          const u = Math.max(0, Math.min(1, localT / (p.slamDur || 0.30)));
+          const slamScale = 1.55 - 0.55 * EASINGS.easeOutQuart(u);
+          const col = p.color || "#F8FAFC";
+          const accent = p.accentColor || "#F43F5E";
+          const safeW = p.maxWidth || (W - 64);
+          let sz = p.size || 56;
+          if (W < H && sz > 44) sz = Math.round(sz * 0.76);
+
+          c.save();
+          c.scale(slamScale, slamScale);
+          c.globalAlpha *= Math.min(1, u * 2.2);
+
+          c.font = `italic 800 ${sz}px ${FONT_SERIF}`;
+          const mainLines = wrapText(c, String(p.text || ""), safeW);
+          const lh = sz * 1.18;
+          const blockH = mainLines.length * lh;
+
+          if (p.kicker) {
+            c.fillStyle = accent;
+            c.font = `800 ${W < H ? 11 : 13}px ${FONT_MONO}`;
+            c.textAlign = "center"; c.textBaseline = "middle";
+            c.fillText(String(p.kicker).toUpperCase(), 0, -(blockH * 0.5) - sz * 0.55);
+          }
+
+          c.shadowColor = hexToRgba(accent, 0.42); c.shadowBlur = 24;
+          c.fillStyle = col;
+          c.font = `italic 800 ${sz}px ${FONT_SERIF}`;
+          c.textAlign = "center"; c.textBaseline = "middle";
+          const startY = -((mainLines.length - 1) * lh) / 2;
+          mainLines.forEach((ln, li) => c.fillText(ln, 0, startY + li * lh));
+
+          if (p.sub) {
+            c.shadowBlur = 0;
+            const subSz = W < H ? 16 : 20;
+            c.fillStyle = "#CBD5E1";
+            c.font = `600 ${subSz}px ${FONT_SANS}`;
+            const subLines = wrapText(c, String(p.sub), safeW);
+            subLines.forEach((sl, si) => c.fillText(sl, 0, (blockH * 0.5) + sz * 0.52 + si * (subSz * 1.28)));
+          }
+          c.restore();
+          break;
+        }
+
+        case "card": {
+          const w = Math.min(p.w || 360, W - 48), h = p.h || 180, r = p.radius ?? 18;
+          const ax = -w / 2, ay = -h / 2;
+          const accent = p.topAccent || "#F43F5E";
+          c.shadowColor = "rgba(0, 0, 0, 0.65)"; c.shadowBlur = 32;
           roundRectPath(c, ax, ay, w, h, r);
-          if (p.fill) { c.fillStyle = p.fill; }
-          else {
-            const bgG = c.createLinearGradient(ax, ay, ax, ay + h);
-            bgG.addColorStop(0, "rgba(24, 28, 42, 0.90)");
-            bgG.addColorStop(1, "rgba(10, 12, 19, 0.96)");
-            c.fillStyle = bgG;
-          }
-          c.fill();
-          c.shadowBlur = 0; c.shadowOffsetY = 0;
+          c.fillStyle = p.fill || "rgba(22, 13, 30, 0.92)"; c.fill(); c.shadowBlur = 0;
 
           if (h > 24) {
-            c.save();
-            roundRectPath(c, ax, ay, w, h, r); c.clip();
-            const innerGlow = c.createRadialGradient(ax + w * 0.5, ay, 8, ax + w * 0.5, ay, w * 0.65);
-            innerGlow.addColorStop(0, hexToRgba(accent, 0.17 + voiceEnergy * 0.08));
-            innerGlow.addColorStop(1, "rgba(0,0,0,0)");
-            c.fillStyle = innerGlow;
-            c.fillRect(ax, ay, w, h * 0.7);
-
+            c.save(); roundRectPath(c, ax, ay, w, h, r); c.clip();
             const rimG = c.createLinearGradient(ax, ay, ax + w, ay);
             rimG.addColorStop(0, "rgba(255,255,255,0)");
-            rimG.addColorStop(0.5, p.topAccent ? hexToRgba(p.topAccent, 0.88) : "rgba(255,255,255,0.44)");
+            rimG.addColorStop(0.5, hexToRgba(accent, 0.88));
             rimG.addColorStop(1, "rgba(255,255,255,0)");
             c.fillStyle = rimG; c.fillRect(ax, ay, w, 2.2);
-
-            if (p.shimmer !== false) drawEditorialShimmer(c, ax, ay, w, h, t + (layer.zIndex || 0) * 0.6, p.shimmerPeriod || 4.2);
-
+            if (p.shimmer !== false) drawEditorialShimmer(c, ax, ay, w, h, t);
             if (p.badge) {
               c.font = `700 11px ${FONT_MONO}`;
               const bw = c.measureText(p.badge).width + 22;
               roundRectPath(c, ax + 18, ay + 16, bw, 24, 999);
-              c.fillStyle = hexToRgba(accent, 0.15); c.fill();
-              c.strokeStyle = hexToRgba(accent, 0.48); c.lineWidth = 1; c.stroke();
+              c.fillStyle = hexToRgba(accent, 0.16); c.fill();
               c.fillStyle = accent; c.textAlign = "left"; c.textBaseline = "middle";
               c.fillText(p.badge, ax + 29, ay + 28.5);
             }
             c.restore();
           }
-
           roundRectPath(c, ax, ay, w, h, r);
-          c.strokeStyle = p.stroke || "rgba(255, 255, 255, 0.14)";
-          c.lineWidth = p.lineWidth || 1.2;
-          c.stroke();
-          break;
-        }
-
-        // NEW v33 VFX: RADIAL STAT GAUGE RING (VOX / MAGNATESMEDIA STYLE)
-        case "stat_ring": {
-          const rad = p.r || 88;
-          const lw = p.lineWidth || 12;
-          const col = p.color || "#E5B94C";
-          const targetPct = Math.max(0, Math.min(1, p.percent ?? 0.82));
-          const prog = EASINGS.easeOutQuart(Math.max(0, Math.min(1, tr.progress)));
-          const curPct = targetPct * prog;
-
-          // Track circle
-          c.strokeStyle = "rgba(255, 255, 255, 0.10)";
-          c.lineWidth = lw;
-          c.beginPath();
-          c.arc(0, 0, rad, 0, Math.PI * 2);
-          c.stroke();
-
-          // Glowing Progress Arc
-          c.save();
-          c.shadowColor = hexToRgba(col, 0.45);
-          c.shadowBlur = 14;
-          c.strokeStyle = col;
-          c.lineWidth = lw;
-          c.lineCap = "round";
-          c.beginPath();
-          c.arc(0, 0, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * curPct);
-          c.stroke();
-          c.restore();
-
-          // Center Value & Sub-label
-          const dispVal = p.labelValue || `${Math.round(curPct * 100)}%`;
-          c.fillStyle = "#F4F4F6";
-          c.font = `800 ${p.valueSize || 34}px ${FONT_MONO}`;
-          c.textAlign = "center";
-          c.textBaseline = "middle";
-          c.fillText(dispVal, 0, p.sub ? -10 : 0);
-
-          if (p.sub) {
-            c.fillStyle = "#94A3B8";
-            c.font = `700 11px ${FONT_MONO}`;
-            c.fillText(String(p.sub).toUpperCase(), 0, 22);
-          }
-          break;
-        }
-
-        // NEW v33 VFX: DOCUMENTARY CALLOUT PIN (TARGET DOT + ELBOW LINE + GLASS TAG)
-        case "callout_pin": {
-          const prog = EASINGS.easeOutQuart(Math.max(0, Math.min(1, tr.progress)));
-          const dx = p.dx ?? 110;
-          const dy = p.dy ?? -68;
-          const col = p.color || "#E5B94C";
-          const tagText = String(p.text || "KEY DATA POINT");
-
-          // Pulsing target dot at (0,0)
-          const pulse = 1 + 0.25 * Math.sin(t * 5.0);
-          c.fillStyle = hexToRgba(col, 0.24);
-          c.beginPath(); c.arc(0, 0, 12 * pulse, 0, Math.PI * 2); c.fill();
-          c.fillStyle = col;
-          c.beginPath(); c.arc(0, 0, 5, 0, Math.PI * 2); c.fill();
-
-          if (prog > 0.05) {
-            const p1 = Math.min(1, prog * 2);
-            const p2 = Math.max(0, (prog - 0.5) * 2);
-            const ex = dx * p1, ey = dy * p1;
-            const tailW = (dx >= 0 ? 1 : -1) * 44 * p2;
-
-            c.strokeStyle = col;
-            c.lineWidth = 2.2;
-            c.beginPath();
-            c.moveTo(0, 0);
-            c.lineTo(ex, ey);
-            if (p2 > 0) c.lineTo(ex + tailW, ey);
-            c.stroke();
-
-            if (p2 > 0.35) {
-              c.save();
-              c.globalAlpha *= Math.min(1, (p2 - 0.35) / 0.65);
-              c.font = `700 13px ${FONT_MONO}`;
-              const tw = c.measureText(tagText).width + 26;
-              const bx = dx >= 0 ? (ex + tailW + 6) : (ex + tailW - tw - 6);
-              const by = ey - 17;
-              roundRectPath(c, bx, by, tw, 34, 8);
-              c.fillStyle = "rgba(12, 14, 22, 0.94)";
-              c.fill();
-              c.strokeStyle = hexToRgba(col, 0.65);
-              c.lineWidth = 1.2;
-              c.stroke();
-              c.fillStyle = "#F4F4F6";
-              c.textAlign = "left";
-              c.textBaseline = "middle";
-              c.fillText(tagText, bx + 13, ey + 0.5);
-              c.restore();
-            }
-          }
-          break;
-        }
-
-        // NEW v33 VFX: HORIZONTAL CHRONOLOGICAL TIMELINE BAR
-        case "timeline_bar": {
-          const w = p.w || 840;
-          const nodes = Array.isArray(p.nodes) && p.nodes.length ? p.nodes : [
-            { year: "STEP 1", label: "Trigger" },
-            { year: "STEP 2", label: "Action" },
-            { year: "STEP 3", label: "Reward" }
-          ];
-          const prog = EASINGS.easeOutQuart(Math.max(0, Math.min(1, tr.progress)));
-          const col = p.color || "#E5B94C";
-          const x0 = -w / 2;
-
-          // Base rail
-          c.strokeStyle = "rgba(255, 255, 255, 0.14)";
-          c.lineWidth = 3;
-          c.beginPath(); c.moveTo(x0, 0); c.lineTo(x0 + w, 0); c.stroke();
-
-          // Active glowing rail
-          c.strokeStyle = col;
-          c.lineWidth = 3.5;
-          c.beginPath(); c.moveTo(x0, 0); c.lineTo(x0 + w * prog, 0); c.stroke();
-
-          const span = Math.max(1, nodes.length - 1);
-          nodes.forEach((nd, idx) => {
-            const u = idx / span;
-            const nx = x0 + u * w;
-            const reached = prog >= u - 0.02;
-
-            c.beginPath();
-            c.arc(nx, 0, reached ? 9 : 6, 0, Math.PI * 2);
-            c.fillStyle = reached ? col : "#1E293B";
-            c.fill();
-            c.strokeStyle = "#080A0F";
-            c.lineWidth = 2.5;
-            c.stroke();
-
-            c.fillStyle = reached ? col : "#64748B";
-            c.font = `800 13px ${FONT_MONO}`;
-            c.textAlign = "center";
-            c.textBaseline = "bottom";
-            c.fillText(nd.year || "", nx, -16);
-
-            c.fillStyle = reached ? "#F4F4F6" : "#94A3B8";
-            c.font = `600 15px ${FONT_SANS}`;
-            c.textBaseline = "top";
-            c.fillText(nd.label || "", nx, 16);
-          });
+          c.strokeStyle = "rgba(255, 255, 255, 0.14)"; c.lineWidth = 1.2; c.stroke();
           break;
         }
 
         case "text": {
-          const weight = p.weight || 700, size = p.size || 40;
-          const isSerif = p.serif === true, isItalic = p.italic === true || isSerif;
-          const family = p.font || (isSerif ? FONT_SERIF : (p.mono ? FONT_MONO : FONT_SANS));
-          c.font = `${isItalic ? "italic " : ""}${weight} ${size}px ${family}`;
-          c.textAlign = p.align || "center"; c.textBaseline = p.baseline || "middle";
-
+          const weight = p.weight || 700, size = p.size || 36;
+          const isSerif = p.serif === true;
+          const family = isSerif ? FONT_SERIF : (p.mono ? FONT_MONO : FONT_SANS);
+          c.font = `${isSerif ? "italic " : ""}${weight} ${size}px ${family}`;
+          c.textAlign = "center"; c.textBaseline = "middle";
           let txt = String(p.text || "");
           if (p.reveal === "typewriter") txt = txt.slice(0, Math.floor(txt.length * Math.max(0, Math.min(1, tr.progress))));
-
-          const lines = p.maxWidth ? wrapText(c, txt, p.maxWidth) : [txt];
-          const lh = p.lineHeight || size * 1.28, totalH = lines.length * lh;
-
-          const isMaskOrBlur = p.reveal === "mask_up" || p.reveal === "blur_up";
-          if (isMaskOrBlur) {
-            const prog = EASINGS.easeOutQuart(Math.max(0, Math.min(1, tr.progress)));
-            c.save();
-            if (p.reveal === "mask_up") { c.beginPath(); c.rect(-W, -totalH * 0.7, W * 2, totalH * 1.4); c.clip(); }
-            else {
-              c.globalAlpha *= Math.min(1, prog * 1.45);
-              if (prog < 0.85 && !document.getElementById("chk-fast-grain").checked) {
-                c.filter = `blur(${((1 - prog) * 8).toFixed(1)}px)`;
-              }
-            }
-            c.translate(0, (1 - prog) * (size * 0.48));
-          }
-
-          if (p.shadow !== false) { c.shadowColor = "rgba(0,0,0,0.62)"; c.shadowBlur = 12; c.shadowOffsetY = 3; }
-          c.fillStyle = p.color || "#F4F4F6";
+          const lines = wrapText(c, txt, p.maxWidth || (W - 64));
+          const lh = size * 1.28;
+          c.shadowColor = "rgba(0,0,0,0.65)"; c.shadowBlur = 12;
+          c.fillStyle = p.color || "#F8FAFC";
           const sy = -((lines.length - 1) * lh) / 2;
           lines.forEach((l, i) => c.fillText(l, 0, sy + i * lh));
-          if (isMaskOrBlur) c.restore();
-          break;
-        }
-
-        case "kinetic_text": {
-          const baseSize = p.size || 54, weight = p.weight || 700, maxW = p.maxWidth || 960;
-          const gapX = p.wordGap ?? 18, lineGap = p.lineHeight || baseSize * 1.38;
-          const useEditorialSerif = p.serifHighlights !== false;
-          const fastMode = document.getElementById("chk-fast-grain").checked;
-
-          let wordObjs = [];
-          if (Array.isArray(p.words) && p.words.length) {
-            wordObjs = p.words.map((w, idx) =>
-              typeof w === "string"
-                ? { text: w, t: idx * (p.step || 0.22), isHero: false }
-                : { text: w.text || "", t: w.t ?? idx * (p.step || 0.22), color: w.color, size: w.size, isHero: Boolean(w.hero || w.serif || w.color), underline: Boolean(w.underline) }
-            );
-          } else {
-            const parts = String(p.text || "").split(/\s+/).filter(Boolean);
-            const hlSet = new Set((p.highlights || []).map(x => String(x).toUpperCase()));
-            wordObjs = parts.map((w, idx) => {
-              const clean = w.replace(/[^a-zA-Z0-9₹%]/g, "").toUpperCase();
-              const isHero = hlSet.has(clean) || hlSet.has(w.toUpperCase());
-              return {
-                text: w, t: idx * (p.step || 0.22),
-                color: isHero ? (p.highlightColor || "#E5B94C") : (p.color || "#F4F4F6"),
-                size: isHero ? Math.round(baseSize * 1.08) : baseSize,
-                isHero, underline: isHero && p.underlineHighlights === true
-              };
-            });
-          }
-
-          const rows = []; let curRow = [], curW = 0;
-          for (const wo of wordObjs) {
-            const sz = wo.size || baseSize;
-            const fontStr = (wo.isHero && useEditorialSerif) ? `italic 700 ${sz}px ${FONT_SERIF}` : `${weight} ${sz}px ${FONT_SANS}`;
-            c.font = fontStr;
-            const mw = c.measureText(wo.text).width + (wo.isHero && useEditorialSerif ? 8 : 0);
-            if (curRow.length && curW + gapX + mw > maxW) { rows.push({ items: curRow, width: curW }); curRow = []; curW = 0; }
-            curRow.push({ ...wo, sz, mw, fontStr });
-            curW += (curRow.length > 1 ? gapX : 0) + mw;
-          }
-          if (curRow.length) rows.push({ items: curRow, width: curW });
-
-          const startY = -((rows.length - 1) * lineGap) / 2;
-          rows.forEach((row, rIdx) => {
-            let cursorX = -row.width / 2;
-            const rowY = startY + rIdx * lineGap;
-            row.items.forEach(item => {
-              const dt = localT - item.t;
-              const cx = cursorX + item.mw / 2;
-              cursorX += item.mw + gapX;
-              if (dt < 0) return;
-
-              const u = Math.max(0, Math.min(1, dt / (p.animDur || 0.38)));
-              const easeU = EASINGS.easeOutQuart(u);
-              c.save();
-              c.translate(cx, rowY);
-              if (!fastMode && easeU < 0.85) c.filter = `blur(${((1 - easeU) * 9).toFixed(1)}px)`;
-              c.globalAlpha *= Math.min(1, easeU * 1.38);
-              c.translate(0, (1 - easeU) * 22);
-              const sc = 0.95 + 0.05 * easeU;
-              c.scale(sc, sc);
-              c.font = item.fontStr; c.textAlign = "center"; c.textBaseline = "middle";
-              c.shadowColor = item.isHero ? hexToRgba(item.color || "#E5B94C", 0.28) : "rgba(0,0,0,0.62)";
-              c.shadowBlur = item.isHero ? 14 : 8; c.shadowOffsetY = 3;
-              c.fillStyle = item.color || "#F4F4F6";
-              c.fillText(item.text, 0, 0);
-              if (item.underline) {
-                const ulW = item.mw * easeU;
-                c.shadowBlur = 0; c.fillStyle = item.color || "#E5B94C";
-                c.fillRect(-ulW / 2, item.sz * 0.56, ulW, 2.5);
-              }
-              c.restore();
-            });
-          });
           break;
         }
 
         case "highlighter": {
-          const fullW = p.w || 320, w = fullW * Math.max(0, Math.min(1, tr.progress)), h = p.h || 32;
+          const fullW = p.w || 320, w = fullW * Math.max(0, Math.min(1, tr.progress)), h = p.h || 3;
           if (w > 1) {
-            const ax = p.anchor === "center" ? -fullW / 2 : 0;
-            roundRectPath(c, ax, -h / 2, w, h, p.radius ?? 4);
-            c.fillStyle = p.color || "rgba(229, 185, 76, 0.26)"; c.fill();
+            roundRectPath(c, 0, -h / 2, w, h, 2);
+            c.fillStyle = p.color || "#F43F5E"; c.fill();
           }
-          break;
-        }
-
-        case "arrow": {
-          const prog = Math.max(0, Math.min(1, tr.progress));
-          if (prog <= 0.01) break;
-          const p0 = { x: p.x1 || 0, y: p.y1 || 0 };
-          const p1 = { x: p.cx ?? ((p.x1 || 0) + (p.x2 || 160)) / 2, y: p.cy ?? ((p.y1 || 0) + (p.y2 || 0)) / 2 - 55 };
-          const p2 = { x: p.x2 || 160, y: p.y2 || 0 };
-          const col = p.color || "#E5B94C";
-          c.strokeStyle = col; c.lineWidth = p.lineWidth || 2.8; c.lineCap = "round";
-          const steps = 36, maxI = Math.max(1, Math.floor(steps * prog));
-          c.beginPath();
-          for (let i = 0; i <= maxI; i++) {
-            const pt = evalQuadBezier(p0, p1, p2, i / steps);
-            if (i === 0) c.moveTo(pt.x, pt.y); else c.lineTo(pt.x, pt.y);
-          }
-          c.stroke();
-          const tip = evalQuadBezier(p0, p1, p2, maxI / steps);
-          const ang = evalQuadTangent(p0, p1, p2, maxI / steps);
-          const hl = p.headSize || 12;
-          c.fillStyle = col; c.beginPath(); c.moveTo(tip.x, tip.y);
-          c.lineTo(tip.x - hl * Math.cos(ang - 0.45), tip.y - hl * Math.sin(ang - 0.45));
-          c.lineTo(tip.x - hl * Math.cos(ang + 0.45), tip.y - hl * Math.sin(ang + 0.45));
-          c.closePath(); c.fill();
-          break;
-        }
-
-        case "circle": {
-          const prog = Math.max(0, Math.min(1, tr.progress));
-          if (prog <= 0.01) break;
-          c.strokeStyle = p.color || "#E5B94C"; c.lineWidth = p.lineWidth || 3; c.lineCap = "round";
-          c.beginPath(); c.ellipse(0, 0, p.rx || p.r || 54, p.ry || p.r || 54, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog); c.stroke();
-          break;
-        }
-
-        case "cross_out": {
-          const prog = Math.max(0, Math.min(1, tr.progress));
-          if (prog <= 0.01) break;
-          const w = p.w || 220, h = p.h || 72;
-          c.strokeStyle = p.color || "#E11D48"; c.lineWidth = p.lineWidth || 5; c.lineCap = "round"; c.lineJoin = "round";
-          if (p.style === "scribble") {
-            const segs = 36, maxI = Math.max(1, Math.floor(segs * prog));
-            c.beginPath();
-            for (let i = 0; i <= maxI; i++) {
-              const u = i / segs;
-              const sx = -w / 2 + u * w, sy = Math.sin(u * Math.PI * 6) * (p.amp || 4.5);
-              if (i === 0) c.moveTo(sx, sy); else c.lineTo(sx, sy);
-            }
-            c.stroke();
-          } else {
-            const p1 = Math.min(1, prog * 2);
-            c.beginPath(); c.moveTo(-w / 2, -h / 2); c.lineTo(-w / 2 + w * p1, -h / 2 + h * p1); c.stroke();
-            if (prog > 0.5) {
-              const p2 = Math.min(1, (prog - 0.5) * 2);
-              c.beginPath(); c.moveTo(w / 2, -h / 2); c.lineTo(w / 2 - w * p2, -h / 2 + h * p2); c.stroke();
-            }
-          }
-          break;
-        }
-
-        case "svg_path": {
-          if (!p.d) break;
-          const prog = Math.max(0, Math.min(1, tr.progress));
-          const path = new Path2D(p.d), vb = p.viewBoxSize || 24, targetSize = p.size || 84, sc = targetSize / vb;
-          const col = p.color || "#E5B94C";
-          c.save(); c.scale(sc, sc); c.translate(-vb / 2, -vb / 2);
-          if (p.glow) { c.shadowColor = hexToRgba(col, 0.35 + voiceEnergy * 0.25); c.shadowBlur = 12; }
-          if (p.fill) { c.fillStyle = p.fill; c.fill(path); }
-          if (p.stroke !== false) {
-            c.strokeStyle = col; c.lineWidth = (p.lineWidth || 1.8) / sc * (targetSize / 64);
-            c.lineCap = "round"; c.lineJoin = "round";
-            if (prog < 0.999) { const al = p.pathLength || 120; c.setLineDash([al * prog, al]); }
-            c.stroke(path); c.setLineDash([]);
-          }
-          c.restore();
-          break;
-        }
-
-        case "chart": {
-          const w = p.w || 640, h = p.h || 250, data = p.points || [0.14, 0.22, 0.34, 0.5, 0.72, 0.92];
-          const prog = Math.max(0, Math.min(1, tr.progress)), col = p.color || "#E5B94C";
-          const x0 = -w / 2, y0 = -h / 2;
-          c.strokeStyle = p.gridColor || "rgba(255,255,255,0.07)"; c.lineWidth = 1;
-          for (let r = 0; r <= 4; r++) { const gy = y0 + (h / 4) * r; c.beginPath(); c.moveTo(x0, gy); c.lineTo(x0 + w, gy); c.stroke(); }
-          if (data.length >= 2 && prog > 0.01) {
-            const totalSegs = data.length - 1, exactPos = totalSegs * prog, fullIdx = Math.floor(exactPos), frac = exactPos - fullIdx;
-            const pts = [];
-            for (let i = 0; i <= Math.min(fullIdx, totalSegs); i++) pts.push({ x: x0 + (i / totalSegs) * w, y: y0 + h - data[i] * h });
-            if (fullIdx < totalSegs && frac > 0) {
-              pts.push({ x: x0 + ((fullIdx + frac) / totalSegs) * w, y: y0 + h - (data[fullIdx] + (data[fullIdx + 1] - data[fullIdx]) * frac) * h });
-            }
-            const ag = c.createLinearGradient(0, y0, 0, y0 + h);
-            ag.addColorStop(0, hexToRgba(col, 0.22)); ag.addColorStop(1, "rgba(0,0,0,0)");
-            c.beginPath(); c.moveTo(pts[0].x, y0 + h); pts.forEach(pt => c.lineTo(pt.x, pt.y)); c.lineTo(pts[pts.length - 1].x, y0 + h); c.closePath();
-            c.fillStyle = ag; c.fill();
-            c.beginPath(); pts.forEach((pt, idx) => (idx === 0 ? c.moveTo(pt.x, pt.y) : c.lineTo(pt.x, pt.y)));
-            c.strokeStyle = col; c.lineWidth = p.lineWidth || 3.2; c.lineJoin = "round"; c.stroke();
-            const tip = pts[pts.length - 1];
-            c.fillStyle = hexToRgba(col, 0.26); c.beginPath(); c.arc(tip.x, tip.y, 9 + voiceEnergy * 4, 0, Math.PI * 2); c.fill();
-            c.fillStyle = "#F4F4F6"; c.beginPath(); c.arc(tip.x, tip.y, 4.2, 0, Math.PI * 2); c.fill();
-          }
-          break;
-        }
-
-        case "bar_chart": {
-          const w = p.w || 580, h = p.h || 250, items = p.bars || [];
-          const prog = Math.max(0, Math.min(1, tr.progress)), x0 = -w / 2, y0 = -h / 2, gap = 28;
-          const barW = (w - gap * (items.length - 1)) / Math.max(1, items.length);
-          c.strokeStyle = "rgba(255,255,255,0.14)"; c.lineWidth = 1.2;
-          c.beginPath(); c.moveTo(x0, y0 + h); c.lineTo(x0 + w, y0 + h); c.stroke();
-          items.forEach((item, idx) => {
-            const eased = EASINGS.easeOutQuart(Math.max(0, Math.min(1, (prog - idx * 0.12) / 0.65)));
-            const bh = Math.max(4, (item.value || 0.5) * (h - 36) * eased);
-            const bx = x0 + idx * (barW + gap), by = y0 + h - bh;
-            roundRectPath(c, bx, by, barW, bh, 6); c.fillStyle = item.color || "#E5B94C"; c.fill();
-            if (item.tag && eased > 0.3) { c.fillStyle = "#F4F4F6"; c.font = `700 17px ${FONT_MONO}`; c.textAlign = "center"; c.fillText(item.tag, bx + barW / 2, by - 14); }
-            c.fillStyle = "#94A3B8"; c.font = `700 12px ${FONT_SANS}`; c.textAlign = "center"; c.fillText(item.label || "", bx + barW / 2, y0 + h + 22);
-          });
-          break;
-        }
-
-        case "counter": {
-          c.font = `800 ${p.size || 54}px ${p.mono ? FONT_MONO : FONT_SANS}`;
-          c.fillStyle = p.color || "#E5B94C"; c.textAlign = p.align || "center"; c.textBaseline = "middle";
-          c.shadowColor = "rgba(0,0,0,0.55)"; c.shadowBlur = 12;
-          c.fillText(formatCounter(tr.value, p), 0, 0);
-          break;
-        }
-
-        case "cursor": {
-          for (const ct of (p.clickAt || [])) {
-            const dt = localT - ct;
-            if (dt >= 0 && dt <= 0.42) {
-              const u = dt / 0.42;
-              c.strokeStyle = `rgba(229, 185, 76, ${(1 - u).toFixed(2)})`; c.lineWidth = 2.2;
-              c.beginPath(); c.arc(0, 0, 7 + u * 34, 0, Math.PI * 2); c.stroke();
-            }
-          }
-          c.fillStyle = "#F4F4F6"; c.strokeStyle = "#090A0F"; c.lineWidth = 2;
-          c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 30); c.lineTo(8, 22); c.lineTo(15, 34); c.lineTo(20, 31); c.lineTo(13, 19); c.lineTo(22, 18); c.closePath();
-          c.fill(); c.stroke();
-          break;
-        }
-
-        case "checklist": {
-          const items = p.items || [], w = p.w || 480, rowH = p.rowH || 62, h = items.length * rowH + 34;
-          const ax = -w / 2, ay = -h / 2;
-          const activeIdx = tr.activeIndex >= 0 ? Math.floor(tr.activeIndex) : Math.floor(tr.progress * items.length);
-          const hlColor = p.highlightColor || "#E5B94C";
-          c.shadowColor = "rgba(0,0,0,0.55)"; c.shadowBlur = 28;
-          roundRectPath(c, ax, ay, w, h, 14); c.fillStyle = "rgba(15, 17, 24, 0.94)"; c.fill(); c.shadowBlur = 0;
-          roundRectPath(c, ax, ay, w, h, 14); c.strokeStyle = "rgba(255,255,255,0.11)"; c.lineWidth = 1.2; c.stroke();
-          items.forEach((txt, i) => {
-            const ry = ay + 18 + i * rowH, isActive = i === activeIdx, isDone = i < activeIdx;
-            if (isActive) {
-              roundRectPath(c, ax + 14, ry, w - 28, rowH - 8, 9);
-              c.fillStyle = hexToRgba(hlColor, 0.14); c.fill();
-              c.strokeStyle = hexToRgba(hlColor, 0.55); c.lineWidth = 1.2; c.stroke();
-            }
-            const cx = ax + 38, cy = ry + (rowH - 8) / 2;
-            c.beginPath(); c.arc(cx, cy, 11, 0, Math.PI * 2);
-            c.fillStyle = isDone ? "#10B981" : (isActive ? hlColor : "rgba(255,255,255,0.14)"); c.fill();
-            c.fillStyle = (isActive || isDone) ? "#090A0F" : "#94A3B8";
-            c.font = `800 11px ${FONT_MONO}`; c.textAlign = "center"; c.textBaseline = "middle";
-            c.fillText(isDone ? "✓" : String(i + 1), cx, cy + 0.5);
-            c.fillStyle = isActive ? "#F4F4F6" : "#94A3B8";
-            c.font = `${isActive ? 700 : 600} 17px ${FONT_SANS}`; c.textAlign = "left";
-            c.fillText(txt, ax + 62, cy);
-          });
-          break;
-        }
-
-        case "chat_bubble": {
-          const w = p.w || 460, h = p.h || 114, ax = -w / 2, ay = -h / 2;
-          c.shadowColor = "rgba(0,0,0,0.55)"; c.shadowBlur = 24;
-          roundRectPath(c, ax, ay, w, h, 14); c.fillStyle = p.bg || "rgba(15, 17, 24, 0.94)"; c.fill(); c.shadowBlur = 0;
-          roundRectPath(c, ax, ay, w, h, 14); c.strokeStyle = "rgba(255,255,255,0.12)"; c.lineWidth = 1.2; c.stroke();
-          c.fillStyle = p.accentColor || "#E11D48"; c.beginPath(); c.arc(ax + 30, ay + 30, 6.5, 0, Math.PI * 2); c.fill();
-          c.textAlign = "left"; c.textBaseline = "middle"; c.fillStyle = "#F4F4F6"; c.font = `700 12px ${FONT_MONO}`;
-          c.fillText(p.sender || "ALERT", ax + 48, ay + 30);
-          c.fillStyle = "#64748B"; c.font = `600 11px ${FONT_MONO}`; c.textAlign = "right";
-          c.fillText(p.time || "NOW", ax + w - 22, ay + 30);
-          c.textAlign = "left"; c.fillStyle = "#E2E8F0"; c.font = `600 18px ${FONT_SANS}`;
-          wrapText(c, p.message || "", w - 48).slice(0, 2).forEach((l, li) => c.fillText(l, ax + 24, ay + 68 + li * 24));
           break;
         }
 
         case "waveform": {
-          const w = p.w || 360, h = p.h || 46, bars = p.bars || 26, gap = 5, bw = (w - gap * (bars - 1)) / bars, x0 = -w / 2;
-          const ampBoost = 0.42 + voiceEnergy * 1.05;
-          c.fillStyle = p.color || "#E5B94C";
+          const w = p.w || 360, h = p.h || 42, bars = p.bars || 28, gap = 5, bw = (w - gap * (bars - 1)) / bars, x0 = -w / 2;
+          const ampBoost = 0.45 + beatEnergy * 1.25;
+          c.fillStyle = p.color || "#F43F5E";
           for (let i = 0; i < bars; i++) {
-            const wave = Math.abs(Math.sin(t * 6.5 + i * 0.5) * Math.cos(t * 2.8 - i * 0.25));
+            const wave = Math.abs(Math.sin(t * 6.0 + i * 0.5) * Math.cos(t * 2.5 - i * 0.25));
             const bh = Math.max(4, Math.min(h, h * (0.14 + 0.86 * wave * ampBoost)));
             roundRectPath(c, x0 + i * (bw + gap), -bh / 2, bw, bh, bw / 2); c.fill();
           }
           break;
         }
 
-        case "split_wipe": {
-          const w = p.w || 760, h = p.h || 390, r = p.radius ?? 16, ax = -w / 2, ay = -h / 2;
-          const splitX = ax + w * Math.max(0.14, Math.min(0.86, tr.progress));
-          c.shadowColor = "rgba(0,0,0,0.62)"; c.shadowBlur = 32; c.shadowOffsetY = 14;
-          roundRectPath(c, ax, ay, w, h, r); c.fillStyle = "#0b0d14"; c.fill(); c.shadowBlur = 0; c.shadowOffsetY = 0;
-
-          c.save(); roundRectPath(c, ax, ay, w, h, r); c.clip(); c.beginPath(); c.rect(ax, ay, splitX - ax, h); c.clip();
-          const la = p.leftAssetId ? ASSET_REGISTRY[p.leftAssetId] : null;
-          if (la && la.el) {
-            syncVideoAssetTime(la, localT, playingNow);
-            const sw = la.type === "video" ? la.el.videoWidth : la.el.naturalWidth, sh = la.type === "video" ? la.el.videoHeight : la.el.naturalHeight;
-            if (sw > 0 && sh > 0) { const s = Math.max(w / sw, h / sh); c.drawImage(la.el, (-sw * s) / 2, (-sh * s) / 2, sw * s, sh * s); }
-          } else {
-            const lg = c.createLinearGradient(ax, ay, ax + w * 0.5, ay + h);
-            lg.addColorStop(0, p.leftBg || "#261019"); lg.addColorStop(1, "#12080d");
-            c.fillStyle = lg; c.fillRect(ax, ay, w, h);
-          }
-          c.fillStyle = "rgba(0,0,0,0.45)"; roundRectPath(c, ax + 18, ay + 18, 155, 32, 8); c.fill();
-          c.fillStyle = p.leftColor || "#FDA4AF"; c.font = `700 12px ${FONT_MONO}`; c.textAlign = "left"; c.textBaseline = "middle";
-          c.fillText(p.leftLabel || "BEFORE", ax + 30, ay + 34);
-          c.restore();
-
-          c.save(); roundRectPath(c, ax, ay, w, h, r); c.clip(); c.beginPath(); c.rect(splitX, ay, ax + w - splitX, h); c.clip();
-          const ra = p.rightAssetId ? ASSET_REGISTRY[p.rightAssetId] : null;
-          if (ra && ra.el) {
-            syncVideoAssetTime(ra, localT, playingNow);
-            const sw = ra.type === "video" ? ra.el.videoWidth : ra.el.naturalWidth, sh = ra.type === "video" ? ra.el.videoHeight : ra.el.naturalHeight;
-            if (sw > 0 && sh > 0) { const s = Math.max(w / sw, h / sh); c.drawImage(ra.el, (-sw * s) / 2, (-sh * s) / 2, sw * s, sh * s); }
-          } else {
-            const rg = c.createLinearGradient(ax + w * 0.4, ay, ax + w, ay + h);
-            rg.addColorStop(0, p.rightBg || "#0a2921"); rg.addColorStop(1, "#051411");
-            c.fillStyle = rg; c.fillRect(ax, ay, w, h);
-          }
-          c.fillStyle = "rgba(0,0,0,0.45)"; roundRectPath(c, ax + w - 185, ay + 18, 167, 32, 8); c.fill();
-          c.fillStyle = p.rightColor || "#6EE7B7"; c.font = `700 12px ${FONT_MONO}`; c.textAlign = "right"; c.textBaseline = "middle";
-          c.fillText(p.rightLabel || "AFTER", ax + w - 30, ay + 34);
-          if (!ra) { c.fillStyle = "#F4F4F6"; c.font = `italic 700 40px ${FONT_SERIF}`; c.textAlign = "right"; c.fillText(p.rightHero || "10x Wealth", ax + w - 32, 18); }
-          c.restore();
-
-          c.save(); roundRectPath(c, ax, ay, w, h, r); c.clip();
-          c.strokeStyle = p.dividerColor || "#E5B94C"; c.lineWidth = 2.5;
-          c.beginPath(); c.moveTo(splitX, ay); c.lineTo(splitX, ay + h); c.stroke();
-          c.fillStyle = p.dividerColor || "#E5B94C"; c.beginPath(); c.arc(splitX, 0, 15, 0, Math.PI * 2); c.fill();
-          c.fillStyle = "#090A0F"; c.font = `800 13px ${FONT_SANS}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("⇄", splitX, 0.5);
-          c.restore();
-          roundRectPath(c, ax, ay, w, h, r); c.strokeStyle = "rgba(255,255,255,0.16)"; c.lineWidth = 1.2; c.stroke();
-          break;
-        }
-
         case "media": {
-          const asset = ASSET_REGISTRY[p.assetId], w = p.w || 460, h = p.h || 260, r = p.radius ?? 14, ax = -w / 2, ay = -h / 2;
+          const asset = ASSET_REGISTRY[p.assetId], w = Math.min(p.w || 460, W - 48), h = p.h || 260, r = p.radius ?? 16, ax = -w / 2, ay = -h / 2;
           c.save(); roundRectPath(c, ax, ay, w, h, r); c.clip();
           if (asset && asset.el) {
             syncVideoAssetTime(asset, localT, playingNow);
             const el = asset.el, sw = asset.type === "video" ? el.videoWidth : el.naturalWidth, sh = asset.type === "video" ? el.videoHeight : el.naturalHeight;
             if (sw > 0 && sh > 0) {
-              const kb = p.kenBurns === false ? 1.0 : (1.0 + Math.min(0.10, localT * 0.008));
-              const s = (p.fit === "contain" ? Math.min(w / sw, h / sh) : Math.max(w / sw, h / sh)) * kb;
+              const s = Math.max(w / sw, h / sh) * (1.0 + Math.min(0.10, localT * 0.008));
               c.drawImage(el, (-sw * s) / 2, (-sh * s) / 2, sw * s, sh * s);
             }
           } else {
-            c.fillStyle = "rgba(15, 17, 24, 0.96)"; c.fillRect(ax, ay, w, h);
-            c.fillStyle = "#E5B94C"; c.font = `700 13px ${FONT_MONO}`; c.textAlign = "center"; c.textBaseline = "middle";
-            c.fillText(`ASSET SLOT: ${p.assetId || "unset"}`, 0, 0);
+            c.fillStyle = "rgba(20, 12, 28, 0.96)"; c.fillRect(ax, ay, w, h);
+            c.fillStyle = "#FDA4AF"; c.font = `700 13px ${FONT_MONO}`; c.textAlign = "center"; c.textBaseline = "middle";
+            c.fillText(`MEDIA SLOT: ${p.assetId || "unset"}`, 0, 0);
           }
           c.restore();
-          roundRectPath(c, ax, ay, w, h, r); c.strokeStyle = "rgba(255,255,255,0.14)"; c.lineWidth = 1.2; c.stroke();
+          roundRectPath(c, ax, ay, w, h, r); c.strokeStyle = "rgba(244,63,94,0.3)"; c.lineWidth = 1.2; c.stroke();
           break;
         }
       }
       c.restore();
     }
 
-    // ==================== PART 3 / 4 ENDS HERE — PASTE PART 4 DIRECTLY BELOW ====================
     // =========================================================================
-    // 8. COMPOSITOR, MINIMAL CAPTIONS & ANAMORPHIC LETTERBOX BARS
+    // 6. COMPOSITOR & FRAME LOOP
     // =========================================================================
-    function drawMinimalCaption(c, absT, W, H, bp) {
-      if (!document.getElementById("chk-captions")?.checked) return;
-      let activeTxt = "";
-      if (isExporting && exportCaptionCues.length) {
-        const hit = exportCaptionCues.find(q => absT >= q.start && absT <= q.end);
-        if (hit) activeTxt = hit.text;
-      } else if (Array.isArray(bp?.voiceover)) {
-        const hit = bp.voiceover.find((q, idx) => {
-          const st = Number(q.t || 0);
-          const en = idx < bp.voiceover.length - 1 ? Number(bp.voiceover[idx + 1].t) - 0.1 : (bp.project?.duration || 30);
-          return absT >= st && absT <= en;
-        });
-        if (hit) activeTxt = hit.text;
-      }
-      if (!activeTxt) return;
-
-      const hasLetterbox = document.getElementById("chk-letterbox")?.checked;
-      const bottomMargin = hasLetterbox ? Math.round(H * 0.095) + 18 : 36;
-
-      c.save();
-      c.font = `600 22px ${FONT_SANS}`;
-      const lines = wrapText(c, activeTxt, W * 0.78).slice(0, 2);
-      const boxW = Math.min(W * 0.84, Math.max(...lines.map(l => c.measureText(l).width)) + 44);
-      const boxH = lines.length * 30 + 20;
-      const bx = (W - boxW) / 2, by = H - boxH - bottomMargin;
-      roundRectPath(c, bx, by, boxW, boxH, 10);
-      c.fillStyle = "rgba(7, 9, 14, 0.82)"; c.fill();
-      c.strokeStyle = "rgba(229, 185, 76, 0.38)"; c.lineWidth = 1; c.stroke();
-      c.fillStyle = "#F4F4F6"; c.textAlign = "center"; c.textBaseline = "middle";
-      lines.forEach((l, i) => c.fillText(l, W / 2, by + 24 + i * 30));
-      c.restore();
-    }
-
     function renderFrame(t, playingNow = false, bpOverride = null, absTime = null, fadeBlack = 0) {
       const bp = bpOverride || blueprint;
       if (!bp) return;
-      const W = bp.project?.width || 1280, H = bp.project?.height || 720;
+      const W = bp.project?.width || 720, H = bp.project?.height || 1280;
       if (canvas.width !== W || canvas.height !== H) {
         canvas.width = W; canvas.height = H;
         document.getElementById("stage-res-lbl").textContent = `${W}×${H}`;
       }
 
       const effAbs = absTime !== null ? absTime : t;
-      sampleVoiceEnergy(playingNow, effAbs);
+      sampleBeatEnergy(playingNow, effAbs);
 
-      ctx.fillStyle = bp.project?.background || "#070910";
+      ctx.fillStyle = bp.project?.background || "#07040a";
       ctx.fillRect(0, 0, W, H);
 
       const cam = evalProps(bp.camera, t, { x: 0, y: 0, zoom: 1, rotation: 0, shake: 0 });
-      const prevCam = evalProps(bp.camera, Math.max(0, t - 0.03), { x: 0, y: 0, zoom: 1, rotation: 0, shake: 0 });
-      const camSpeed = Math.hypot(cam.x - prevCam.x, cam.y - prevCam.y) / 0.03;
-      const fastMode = document.getElementById("chk-fast-grain")?.checked;
-      const whipBlur = (!fastMode && bp.project?.whipBlur !== false && camSpeed > 950) ? Math.min(5, (camSpeed - 950) / 450) : 0;
-
       const shakeX = cam.shake > 0 ? Math.sin(t * 54) * cam.shake : 0;
       const shakeY = cam.shake > 0 ? Math.cos(t * 60) * cam.shake : 0;
       const sorted = [...(bp.layers || [])].sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0));
@@ -2009,10 +1388,8 @@
       }
 
       ctx.save();
-      if (whipBlur > 0.35) ctx.filter = `blur(${whipBlur.toFixed(1)}px)`;
       ctx.translate(W / 2 + shakeX, H / 2 + shakeY);
       ctx.scale(cam.zoom, cam.zoom);
-      if (cam.rotation !== 0) ctx.rotate((cam.rotation * Math.PI) / 180);
       ctx.translate(-W / 2 - cam.x, -H / 2 - cam.y);
       for (const layer of sorted) {
         if (!layer.screenSpace) {
@@ -2041,45 +1418,22 @@
         }
       }
 
-      if (bp.project?.vignette !== false) {
-        ctx.drawImage(getCachedVignette(W, H), 0, 0);
-      }
+      if (bp.project?.vignette !== false) ctx.drawImage(getCachedVignette(W, H), 0, 0);
 
-      // Optional 2.39:1 Cinema Widescreen Letterbox Bars
       if (document.getElementById("chk-letterbox")?.checked && W > H) {
         const barH = Math.round(H * 0.085);
-        ctx.fillStyle = "#030407";
+        ctx.fillStyle = "#030106";
         ctx.fillRect(0, 0, W, barH);
         ctx.fillRect(0, H - barH, W, barH);
-        ctx.fillStyle = "rgba(229, 185, 76, 0.22)";
-        ctx.fillRect(0, barH, W, 1);
-        ctx.fillRect(0, H - barH - 1, W, 1);
       }
-
-      if (bp.project?.hudFrame !== false && !document.getElementById("chk-letterbox")?.checked) {
-        const m = 24, len = 18;
-        ctx.save();
-        ctx.strokeStyle = "rgba(255,255,255,0.16)"; ctx.lineWidth = 1.25;
-        ctx.beginPath();
-        ctx.moveTo(m, m + len); ctx.lineTo(m, m); ctx.lineTo(m + len, m);
-        ctx.moveTo(W - m - len, m); ctx.lineTo(W - m, m); ctx.lineTo(W - m, m + len);
-        ctx.moveTo(m, H - m - len); ctx.lineTo(m, H - m); ctx.lineTo(m + len, H - m);
-        ctx.moveTo(W - m - len, H - m); ctx.lineTo(W - m, H - m); ctx.lineTo(W - m, H - m - len);
-        ctx.stroke();
-        ctx.fillStyle = "rgba(255,255,255,0.28)"; ctx.font = `600 10px ${FONT_MONO}`; ctx.textAlign = "right";
-        ctx.fillText(`MINDDECODE  ·  ${effAbs.toFixed(1)}S`, W - m - 8, H - m - 8);
-        ctx.restore();
-      }
-
-      drawMinimalCaption(ctx, effAbs, W, H, bp);
 
       if (fadeBlack > 0.01) {
-        ctx.fillStyle = `rgba(4, 5, 8, ${Math.min(1, fadeBlack).toFixed(3)})`;
+        ctx.fillStyle = `rgba(4, 1, 8, ${Math.min(1, fadeBlack).toFixed(3)})`;
         ctx.fillRect(0, 0, W, H);
       }
 
       if (!isExporting) {
-        const dur = bp.project?.duration || 15;
+        const dur = bp.project?.duration || 30;
         document.getElementById("scrubber").max = dur;
         document.getElementById("scrubber").value = Math.min(dur, Math.max(0, t));
         document.getElementById("time-lbl").textContent = `${t.toFixed(2).padStart(5, "0")} / ${dur.toFixed(2)}s`;
@@ -2088,46 +1442,27 @@
     }
 
     // =========================================================================
-    // 9. MULTI-CHAPTER QUEUE, ASSET CHECKLIST & LOCAL AUDIO UPLOADERS
+    // 7. QUEUE, ASSETS, RENDER TTS VOICE GENERATOR & LIVE PLAYBACK
     // =========================================================================
     function addCurrentToQueue() {
       applyJsonFromEditor();
       if (!blueprint) return;
       const clone = JSON.parse(JSON.stringify(blueprint));
-      chapterQueue.push({
-        id: Date.now() + Math.random(),
-        title: clone.project?.title || `Chapter_${chapterQueue.length + 1}`,
-        duration: Number(clone.project?.duration || 30),
-        data: clone
-      });
-      renderQueueUI();
-      document.getElementById("status-txt").textContent = `✅ Added "${clone.project?.title}" to Queue (${chapterQueue.length} chapters • Auto-Extend Zero Overlap ON).`;
-    }
-
-    function removeQueueItem(idx) {
-      chapterQueue.splice(idx, 1);
+      chapterQueue.push({ id: Date.now() + Math.random(), title: clone.project?.title || `Part_${chapterQueue.length + 1}`, duration: Number(clone.project?.duration || 30), data: clone });
       renderQueueUI();
     }
-
-    function clearChapterQueue() {
-      chapterQueue = [];
-      renderQueueUI();
-    }
+    function removeQueueItem(idx) { chapterQueue.splice(idx, 1); renderQueueUI(); }
+    function clearChapterQueue() { chapterQueue = []; renderQueueUI(); }
 
     function renderQueueUI() {
       const list = document.getElementById("queue-list");
       const sum = document.getElementById("queue-summary");
-      if (!chapterQueue.length) {
-        sum.textContent = "0 Chapters (Single Clip Mode)";
-        list.innerHTML = "";
-        return;
-      }
+      if (!chapterQueue.length) { sum.textContent = "0 Parts (Single Story Mode)"; list.innerHTML = ""; return; }
       const totalSec = chapterQueue.reduce((a, b) => a + b.duration, 0);
-      const mins = Math.floor(totalSec / 60), secs = Math.round(totalSec % 60);
-      sum.textContent = `${chapterQueue.length} Chapters • Est. ${mins}m ${secs}s (+Auto-Extend)`;
+      sum.textContent = `${chapterQueue.length} Parts • Total ${Math.floor(totalSec / 60)}m ${Math.round(totalSec % 60)}s (0.0s Instant Hook)`;
       list.innerHTML = chapterQueue.map((ch, idx) => `
         <div class="queue-item">
-          <div><strong>PART ${idx + 1}</strong> &nbsp; ${ch.title} <span style="color:var(--muted);">(${ch.duration}s base)</span></div>
+          <div><strong>PART ${idx + 1}</strong> &nbsp; ${ch.title} <span style="color:var(--muted);">(${ch.duration}s)</span></div>
           <button type="button" class="btn btn-danger" style="padding:4px 9px; font-size:11px;" onclick="removeQueueItem(${idx})">✖ Remove</button>
         </div>
       `).join("");
@@ -2135,18 +1470,13 @@
 
     function collectRequiredAssets(bp) {
       const map = new Map();
-      (bp?.assets || []).forEach(a => { if (a?.id) map.set(a.id, { id: a.id, type: a.type || "image/video", hint: a.hint || "Upload asset" }); });
-      function scan(list) {
-        (list || []).forEach(l => {
-          const p = l.props || {};
-          if ((l.type === "media" || (l.type === "bg_layer" && p.style === "media")) && p.assetId && !map.has(p.assetId)) {
-            map.set(p.assetId, { id: p.assetId, type: "image/video", hint: p.hint || p.assetId });
-          }
-          if (l.type === "split_wipe") ["leftAssetId", "rightAssetId"].forEach(k => { if (p[k] && !map.has(p[k])) map.set(p[k], { id: p[k], type: "image/video", hint: k }); });
-          if (l.type === "group") scan(l.children);
-        });
-      }
-      scan(bp?.layers);
+      (bp?.assets || []).forEach(a => { if (a?.id) map.set(a.id, a); });
+      (bp?.layers || []).forEach(l => {
+        const p = l.props || {};
+        if ((l.type === "media" || (l.type === "bg_layer" && p.style === "media")) && p.assetId && !map.has(p.assetId)) {
+          map.set(p.assetId, { id: p.assetId });
+        }
+      });
       return Array.from(map.values());
     }
 
@@ -2154,7 +1484,7 @@
       if (!file) return;
       if (file.type.startsWith("video/")) {
         const url = URL.createObjectURL(new Blob([await file.arrayBuffer()], { type: file.type || "video/mp4" }));
-        const v = document.createElement("video"); v.src = url; v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto";
+        const v = document.createElement("video"); v.src = url; v.muted = true; v.loop = true; v.playsInline = true;
         v.onloadeddata = () => renderFrame(currentTime, isPlaying);
         ASSET_REGISTRY[assetId] = { type: "video", el: v, url, name: file.name };
         buildAssetChecklist();
@@ -2172,58 +1502,90 @@
     function buildAssetChecklist() {
       const grid = document.getElementById("asset-grid");
       const reqs = collectRequiredAssets(blueprint);
-      document.getElementById("asset-summary").textContent = reqs.length ? `${reqs.filter(r => ASSET_REGISTRY[r.id]).length} / ${reqs.length} Ready` : "0 External Assets Required";
-      grid.innerHTML = reqs.length ? "" : `<div style="font-size:12px; color:var(--muted);">No external images or videos required by this blueprint.</div>`;
+      document.getElementById("asset-summary").textContent = reqs.length ? `${reqs.filter(r => ASSET_REGISTRY[r.id]).length} / ${reqs.length} Ready` : "0 External Images/Videos Required";
+      grid.innerHTML = reqs.length ? "" : `<div style="font-size:12px; color:var(--muted);">No external images or videos required — pure procedural dark romance visuals!</div>`;
       reqs.forEach((req, idx) => {
         const bound = ASSET_REGISTRY[req.id];
         const card = document.createElement("div");
         card.className = "asset-card" + (bound ? " loaded" : "");
         card.innerHTML = `
-          <div style="font-size:11px; font-weight:700; color:${bound ? "#6ee7b7" : "#e5b94c"};">#${idx + 1} ${req.id} ${bound ? "✓" : "• NEEDED"}</div>
-          <label class="btn btn-gold" style="padding:7px 10px; font-size:11px;">⬆ ${bound ? "Replace" : "Upload"}
+          <div style="font-size:11px; font-weight:700; color:${bound ? "#6ee7b7" : "#fda4af"};">#${idx + 1} ${req.id} ${bound ? "✓" : "• NEEDED"}</div>
+          <label class="btn btn-rose" style="padding:7px 10px; font-size:11px;">⬆ ${bound ? "Replace" : "Upload"}
             <input type="file" accept="image/*,video/*" style="display:none;" onchange="bindAssetFile('${req.id}', this.files[0])" />
           </label>`;
         grid.appendChild(card);
       });
     }
 
+    async function generateRenderVoiceover() {
+      const baseUrl = (document.getElementById("render-api-url")?.value || "").trim().replace(/\/+$/, "");
+      const text = (document.getElementById("tts-script-box")?.value || "").trim();
+      const voice = document.getElementById("tts-voice-id")?.value || "hi-IN-MadhurNeural";
+      const rate = document.getElementById("tts-voice-rate")?.value || "-8%";
+      const statusEl = document.getElementById("custom-voice-status");
+      const btn = document.getElementById("btn-gen-tts");
+
+      if (!baseUrl) { statusEl.textContent = "❌ Enter your Render Backend URL first!"; return; }
+      if (!text) { statusEl.textContent = "❌ Script box khali achhe — Hinglish dialogue likho ba JSON parse koro!"; return; }
+
+      btn.disabled = true;
+      statusEl.textContent = "⏳ Connecting to Render Server (waking up if sleeping) & generating Hinglish voice...";
+
+      try {
+        const res = await fetch(`${baseUrl}/api/tts`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, voice, rate })
+        });
+        if (!res.ok) {
+          const errTxt = await res.text();
+          throw new Error(`Server ${res.status}: ${errTxt.slice(0, 120)}`);
+        }
+        const blob = await res.blob();
+        customVoiceFile = new File([blob], "render_hinglish_voice.mp3", { type: "audio/mpeg" });
+        customVoiceBuffer = null;
+        statusEl.textContent = `✅ Render Voice Ready! (${(blob.size / 1024).toFixed(1)} KB • ${voice}) — Play ba Export chaplei bajbe!`;
+        document.getElementById("btn-clear-voice").style.display = "inline-flex";
+      } catch (e) {
+        statusEl.textContent = `❌ Render TTS Error: ${e.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
     function loadCustomVoiceFile(inp) {
       if (!inp.files?.[0]) return;
-      customVoiceFile = inp.files[0];
-      customVoiceBuffer = null;
-      document.getElementById("custom-voice-status").textContent = `✅ Active Local Voice: ${customVoiceFile.name}`;
+      customVoiceFile = inp.files[0]; customVoiceBuffer = null;
+      document.getElementById("custom-voice-status").textContent = `✅ Hinglish Voiceover Ready: ${customVoiceFile.name}`;
       document.getElementById("btn-clear-voice").style.display = "inline-flex";
-      document.getElementById("proj-voice-source").value = "custom_upload";
     }
-
     function clearCustomVoiceFile() {
-      customVoiceFile = null;
-      customVoiceBuffer = null;
-      document.getElementById("inp-local-voice").value = "";
-      document.getElementById("custom-voice-status").textContent = "Optional — Overrides TTS with your own voice file";
+      customVoiceFile = null; customVoiceBuffer = null; document.getElementById("inp-local-voice").value = "";
+      document.getElementById("custom-voice-status").textContent = "Render server theke direct emotional Hindi/Hinglish voice generate koro ba MP3 upload koro!";
       document.getElementById("btn-clear-voice").style.display = "none";
-      document.getElementById("proj-voice-source").value = "local_neural";
     }
-
     function loadCustomBgmFile(inp) {
       if (!inp.files?.[0]) return;
-      customBgmFile = inp.files[0];
-      customBgmBuffer = null;
-      document.getElementById("bgm-status").textContent = `✅ Loaded BGM: ${customBgmFile.name}`;
+      customBgmFile = inp.files[0]; customBgmBuffer = null;
+      document.getElementById("bgm-status").textContent = `✅ Custom Song Active: ${customBgmFile.name}`;
       document.getElementById("btn-clear-bgm").style.display = "inline-flex";
     }
-
     function clearCustomBgmFile() {
-      customBgmFile = null;
-      customBgmBuffer = null;
-      document.getElementById("inp-local-bgm").value = "";
-      document.getElementById("bgm-status").textContent = "Built-in Dark Documentary Pad Active";
+      customBgmFile = null; customBgmBuffer = null; document.getElementById("inp-local-bgm").value = "";
+      document.getElementById("bgm-status").textContent = "Built-in Midnight Sad Piano & Rain Score Active";
       document.getElementById("btn-clear-bgm").style.display = "none";
     }
 
-    // =========================================================================
-    // 10. LIVE PREVIEW PLAYBACK
-    // =========================================================================
+    let liveSoundSchedule = [];
+    function rebuildLiveSoundSchedule() {
+      if (!blueprint) { liveSoundSchedule = []; return; }
+      const foleyMode = document.getElementById("proj-foley-mode")?.value || "full_foley";
+      const explicit = (blueprint.sfx || []).map(s => ({ t: Number(s.t || 0), type: s.type, vol: s.vol || 1.0 }));
+      const auto = generateAutoFoleyEvents(blueprint, foleyMode);
+      liveSoundSchedule = [...explicit];
+      auto.forEach(a => { if (!explicit.some(e => Math.abs(e.t - a.t) < 0.08)) liveSoundSchedule.push(a); });
+    }
+
     function ensureLiveAudioCtx() {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!liveAudioCtx || liveAudioCtx.state === "closed") {
@@ -2239,13 +1601,14 @@
       if (!isPlaying) return;
       const dt = Math.min(0.05, (now - lastWall) / 1000);
       lastWall = now; currentTime += dt;
-      const dur = blueprint?.project?.duration || 15;
+      const dur = blueprint?.project?.duration || 30;
       if (currentTime >= dur) { currentTime = dur; renderFrame(currentTime, false); stopPlay(); return; }
-      if (liveAudioCtx && Array.isArray(blueprint.sfx)) {
-        blueprint.sfx.forEach((s, idx) => {
-          if (!firedSfx.has(idx) && currentTime >= s.t) {
-            firedSfx.add(idx);
-            triggerSfx(liveAudioCtx, liveAnalyser || liveAudioCtx.destination, s.type, liveAudioCtx.currentTime);
+
+      if (liveAudioCtx && liveSoundSchedule.length) {
+        liveSoundSchedule.forEach((ev, idx) => {
+          if (!firedEvents.has(idx) && currentTime >= ev.t && currentTime - ev.t < 0.25) {
+            firedEvents.add(idx);
+            triggerSfx(liveAudioCtx, liveAnalyser || liveAudioCtx.destination, ev.type, liveAudioCtx.currentTime, ev.vol || 1.0);
           }
         });
       }
@@ -2253,152 +1616,103 @@
       rafId = requestAnimationFrame(tickPlayback);
     }
 
-    function togglePlay() {
+    async function togglePlay() {
       if (isExporting || !blueprint) return;
       if (isPlaying) stopPlay();
       else {
-        if (currentTime >= (blueprint.project?.duration || 15) - 0.05) { currentTime = 0; firedSfx.clear(); }
-        ensureLiveAudioCtx(); isPlaying = true; lastWall = performance.now();
+        if (currentTime >= (blueprint.project?.duration || 30) - 0.05) { currentTime = 0; firedEvents.clear(); }
+        rebuildLiveSoundSchedule();
+        const actx = ensureLiveAudioCtx();
+        if (customVoiceFile) {
+          try {
+            if (!customVoiceBuffer) customVoiceBuffer = await actx.decodeAudioData(await customVoiceFile.arrayBuffer());
+            if (liveVoiceSource) { try { liveVoiceSource.stop(); } catch {} }
+            liveVoiceSource = actx.createBufferSource();
+            liveVoiceSource.buffer = customVoiceBuffer;
+            liveVoiceSource.connect(liveAnalyser || actx.destination);
+            liveVoiceSource.start(0, currentTime);
+          } catch {}
+        }
+        isPlaying = true; lastWall = performance.now();
         document.getElementById("btn-play").textContent = "⏸ Pause";
         rafId = requestAnimationFrame(tickPlayback);
       }
     }
-
     function stopPlay() {
       isPlaying = false;
       if (rafId) cancelAnimationFrame(rafId);
+      if (liveVoiceSource) { try { liveVoiceSource.stop(); } catch {} liveVoiceSource = null; }
       document.getElementById("btn-play").textContent = "▶ Play";
     }
-    function restartPreview() { stopPlay(); currentTime = 0; firedSfx.clear(); renderFrame(0, false); }
-    function onScrub(val) { stopPlay(); currentTime = parseFloat(val) || 0; firedSfx.clear(); renderFrame(currentTime, false); }
+    function restartPreview() { stopPlay(); currentTime = 0; firedEvents.clear(); renderFrame(0, false); }
+    function onScrub(val) { stopPlay(); currentTime = parseFloat(val) || 0; firedEvents.clear(); renderFrame(currentTime, false); }
 
     // =========================================================================
-    // 11. HARDWARE WEBCODECS H.264 MP4 EXPORTER (AUTO-EXTEND ZERO OVERLAP)
+    // 8. HARDWARE WEBCODECS H.264 DIRECT MP4 EXPORTER (ZERO INTRO DELAY)
     // =========================================================================
-    function cancelExport() {
-      exportCancelled = true;
-      document.getElementById("status-txt").textContent = "Stopping export...";
-    }
+    function cancelExport() { exportCancelled = true; document.getElementById("status-txt").textContent = "Stopping export..."; }
 
     async function pickSupportedAvcConfig(W, H, fps, bitrate) {
-      const codecs = ["avc1.4d002a", "avc1.640028", "avc1.42002a", "avc1.42001f"];
-      for (const codec of codecs) {
+      for (const codec of ["avc1.4d002a", "avc1.640028", "avc1.42002a", "avc1.42001f"]) {
         const cfg = { codec, width: W, height: H, bitrate, framerate: fps, hardwareAcceleration: "prefer-hardware" };
-        try {
-          const sup = await VideoEncoder.isConfigSupported(cfg);
-          if (sup.supported) return cfg;
-        } catch {}
+        try { if ((await VideoEncoder.isConfigSupported(cfg)).supported) return cfg; } catch {}
       }
       return { codec: "avc1.42001f", width: W, height: H, bitrate, framerate: fps };
     }
 
     async function encodeAudioBufferToAAC(audioBuffer, audioEncoder) {
-      const sr = audioBuffer.sampleRate;
-      const chCount = 2;
-      const left = audioBuffer.getChannelData(0);
+      const sr = audioBuffer.sampleRate, left = audioBuffer.getChannelData(0);
       const right = audioBuffer.numberOfChannels > 1 ? audioBuffer.getChannelData(1) : left;
-      const totalFrames = audioBuffer.length;
-      const chunkSize = 4096;
-
+      const totalFrames = audioBuffer.length, chunkSize = 4096;
       for (let offset = 0; offset < totalFrames; offset += chunkSize) {
         if (exportCancelled) break;
         const frames = Math.min(chunkSize, totalFrames - offset);
-        const planar = new Float32Array(frames * chCount);
+        const planar = new Float32Array(frames * 2);
         planar.set(left.subarray(offset, offset + frames), 0);
         planar.set(right.subarray(offset, offset + frames), frames);
-
-        const audioData = new AudioData({
-          format: "f32-planar",
-          sampleRate: sr,
-          numberOfFrames: frames,
-          numberOfChannels: chCount,
-          timestamp: Math.round((offset / sr) * 1_000_000),
-          data: planar
-        });
-        audioEncoder.encode(audioData);
-        audioData.close();
-
-        if (audioEncoder.encodeQueueSize > 16) {
-          await new Promise(r => setTimeout(r, 4));
-        }
+        const ad = new AudioData({ format: "f32-planar", sampleRate: sr, numberOfFrames: frames, numberOfChannels: 2, timestamp: Math.round((offset / sr) * 1_000_000), data: planar });
+        audioEncoder.encode(ad); ad.close();
+        if (audioEncoder.encodeQueueSize > 16) await new Promise(r => setTimeout(r, 4));
       }
     }
 
     async function exportStudioVideo() {
-      if (isExporting) return;
-      if (!chapterQueue.length && !blueprint) return;
+      if (isExporting || (!chapterQueue.length && !blueprint)) return;
       stopPlay();
-
-      const errEl = document.getElementById("render-err");
-      errEl.style.display = "none";
+      const errEl = document.getElementById("render-err"); errEl.style.display = "none";
 
       if (typeof VideoEncoder === "undefined" || typeof AudioEncoder === "undefined" || typeof Mp4Muxer === "undefined") {
-        errEl.style.display = "block";
-        errEl.textContent = "❌ Your browser does not support WebCodecs H.264 MP4. Please open in latest Chrome.";
-        return;
+        errEl.style.display = "block"; errEl.textContent = "❌ Please open in latest Chrome to use WebCodecs H.264 export."; return;
       }
 
-      isExporting = true;
-      exportCancelled = false;
+      isExporting = true; exportCancelled = false;
       document.getElementById("btn-export").disabled = true;
       document.getElementById("btn-cancel").style.display = "inline-flex";
       document.getElementById("export-result").innerHTML = "";
-      document.getElementById("prog-fill").style.width = "2%";
-
-      const AC = window.AudioContext || window.webkitAudioContext;
-      const decodeCtx = new AC();
+      document.getElementById("prog-fill").style.width = "5%";
       const startTimeWall = performance.now();
 
       try {
         if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        const activeChapters = chapterQueue.length ? chapterQueue.map(c => c.data) : [blueprint];
+        const W = activeChapters[0].project?.width || 720;
+        const H = activeChapters[0].project?.height || 1280;
 
-        const activeChapters = chapterQueue.length
-          ? chapterQueue.map(c => c.data)
-          : [blueprint];
-
-        // 1. Fetch all Deep Equalized Local Neural TTS voices in parallel
-        await fetchAllChapterVoices(decodeCtx, activeChapters);
-        if (exportCancelled) throw new Error("Export cancelled by user.");
-
-        // 2. Calculate exact stitched timeline with Auto-Extend (0% voice overlap & 0% word cut)
         let offset = 0;
-        const segments = activeChapters.map((ch, idx) => {
-          const baseDur = Number(ch.project?.duration || 30);
-          const cues = ch.voiceover || [];
-          let lastEnd = 0;
-          for (let i = 0; i < cues.length; i++) {
-            const cue = cues[i];
-            if (!cue._buffer) continue;
-            const desired = Math.max(0, Number(cue.t || 0));
-            const safeLocal = Math.max(desired, lastEnd + 0.06);
-            let playRate = 1.0;
-            if (i < cues.length - 1) {
-              const nextStart = Number(cues[i + 1].t || baseDur);
-              const slot = Math.max(1.1, nextStart - safeLocal - 0.1);
-              if (cue._buffer.duration > slot) playRate = Math.min(1.20, cue._buffer.duration / slot);
-            }
-            lastEnd = safeLocal + (cue._buffer.duration / playRate);
-          }
-          const tailPad = idx === activeChapters.length - 1 ? 1.4 : 0.75;
-          const actualDur = Math.max(baseDur, lastEnd + tailPad);
-          const seg = { chapter: ch, offset, baseDuration: baseDur, duration: actualDur, end: offset + actualDur };
-          offset += actualDur;
-          return seg;
+        const segments = activeChapters.map(ch => {
+          const dur = Number(ch.project?.duration || 30);
+          const seg = { chapter: ch, offset, duration: dur, end: offset + dur };
+          offset += dur; return seg;
         });
         const totalDuration = offset;
-
-        const W = activeChapters[0].project?.width || 1280;
-        const H = activeChapters[0].project?.height || 720;
         const fps = parseInt(document.getElementById("exp-fps").value, 10) || 30;
-        const bitrate = parseInt(document.getElementById("exp-quality").value, 10) || 6500000;
+        const bitrate = parseInt(document.getElementById("exp-quality").value, 10) || 7000000;
 
-        // 3. Render 100% SILENT 3-Bus Master Audio Offline
-        document.getElementById("status-txt").textContent = "🎛 Mastering 3-Bus Silent Audio (Deep Voice + Punchy SFX + Auto-Ducked BGM)...";
-        document.getElementById("prog-fill").style.width = "26%";
+        document.getElementById("status-txt").textContent = "🎧 Mixing Render Voiceover + Midnight Rain Piano + Chat Foley...";
+        document.getElementById("prog-fill").style.width = "14%";
         const mixedAudio = await renderStitchedAudioOffline({ segments, totalDuration });
-        if (exportCancelled) throw new Error("Export cancelled by user.");
+        if (exportCancelled) throw new Error("Export cancelled.");
 
-        // 4. Setup Hardware H.264 MP4 Muxer
         const muxer = new Mp4Muxer.Muxer({
           target: new Mp4Muxer.ArrayBufferTarget(),
           video: { codec: "avc", width: W, height: H },
@@ -2407,44 +1721,26 @@
         });
 
         let encoderErr = null;
-        const videoEncoder = new VideoEncoder({
-          output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
-          error: e => { encoderErr = e; }
-        });
-        const vCfg = await pickSupportedAvcConfig(W, H, fps, bitrate);
-        videoEncoder.configure(vCfg);
+        const videoEncoder = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: e => { encoderErr = e; } });
+        videoEncoder.configure(await pickSupportedAvcConfig(W, H, fps, bitrate));
 
-        const audioEncoder = new AudioEncoder({
-          output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
-          error: e => { encoderErr = e; }
-        });
-        audioEncoder.configure({
-          codec: "mp4a.40.2",
-          numberOfChannels: 2,
-          sampleRate: mixedAudio.sampleRate,
-          bitrate: 192000
-        });
+        const audioEncoder = new AudioEncoder({ output: (chunk, meta) => muxer.addAudioChunk(chunk, meta), error: e => { encoderErr = e; } });
+        audioEncoder.configure({ codec: "mp4a.40.2", numberOfChannels: 2, sampleRate: mixedAudio.sampleRate, bitrate: 192000 });
 
-        // 5. Encode AAC Audio Track
-        document.getElementById("status-txt").textContent = "🔊 Encoding AAC Studio Audio Track...";
-        document.getElementById("prog-fill").style.width = "30%";
         await encodeAudioBufferToAAC(mixedAudio, audioEncoder);
         await audioEncoder.flush();
         if (encoderErr) throw encoderErr;
 
-        // 6. Frame-by-Frame Hardware GPU H.264 Video Encoding (0% FPS Drop)
         const totalFrames = Math.ceil(totalDuration * fps);
         const frameDurUs = Math.round(1_000_000 / fps);
 
         for (let f = 0; f < totalFrames; f++) {
-          if (exportCancelled) throw new Error("Export cancelled by user.");
+          if (exportCancelled) throw new Error("Export cancelled.");
           if (encoderErr) throw encoderErr;
 
           const absT = f / fps;
           const seg = segments.find(s => absT >= s.offset && absT < s.end) || segments[segments.length - 1];
-          const localT = Math.max(0, Math.min((seg.baseDuration || seg.duration) - 0.02, absT - seg.offset));
-
-          // Seamless 0.22s Dip-to-Black Transition between stitched chapters
+          const localT = Math.max(0, Math.min(seg.duration - 0.02, absT - seg.offset));
           let fadeBlack = 0;
           if (segments.length > 1) {
             if (seg.offset > 0 && localT < 0.22) fadeBlack = 1 - (localT / 0.22);
@@ -2452,29 +1748,19 @@
           }
 
           renderFrame(localT, true, seg.chapter, absT, fadeBlack);
-
-          const vFrame = new VideoFrame(canvas, {
-            timestamp: Math.round(f * (1_000_000 / fps)),
-            duration: frameDurUs
-          });
+          const vFrame = new VideoFrame(canvas, { timestamp: Math.round(f * (1_000_000 / fps)), duration: frameDurUs });
           videoEncoder.encode(vFrame, { keyFrame: f % (fps * 2) === 0 });
           vFrame.close();
 
-          while (videoEncoder.encodeQueueSize > 8) {
-            await new Promise(r => setTimeout(r, 6));
-          }
-
+          while (videoEncoder.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 6));
           if (f % 6 === 0) {
-            const pct = Math.min(98, Math.round(30 + (f / totalFrames) * 68));
-            const elapsedSec = ((performance.now() - startTimeWall) / 1000).toFixed(1);
+            const pct = Math.min(98, Math.round(20 + (f / totalFrames) * 78));
             document.getElementById("prog-fill").style.width = `${pct}%`;
-            document.getElementById("status-txt").textContent =
-              `⚡ Hardware H.264 Encoding: ${f}/${totalFrames} frames (${pct}%) • ${elapsedSec}s elapsed`;
+            document.getElementById("status-txt").textContent = `⚡ GPU Encoding Story MP4: ${f}/${totalFrames} frames (${pct}%)`;
             await new Promise(r => setTimeout(r, 0));
           }
         }
 
-        document.getElementById("status-txt").textContent = "📦 Finalizing YouTube-Ready H.264 MP4...";
         await videoEncoder.flush();
         muxer.finalize();
 
@@ -2482,120 +1768,176 @@
         if (lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
         lastBlobUrl = URL.createObjectURL(mp4Blob);
 
-        const slug = (document.getElementById("proj-title").value.trim() || "MindDecode_v33")
-          .replace(/[^a-zA-Z0-9_-]+/g, "_").slice(0, 44);
+        const slug = (document.getElementById("proj-title").value.trim() || "Hinglish_Romance_Story").replace(/[^a-zA-Z0-9_-]+/g, "_").slice(0, 44);
         const fname = `${slug}.mp4`;
         const mb = (mp4Blob.size / (1024 * 1024)).toFixed(2);
         const tookSec = ((performance.now() - startTimeWall) / 1000).toFixed(1);
 
-        const a = document.createElement("a");
-        a.href = lastBlobUrl; a.download = fname;
+        const a = document.createElement("a"); a.href = lastBlobUrl; a.download = fname;
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
 
         document.getElementById("prog-fill").style.width = "100%";
-        document.getElementById("status-txt").textContent =
-          `✅ DONE in ${tookSec}s! ${fname} (${mb} MB • ${totalDuration.toFixed(1)}s • 0% Overlap • YouTube Ready)`;
+        document.getElementById("status-txt").textContent = `✅ DONE in ${tookSec}s! ${fname} (${mb} MB • ${totalDuration.toFixed(1)}s)`;
         document.getElementById("export-result").innerHTML = `
           <a class="btn btn-export" style="margin-top:10px;" href="${lastBlobUrl}" download="${fname}">⬇ Download MP4 Again (${mb} MB)</a>
           <video src="${lastBlobUrl}" controls playsinline></video>
         `;
       } catch (err) {
-        errEl.style.display = "block";
-        errEl.textContent = "❌ Export Error: " + (err.message || String(err));
-        document.getElementById("status-txt").textContent = "Export stopped.";
+        errEl.style.display = "block"; errEl.textContent = "❌ Export Error: " + (err.message || String(err));
       } finally {
-        exportVoiceEnvelope = null;
-        try { await decodeCtx.close(); } catch {}
-        isExporting = false;
+        exportAudioEnvelope = null; isExporting = false;
         document.getElementById("btn-export").disabled = false;
         document.getElementById("btn-cancel").style.display = "none";
       }
     }
 
     // =========================================================================
-    // 12. JSON PARSER, HEALTH CHECK & v33 SIGNATURE SHOWCASE DEMO
+    // 9. PARSER, ASPECT AUTO-SCALER & BUILT-IN HINGLISH MIDNIGHT LOVE DEMOS
     // =========================================================================
     function applyJsonFromEditor() {
-      const err = document.getElementById("json-err");
-      err.style.display = "none";
+      const err = document.getElementById("json-err"); err.style.display = "none";
       try {
         const parsed = JSON.parse(document.getElementById("json-editor").value);
         if (!parsed.project || !Array.isArray(parsed.layers)) throw new Error("JSON must have 'project' & 'layers'.");
         blueprint = parsed;
         if (parsed.project.title && !chapterQueue.length) document.getElementById("proj-title").value = parsed.project.title;
-        buildAssetChecklist();
-        restartPreview();
-        document.getElementById("status-txt").textContent =
-          `✅ Loaded: ${parsed.layers.length} layers • ${parsed.project.duration}s • ${(parsed.voiceover || []).length} voice cues.`;
+        if (parsed.voiceoverScript) {
+          document.getElementById("tts-script-box").value = parsed.voiceoverScript;
+        } else {
+          const caps = (parsed.layers || []).filter(l => l.type === "story_caption" && l.props?.text).map(l => l.props.text.replace(/^"|"$/g, ""));
+          if (caps.length) document.getElementById("tts-script-box").value = caps.join(" ... ");
+        }
+        buildAssetChecklist(); rebuildLiveSoundSchedule(); restartPreview();
       } catch (e) {
-        err.style.display = "block";
-        err.textContent = "❌ Invalid JSON: " + e.message;
+        err.style.display = "block"; err.textContent = "❌ Invalid JSON: " + e.message;
       }
     }
 
     function updateAspectQuick() {
       if (!blueprint) return;
       const asp = document.getElementById("proj-aspect").value;
-      blueprint.project.width = asp === "9:16" ? 720 : 1280;
-      blueprint.project.height = asp === "9:16" ? 1280 : 720;
+      const newW = asp === "9:16" ? 720 : 1280;
+      const newH = asp === "9:16" ? 1280 : 720;
+      const oldW = blueprint.project.width || 720, oldH = blueprint.project.height || 1280;
+      if (oldW === newW && oldH === newH) return;
+      const sx = newW / oldW, sy = newH / oldH;
+      const scaleVal = (v, r) => typeof v === "number" ? Math.round(v * r) : (Array.isArray(v) ? v.map(k => ({ ...k, v: Math.round(k.v * r) })) : v);
+      if (blueprint.camera?.x) blueprint.camera.x = scaleVal(blueprint.camera.x, sx);
+      if (blueprint.camera?.y) blueprint.camera.y = scaleVal(blueprint.camera.y, sy);
+      (blueprint.layers || []).forEach(l => {
+        if (l.keyframes?.x !== undefined) l.keyframes.x = scaleVal(l.keyframes.x, sx);
+        if (l.keyframes?.y !== undefined) l.keyframes.y = scaleVal(l.keyframes.y, sy);
+      });
+      blueprint.project.width = newW; blueprint.project.height = newH;
       document.getElementById("json-editor").value = JSON.stringify(blueprint, null, 2);
       renderFrame(currentTime, false);
     }
 
-    async function checkServerHealth() {
-      const hasWC = typeof VideoEncoder !== "undefined" && typeof AudioEncoder !== "undefined" && typeof Mp4Muxer !== "undefined";
-      document.getElementById("gpu-badge").textContent = hasWC ? "Hardware H.264 ON" : "WebCodecs Missing";
-      document.getElementById("export-mode-pill").textContent = hasWC ? "WebCodecs H.264 Ready (Zero Lag)" : "Use Latest Chrome";
-
-      try {
-        const r = await fetch("/api/health");
-        const d = await r.json();
-        document.getElementById("sys-status").textContent = d.ok ? `Local Neural TTS (${d.engine || "v33"})` : "Server Offline";
-      } catch {
-        document.getElementById("sys-status").textContent = "Offline Mode";
-      }
-    }
-
-    const DEMO_BLUEPRINT = {
-      project: { title: "MindDecode_v33_Showcase", width: 1280, height: 720, fps: 30, duration: 12.0, background: "#070910", vignette: true, filmGrain: true, hudFrame: true },
+    const MIDNIGHT_SHORT_DEMO = {
+      project: { title: "Raat_Ke_2_Baje_Secret_Love_Short_9x16", width: 720, height: 1280, fps: 30, duration: 28.0, background: "#07040a", vignette: true, filmGrain: true },
+      voiceoverScript: "Sabke saamne hum sirf ajnabi the... par raat ke do baje, jab poora shehar so jaata tha, hamari asli kahani shuru hoti thi. Us raat uska aakhri message aaya — kal meri shaadi fix ho gayi hai, yeh hamari aakhri baat hai.",
       assets: [],
-      camera: { x: [{ t: 0, v: 0 }, { t: 5.8, v: 0 }, { t: 6.4, v: 1280, ease: "easeInOutExpo" }, { t: 12.0, v: 1280 }], y: [{ t: 0, v: 0 }], zoom: [{ t: 0, v: 1 }, { t: 11.6, v: 1.05 }] },
-      voiceover: [
-        { t: 0.25, speaker: "hi_male_deep", emotion: "documentary", text: "नेक्सोरा वर्ज़न तेतीस अब बिना किसी एपीआई की के डीप ह्यूमन वॉइस देता है।" },
-        { t: 6.6, speaker: "hi_male_deep", emotion: "urgent", text: "ज़िरो ओवरलैप, पंची साउंड इफेक्ट्स, और हार्डवेयर एच-टू-सिक्स-फोर एमपीफोर!" }
-      ],
+      camera: {
+        x: [{ t: 0, v: 0 }, { t: 9.2, v: 0 }, { t: 9.8, v: 720, ease: "easeInOutExpo" }, { t: 21.5, v: 720 }, { t: 22.1, v: 1440, ease: "easeInOutExpo" }, { t: 28.0, v: 1440 }],
+        y: [{ t: 0, v: 0 }],
+        zoom: [{ t: 0, v: 1.04 }, { t: 8.8, v: 1.0 }, { t: 9.8, v: 1.0 }, { t: 21.2, v: 1.04 }, { t: 22.1, v: 1.0 }, { t: 27.6, v: 1.06 }],
+        shake: [{ t: 0, v: 0 }, { t: 0.15, v: 5.5, ease: "step" }, { t: 0.45, v: 0 }]
+      },
       sfx: [
-        { t: 0.2, type: "braam" },
-        { t: 2.2, type: "pop" },
-        { t: 5.9, type: "whip" },
-        { t: 6.6, type: "hit" },
-        { t: 9.8, type: "chime" }
+        { t: 0.12, type: "piano_chord" },
+        { t: 10.2, type: "heartbeat" },
+        { t: 21.5, type: "whip" },
+        { t: 22.1, type: "bass_drop" }
       ],
       layers: [
-        { id: "bg1", type: "bg_layer", start: 0, end: 6.5, zIndex: -10, screenSpace: true, props: { style: "studio_3d", watermark: "v33" } },
-        { id: "bg2", type: "bg_layer", start: 5.8, end: 12.0, zIndex: -9, screenSpace: true, keyframes: { opacity: [{ t: 0, v: 0 }, { t: 0.6, v: 1 }] }, props: { style: "studio_3d", baseColor: "#061512", accentColor: "#10B981", accentColor2: "#E5B94C", watermark: "H.264" } },
-        { id: "s1_k", type: "kinetic_text", start: 0.25, end: 5.9, zIndex: 7, keyframes: { x: 640, y: 245 }, props: { text: "NEXORA v33 — Deep Equalized Local Neural Voice!", highlights: ["v33", "Deep", "Neural"], highlightColor: "#E5B94C", serifHighlights: true, underlineHighlights: true, size: 48, step: 0.28, maxWidth: 960 } },
-        { id: "s1_tl", type: "timeline_bar", start: 1.4, end: 5.9, zIndex: 7, keyframes: { x: 640, y: 475, progress: [{ t: 0, v: 0 }, { t: 2.8, v: 1, ease: "easeOutQuart" }] }, props: { w: 780, color: "#E5B94C", nodes: [{ year: "STEP 1", label: "Local Neural TTS" }, { year: "STEP 2", label: "5-Band Studio EQ" }, { year: "STEP 3", label: "H.264 GPU MP4" }] } },
-        { id: "s2_g", type: "group", start: 6.4, end: 12.0, zIndex: 7, keyframes: { x: 1750, y: 360 }, children: [
-          { id: "s2_c", type: "card", start: 0, end: 6, zIndex: 1, props: { w: 620, h: 270, radius: 18, topAccent: "#10B981", badge: "● ZERO OVERLAP · SILENT RENDER", shimmer: true } },
-          { id: "s2_t", type: "text", start: 0.1, end: 6, zIndex: 2, keyframes: { x: 0, y: 14 }, props: { text: "Hardware H.264 MP4 Ready", size: 38, weight: 700, serif: true, color: "#F4F4F6" } }
-        ]},
-        { id: "s2_ring", type: "stat_ring", start: 6.6, end: 12.0, zIndex: 8, keyframes: { x: 2260, y: 360, progress: [{ t: 0, v: 0 }, { t: 1.6, v: 1 }] }, props: { r: 96, percent: 1.0, labelValue: "100%", sub: "ZERO LAG", color: "#10B981" } },
-        { id: "s2_pin", type: "callout_pin", start: 7.4, end: 12.0, zIndex: 9, keyframes: { x: 2050, y: 245, progress: [{ t: 0, v: 0 }, { t: 0.9, v: 1 }] }, props: { dx: 70, dy: -65, text: "AUTO-EXTEND SYNC", color: "#E5B94C" } }
+        { id: "bg1", type: "bg_layer", start: 0, end: 28.0, zIndex: -10, screenSpace: true, props: { style: "velvet_romance", watermark: "2:14 AM" } },
+        { id: "rain", type: "particles", start: 0, end: 28.0, zIndex: -2, screenSpace: true, props: { mode: "rain", count: 70 } },
+        { id: "petals", type: "particles", start: 0, end: 28.0, zIndex: -1, screenSpace: true, props: { mode: "rose_petals", count: 35 } },
+
+        { id: "s1_hook", type: "word_slam", start: 0.15, end: 9.4, zIndex: 9, keyframes: { x: 360, y: 460 }, props: { kicker: "LATE NIGHT SECRET · 2:14 AM", text: "JAB PYAAR CHHUPANA PADE...", sub: "Aur kisi ko pata bhi na chale ki tum dono saath ho.", size: 48, color: "#F8FAFC", accentColor: "#F43F5E" } },
+        { id: "s1_cap", type: "story_caption", start: 0.3, end: 9.4, zIndex: 10, keyframes: { x: 360, y: 980 }, props: { speaker: "VOICEOVER · PART 1", text: "\"Sabke saamne hum sirf ajnabi the... par raat ke 2 baje...\"", size: 22, accentColor: "#F43F5E" } },
+
+        { id: "flash1", type: "chroma_flash", start: 9.2, end: 9.8, zIndex: 19, screenSpace: true, keyframes: { progress: [{ t: 0, v: 0 }, { t: 0.6, v: 1 }] }, props: { shift: 22 } },
+
+        {
+          id: "s2_chat",
+          type: "dm_chat",
+          start: 9.8,
+          end: 21.6,
+          zIndex: 9,
+          keyframes: { x: 1080, y: 500 },
+          props: {
+            w: 610,
+            h: 560,
+            contactName: "Aarohi ❤️ (Hidden)",
+            status: "● ONLINE · LAST SEEN 2:14 AM",
+            blockedAt: 19.2,
+            messages: [
+              { t: 10.6, typingDur: 0.7, side: "left", text: "Sab so gaye ghar pe... tum jaag rahe ho? 🌙", time: "2:14 AM" },
+              { t: 13.2, typingDur: 0.8, side: "right", text: "Tumhare message ka hi wait kar raha tha...", time: "2:14 AM" },
+              { t: 15.8, typingDur: 0.9, side: "left", text: "Kal meri shaadi fix ho gayi hai. Yeh hamari aakhri baat hai 💔", time: "2:15 AM" }
+            ]
+          }
+        },
+        { id: "s2_cap", type: "story_caption", start: 10.0, end: 21.6, zIndex: 10, keyframes: { x: 1080, y: 990 }, props: { speaker: "MIDNIGHT CHAT", text: "\"Uske ek message ne poori duniya rok di...\"", size: 22, accentColor: "#A855F7" } },
+
+        { id: "flash2", type: "chroma_flash", start: 21.5, end: 22.1, zIndex: 19, screenSpace: true, keyframes: { progress: [{ t: 0, v: 0 }, { t: 0.6, v: 1 }] }, props: { shift: 22 } },
+
+        { id: "s3_ecg", type: "ecg_line", start: 22.1, end: 28.0, zIndex: 8, keyframes: { x: 1800, y: 340 }, props: { w: 500, color: "#F43F5E" } },
+        { id: "s3_end", type: "word_slam", start: 22.2, end: 28.0, zIndex: 9, keyframes: { x: 1800, y: 560 }, props: { kicker: "KYA USNE WAKAI CHHOD DIYA?", text: "PART 2 COMMENT KARO 💔", sub: "Full story channel par upload ho chuki hai.", size: 46, color: "#FDA4AF", accentColor: "#F59E0B" } }
       ]
     };
 
-    function loadDefaultDemo() {
-      document.getElementById("json-editor").value = JSON.stringify(DEMO_BLUEPRINT, null, 2);
+    const LONG_ROMANCE_DEMO = {
+      project: { title: "Adhoori_Mohabbat_Full_Episode_16x9", width: 1280, height: 720, fps: 30, duration: 24.0, background: "#07040a", vignette: true, filmGrain: true },
+      voiceoverScript: "Kuch rishte naam ke bina hi khubsoorat hote hain. Woh har raat do baje online aati thi, sirf mere ek Hi ke intezaar mein.",
+      assets: [],
+      camera: {
+        x: [{ t: 0, v: 0 }, { t: 11.6, v: 0 }, { t: 12.3, v: 1280, ease: "easeInOutExpo" }, { t: 24.0, v: 1280 }],
+        y: [{ t: 0, v: 0 }],
+        zoom: [{ t: 0, v: 1.03 }, { t: 11.2, v: 1.0 }, { t: 12.3, v: 1.0 }, { t: 23.6, v: 1.05 }]
+      },
+      sfx: [{ t: 0.15, type: "piano_chord" }, { t: 11.6, type: "whip" }, { t: 12.3, type: "heartbeat" }],
+      layers: [
+        { id: "bg1", type: "bg_layer", start: 0, end: 24.0, zIndex: -10, screenSpace: true, props: { style: "velvet_romance", watermark: "ISHQ" } },
+        { id: "rain", type: "particles", start: 0, end: 24.0, zIndex: -2, screenSpace: true, props: { mode: "rain", count: 75 } },
+        { id: "s1_slam", type: "word_slam", start: 0.2, end: 11.6, zIndex: 9, keyframes: { x: 640, y: 310 }, props: { kicker: "MIDNIGHT LOVE STORY · HINGLISH", text: "KUCH RISHTE NAAM KE BINA HI KHUBSOORAT HOTE HAIN", sub: "Jab mohabbat chhupani pade, toh dard aur gehra hota hai.", size: 48, color: "#F8FAFC", accentColor: "#F43F5E" } },
+        { id: "s1_cap", type: "story_caption", start: 0.4, end: 11.6, zIndex: 10, keyframes: { x: 640, y: 580 }, props: { w: 860, speaker: "NARRATOR", text: "\"Woh har raat 2 baje online aati thi... sirf mere ek 'Hi' ke intezaar mein.\"", size: 24 } },
+        {
+          id: "s2_chat",
+          type: "dm_chat",
+          start: 12.3,
+          end: 24.0,
+          zIndex: 9,
+          keyframes: { x: 1920, y: 350 },
+          props: {
+            w: 620,
+            h: 460,
+            contactName: "Ruhani ❤️",
+            messages: [
+              { t: 13.0, typingDur: 0.7, side: "left", text: "Agar kal hum kabhi na mile toh?", time: "2:18 AM" },
+              { t: 16.0, typingDur: 0.8, side: "right", text: "Toh har baarish ki raat mein tumhe yaad karunga.", time: "2:19 AM" }
+            ]
+          }
+        }
+      ]
+    };
+
+    function loadMidnightShortDemo() {
+      document.getElementById("proj-aspect").value = "9:16";
+      document.getElementById("json-editor").value = JSON.stringify(MIDNIGHT_SHORT_DEMO, null, 2);
+      applyJsonFromEditor();
+    }
+    function loadLongRomanceDemo() {
+      document.getElementById("proj-aspect").value = "16:9";
+      document.getElementById("json-editor").value = JSON.stringify(LONG_ROMANCE_DEMO, null, 2);
       applyJsonFromEditor();
     }
 
-    loadVoicePrefs();
-    checkServerHealth();
-    loadDefaultDemo();
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => renderFrame(currentTime, isPlaying));
-    }
+    const hasWC = typeof VideoEncoder !== "undefined" && typeof AudioEncoder !== "undefined" && typeof Mp4Muxer !== "undefined";
+    document.getElementById("gpu-badge").textContent = hasWC ? "Hardware H.264 ON" : "WebCodecs Missing";
+    loadMidnightShortDemo();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => renderFrame(currentTime, isPlaying));
   </script>
 </body>
 </html>
