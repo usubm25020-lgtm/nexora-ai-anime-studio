@@ -9,13 +9,16 @@ import asyncio
 import base64
 import io
 import logging
-from flask import Flask, Response, jsonify, request
+import os
+from flask import Flask, Response, jsonify, request, send_from_directory
 from flask_cors import CORS
 import edge_tts
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("nexora-tts")
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 app = Flask(__name__)
 CORS(app, resources={r"/*": {"origins": "*"}})
@@ -43,6 +46,19 @@ async def synthesize_mp3_bytes(text: str, voice: str, rate: str = "+0%", pitch: 
 
 
 @app.route("/", methods=["GET"])
+def serve_studio():
+    """Serve the NEXORA STUDIO frontend (index.html) directly at the root URL."""
+    index_path = os.path.join(BASE_DIR, "index.html")
+    if os.path.exists(index_path):
+        return send_from_directory(BASE_DIR, "index.html")
+    return jsonify({
+        "status": "ok",
+        "service": "NEXORA STUDIO Neural TTS Engine",
+        "note": "index.html not found next to app.py. Upload index.html to the same folder to load the Studio UI.",
+        "voices": sorted(ALLOWED_VOICES),
+    }), 200
+
+
 @app.route("/health", methods=["GET"])
 def health_check():
     """Health check endpoint for Render monitoring."""
