@@ -2525,6 +2525,99 @@
     // =========================================================================
     // 11. UI SYNCHRONIZATION & DYNAMIC ASSET CARDS
     // =========================================================================
+    function normalizeBlueprint(rawBp) {
+      const bp = JSON.parse(JSON.stringify(rawBp || {}));
+      const is9x16 = bp.aspectRatio === '9:16' || (bp.height && bp.width && bp.height > bp.width);
+      bp.aspectRatio = is9x16 ? '9:16' : '16:9';
+      bp.width = Number(bp.width) || (is9x16 ? 720 : 1280);
+      bp.height = Number(bp.height) || (is9x16 ? 1280 : 720);
+      bp.duration = Math.max(1.5, Number(bp.duration) || 15.0);
+      if (!Array.isArray(bp.layers)) bp.layers = [];
+      if (!Array.isArray(bp.assets)) bp.assets = [];
+      if (!Array.isArray(bp.camera)) bp.camera = [];
+      if (!Array.isArray(bp.sfx)) bp.sfx = [];
+
+      // Normalize layer aliases & auto-discover any assetIds used in layers
+      const knownAssetIds = new Set(bp.assets.map(a => a && a.id).filter(Boolean));
+      bp.layers = bp.layers.map(layer => {
+        const l = { ...layer };
+        if (l.type === 'image' || l.type === 'video') l.type = 'media';
+        if (!l.assetId && (l.asset || l.mediaId || l.imageId)) {
+          l.assetId = l.asset || l.mediaId || l.imageId;
+        }
+        if (l.assetId && !knownAssetIds.has(l.assetId)) {
+          knownAssetIds.add(l.assetId);
+          bp.assets.push({
+            id: l.assetId,
+            label: `${l.type === 'anime_narrator' ? 'Narrator' : 'Scene'} — ${l.assetId}`,
+            accept: 'image/*,video/*'
+          });
+        }
+        return l;
+      });
+
+      return bp;
+    }
+
+    function isVoiceSynced(voiceBuffer, voiceMeta, script, voice) {
+      if (!voiceBuffer) return false;
+      if (voiceMeta && voiceMeta.isLocal) return true;
+      const cleanScript = String(script || '').trim();
+      const cleanVoice = String(voice || 'hi-IN-MadhurNeural').trim();
+      return Boolean(
+        voiceMeta &&
+        String(voiceMeta.script || '').trim() === cleanScript &&
+        String(voiceMeta.voice || '').trim() === cleanVoice
+      );
+    }
+
+    function invalidateStaleVoiceIfNeeded() {
+      const curScript = (dom.voiceScript.value || '').trim();
+      const curVoice = dom.voiceSelect.value;
+      if (state.voiceBuffer && !isVoiceSynced(state.voiceBuffer, state.voiceMeta, curScript, curVoice)) {
+        state.voiceBuffer = null;
+        state.voiceEnvelope = [];
+        state.voiceMeta = { script: '', voice: '', isLocal: false, duration: 0 };
+        dom.voiceStatusPill.textContent = 'Voice: Script updated — will auto-sync';
+        dom.voiceStatusPill.className = 'px-3 py-1.5 rounded-xl bg-gold/10 border border-gold/35 text-xs font-mono text-gold';
+      }
+    }
+
+    function commitEditorToState({ silent = false, forceResetTime = false } = {}) {
+      const raw = dom.jsonEditor.value.trim();
+      if (!raw) throw new Error('JSON editor is empty.');
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.layers)) {
+        throw new Error('Blueprint JSON must contain a "layers" array.');
+      }
+
+      const normalized = normalizeBlueprint(parsed);
+      state.blueprint = normalized;
+
+      // Sync voice & script from JSON into Step 2 controls
+      if (normalized.voice && [...dom.voiceSelect.options].some(o => o.value === normalized.voice)) {
+        dom.voiceSelect.value = normalized.voice;
+      }
+      if (typeof normalized.voiceoverScript === 'string') {
+        dom.voiceScript.value = normalized.voiceoverScript;
+      }
+
+      invalidateStaleVoiceIfNeeded();
+
+      if (forceResetTime) {
+        state.currentTime = 0;
+      }
+
+      syncUIFromBlueprint(false);
+      dom.jsonStatusBadge.textContent = '● Synced';
+      dom.jsonStatusBadge.className = 'text-[11px] font-mono text-emerald-400';
+
+      if (!silent) {
+        showToast(`Blueprint "${normalized.title || 'Untitled'}" synced (${normalized.layers.length} layers, ${normalized.assets.length} assets).`, 'success');
+      }
+      return normalized;
+    }
+
     function syncUIFromBlueprint(updateEditor = true) {
       const bp = state.blueprint;
       const is9x16 = bp.aspectRatio === '9:16' || bp.height > bp.width;
@@ -2608,8 +2701,10 @@
       dom.assetCardsGrid.querySelectorAll('button[data-clear-asset]').forEach(btn => {
         btn.addEventListener('click', () => {
           const assetId = btn.dataset.clearAsset;
-          if (state.assets[assetId] && state.assets[assetId].url) {
-            URL.revokeObjectURL(state.assets[assetId].url);
+          const oldUrl = state.assets[assetId] && state.assets[assetId].url;
+          const usedInQueue = oldUrl && state.queue.some(q => q.assets && q.assets[assetId] && q.assets[assetId].url === oldUrl);
+          if (oldUrl && !usedInQueue) {
+            URL.revokeObjectURL(oldUrl);
           }
           delete state.assets[assetId];
           renderAssetUploadCards();
@@ -2657,9 +2752,14 @@
     }
 
     function renderQueueList() {
+      const exportBtnSpan = dom.btnExportMp4.querySelector('span');
       if (state.queue.length === 0) {
         dom.queueList.innerHTML = `<span class="italic">No stitched parts queued — exporting will render the active blueprint.</span>`;
+        if (exportBtnSpan) exportBtnSpan.textContent = 'Generate Voice & Export MP4';
         return;
+      }
+      if (exportBtnSpan) {
+        exportBtnSpan.textContent = `Generate Voice & Export ${state.queue.length} Stitched Parts`;
       }
       dom.queueList.innerHTML = state.queue.map((item, idx) => `
         <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/5 border border-gold/30 text-zinc-100">
@@ -2682,6 +2782,11 @@
     // 12. VOICE GENERATION & SYNC WORKFLOW
     // =========================================================================
     async function generateAndSyncVoice({ silentSuccess = false } = {}) {
+      // Ensure latest JSON edits are committed before syncing voice
+      try {
+        commitEditorToState({ silent: true });
+      } catch (_) {}
+
       const script = dom.voiceScript.value.trim();
       const voice = dom.voiceSelect.value;
 
@@ -2776,25 +2881,35 @@
         let exportParts = [];
 
         if (state.queue.length > 0) {
-          // Ensure every queued part has a verified voice buffer and rescaled timeline
+          // Ensure every queued part has a verified, matching voice buffer and rescaled timeline
           for (let i = 0; i < state.queue.length; i++) {
             const q = state.queue[i];
-            if (!q.voiceBuffer && q.blueprint.voiceoverScript) {
+            const partScript = String(q.blueprint.voiceoverScript || '').trim();
+            const partVoice = q.blueprint.voice || 'hi-IN-MadhurNeural';
+            const synced = isVoiceSynced(q.voiceBuffer, q.voiceMeta, partScript, partVoice);
+
+            if (!synced && partScript) {
               updateExportProgress('1/4 Synthesizing Queued Part Voice...', 5 + (i / state.queue.length) * 15, `Synthesizing Part ${i + 1}: ${q.title}`);
-              const buf = await fetchAndDecodeTTS(q.blueprint.voiceoverScript, q.blueprint.voice || 'hi-IN-MadhurNeural');
+              const buf = await fetchAndDecodeTTS(partScript, partVoice);
               q.voiceBuffer = buf;
               q.voiceEnvelope = computeAudioEnvelope(buf, 60);
+              q.voiceMeta = { script: partScript, voice: partVoice, isLocal: false, duration: buf.duration };
               q.blueprint = rescaleBlueprintToVoiceDuration(q.blueprint, buf.duration);
+            } else if (q.voiceBuffer) {
+              q.blueprint = rescaleBlueprintToVoiceDuration(q.blueprint, q.voiceBuffer.duration);
             }
             exportParts.push(q);
           }
         } else {
+          // Always commit latest JSON from editor before single-blueprint export
+          commitEditorToState({ silent: true });
+
           // Single active blueprint: always verify or generate voiceover FIRST
           const curScript = dom.voiceScript.value.trim();
           const curVoice = dom.voiceSelect.value;
-          const needsSynth = !state.voiceBuffer || (!state.voiceMeta.isLocal && (state.voiceMeta.script !== curScript || state.voiceMeta.voice !== curVoice));
+          const synced = isVoiceSynced(state.voiceBuffer, state.voiceMeta, curScript, curVoice);
 
-          if (needsSynth && curScript) {
+          if (!synced && curScript) {
             await generateAndSyncVoice({ silentSuccess: true });
           } else if (state.voiceBuffer) {
             // Re-ensure exact timeline rescale to voice duration + 1.2s tail
@@ -2805,35 +2920,100 @@
           exportParts.push({
             title: state.blueprint.title || 'Episode',
             blueprint: state.blueprint,
-            assets: state.assets,
+            assets: { ...state.assets },
             voiceBuffer: state.voiceBuffer,
             voiceEnvelope: state.voiceEnvelope
           });
         }
+      // JSON Editor Actions (Debounced Auto-Sync + Instant Manual Apply)
+      let jsonSyncTimer = null;
+      dom.jsonEditor.addEventListener('input', () => {
+        clearTimeout(jsonSyncTimer);
+        try {
+          JSON.parse(dom.jsonEditor.value);
+          dom.jsonStatusBadge.textContent = '● Syncing...';
+          dom.jsonStatusBadge.className = 'text-[11px] font-mono text-gold';
+          jsonSyncTimer = setTimeout(() => {
+            try {
+              setPlaying(false);
+              commitEditorToState({ silent: true });
+            } catch (err) {
+              dom.jsonStatusBadge.textContent = '✕ Invalid Schema';
+              dom.jsonStatusBadge.className = 'text-[11px] font-mono text-crimson';
+            }
+          }, 350);
+        } catch (err) {
+          dom.jsonStatusBadge.textContent = '✕ Syntax Error';
+          dom.jsonStatusBadge.className = 'text-[11px] font-mono text-crimson';
+        }
+      });
 
-        // Normalize all parts to the first part's output resolution
-        const W = exportParts[0].blueprint.width || 1280;
-        const H = exportParts[0].blueprint.height || 720;
-        const totalDuration = exportParts.reduce((acc, p, idx) => acc + p.blueprint.duration - (idx > 0 ? CROSSFADE_SEC : 0), 0);
-        const totalVideoFrames = Math.ceil(totalDuration * EXPORT_FPS);
+      dom.btnFormatJson.addEventListener('click', () => {
+        try {
+          const parsed = JSON.parse(dom.jsonEditor.value);
+          dom.jsonEditor.value = JSON.stringify(parsed, null, 2);
+          showToast('JSON formatted cleanly.', 'info');
+        } catch (err) {
+          showToast(`Invalid JSON: ${err.message}`, 'error');
+        }
+      });
 
-        // ---------------------------------------------------------------------
-        // STAGE 2: OFFLINE 3-BUS AUDIO MASTERING + AUTO-DUCKING
-        // ---------------------------------------------------------------------
-        updateExportProgress('2/4 Mastering 3-Bus Audio Mix...', 22, `Rendering Voice (1.25x) + Foley SFX (3.0x) + Auto-Ducked Score (${totalDuration.toFixed(2)}s)...`);
-        const masteredAudio = await renderMasterAudioMix(exportParts);
+      dom.btnApplyJson.addEventListener('click', () => {
+        try {
+          setPlaying(false);
+          commitEditorToState({ silent: false, forceResetTime: true });
+        } catch (err) {
+          showToast(`Cannot apply JSON: ${err.message}`, 'error');
+        }
+      });
 
-        // ---------------------------------------------------------------------
-        // STAGE 3: WEBCODECS VIDEO + AUDIO ENCODING & MP4 MUXING
-        // ---------------------------------------------------------------------
-        updateExportProgress('3/4 Encoding H.264 Video & AAC Audio...', 30, `${W}×${H} @ ${EXPORT_FPS}fps · ${totalVideoFrames} total frames`);
+      // Multi-Part Episode Stitch Queue
+      dom.btnAddQueue.addEventListener('click', () => {
+        try {
+          setPlaying(false);
+          commitEditorToState({ silent: true });
+        } catch (err) {
+          showToast(`Fix JSON before adding to queue: ${err.message}`, 'error');
+          return;
+        }
 
-        const muxer = new Mp4Muxer.Muxer({
-          target: new Mp4Muxer.ArrayBufferTarget(),
-          video: { codec: 'avc', width: W, height: H },
-          audio: { codec: 'aac', numberOfChannels: 2, sampleRate: AUDIO_SAMPLE_RATE },
-          fastStart: 'in-memory'
-        });
+        const curScript = dom.voiceScript.value.trim();
+        const curVoice = dom.voiceSelect.value;
+        state.blueprint.voiceoverScript = curScript;
+        state.blueprint.voice = curVoice;
+
+        const voiceMatches = isVoiceSynced(state.voiceBuffer, state.voiceMeta, curScript, curVoice);
+        const snapshot = {
+          id: `part_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          title: state.blueprint.title || `Part ${state.queue.length + 1}`,
+          blueprint: JSON.parse(JSON.stringify(state.blueprint)),
+          assets: { ...state.assets },
+          voiceBuffer: voiceMatches ? state.voiceBuffer : null,
+          voiceEnvelope: voiceMatches ? [...state.voiceEnvelope] : [],
+          voiceMeta: voiceMatches ? { ...state.voiceMeta } : { script: '', voice: '', isLocal: false, duration: 0 }
+        };
+        state.queue.push(snapshot);
+        renderQueueList();
+        showToast(`Added "${snapshot.title}" to stitch queue (${state.queue.length} parts).`, 'success');
+      });
+
+      dom.btnClearQueue.addEventListener('click', () => {
+        state.queue = [];
+        renderQueueList();
+        showToast('Cleared multi-part stitch queue.', 'info');
+      });
+
+      // Voiceover Controls (Two-Way Sync with JSON + Auto-Invalidate Stale Audio)
+      dom.voiceScript.addEventListener('input', () => {
+        state.blueprint.voiceoverScript = dom.voiceScript.value;
+        dom.jsonEditor.value = JSON.stringify(state.blueprint, null, 2);
+        invalidateStaleVoiceIfNeeded();
+      });
+      dom.voiceSelect.addEventListener('change', () => {
+        state.blueprint.voice = dom.voiceSelect.value;
+        dom.jsonEditor.value = JSON.stringify(state.blueprint, null, 2);
+        invalidateStaleVoiceIfNeeded();
+      });
 
         let encoderError = null;
         const videoEncoder = new VideoEncoder({
