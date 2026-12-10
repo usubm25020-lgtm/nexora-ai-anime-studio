@@ -2,22 +2,26 @@
 import os
 import re
 import uuid
+import json
 import time
+import shutil
+import asyncio
 import threading
 import subprocess
-from pathlib import Path
 
+from pathlib import Path
+from flask import Flask, request, jsonify, send_file
+from werkzeug.utils import secure_filename
 import edge_tts
-from flask import Flask, request, jsonify, send_file, send_from_directory
 
 app = Flask(__name__)
 
 BASE = Path(__file__).resolve().parent
-UPLOAD = BASE / "uploads"
-OUTPUT = BASE / "outputs"
+UPLOADS = BASE / "uploads"
+OUTPUTS = BASE / "outputs"
 TEMP = BASE / "temp"
 
-for folder in [UPLOAD, OUTPUT, TEMP]:
+for folder in (UPLOADS, OUTPUTS, TEMP):
     folder.mkdir(exist_ok=True)
 
 app.config["MAX_CONTENT_LENGTH"] = 300 * 1024 * 1024
@@ -25,338 +29,460 @@ app.config["MAX_CONTENT_LENGTH"] = 300 * 1024 * 1024
 jobs = {}
 jobs_lock = threading.Lock()
 
-VOICES = {
-    "male": "hi-IN-MadhurNeural",
-    "female": "hi-IN-SwaraNeural"
-}
+MALE_VOICE = "hi-IN-MadhurNeural"
+FEMALE_VOICE = "hi-IN-SwaraNeural"
+
+FPS = 30
+WIDTH = 1920
+HEIGHT = 1080
 
 
-def run_command(cmd):
+def update_job(job_id, **values):
+    with jobs_lock:
+        if job_id in jobs:
+            jobs[job_id].update(values)
+
+
+def run_command(command, timeout=1800):
     result = subprocess.run(
-        cmd,
+        command,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
-        timeout=3600
+        timeout=timeout
     )
 
     if result.returncode != 0:
-        raise RuntimeError(result.stderr[-3000:])
+        raise RuntimeError(
+            result.stderr[-5000:] or "FFmpeg error"
+        )
 
     return result
 
 
-def clean_text(text):
-    return re.sub(r"\s+", " ", text).strip()
+def get_duration(audio_path):
+    result = run_command([
+        "ffprobe",
+        "-v", "error",
+        "-show_entries", "format=duration",
+        "-of", "default=noprint_wrappers=1:nokey=1",
+        str(audio_path)
+    ])
+
+    return max(1.0, float(result.stdout.strip()))
 
 
-def split_script(script):
-    paragraphs = [
-        clean_text(p)
-        for p in re.split(r"\n\s*\n", script)
-        if clean_text(p)
-    ]
-
-    if not paragraphs:
-        raise ValueError("Please enter your Hindi script.")
-
-    return paragraphs
-
-
-def escape_subtitle_path(path):
-    return str(path).replace("\\", "\\\\").replace(":", "\\:").replace("'", "\\'")
-
-
-def timestamp(seconds):
+def ass_time(seconds):
     hours = int(seconds // 3600)
     minutes = int((seconds % 3600) // 60)
     secs = seconds % 60
 
-    return (
-        f"{hours:02d}:{minutes:02d}:"
-        f"{secs:06.3f}".replace(".", ",")
+    return f"{hours}:{minutes:02d}:{secs:05.2f}"
+
+
+def create_ass(text, duration, output_path):
+    safe_text = (
+        text.replace("\\", "")
+        .replace("{", "")
+        .replace("}", "")
+        .replace("\n", " ")
     )
 
+    safe_text = safe_text.replace("\r", " ")
 
-async def create_voice(text, voice, output_path):
-    communicate = edge_tts.Communicate(
-        text=text,
-        voice=voice,
-        rate="+0%",
-        volume="+0%"
+    content = f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Noto Sans Devanagari,48,&H00FFFFFF,&H000000FF,&H00101010,&H90000000,0,0,0,0,100,100,0,0,1,3,1,2,100,100,80,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,{ass_time(duration)},Default,,0,0,0,,{safe_text}
+"""
+
+    output_path.write_text(content, encoding="utf-8")
+
+
+def generate_tts(text, voice, output_path):
+    async def create():
+        communicate = edge_tts.Communicate(
+            text=text,
+            voice=voice,
+            rate="+0%",
+            volume="+0%"
+        )
+        await communicate.save(str(output_path))
+
+    asyncio.run(create())
+
+
+def create_scene_video(image_path, audio_path, subtitle_path,
+                       output_path, duration):
+
+    # Escape path for FFmpeg filter syntax.
+    subtitle_file = str(subtitle_path.resolve())
+    subtitle_file = subtitle_file.replace("\\", "/")
+    subtitle_file = subtitle_file.replace(":", r"\:")
+    subtitle_file = subtitle_file.replace("'", r"\'")
+
+    filter_graph = (
+        "[0:v]"
+        "scale=1920:1080:force_original_aspect_ratio=increase,"
+        "crop=1920:1080,"
+        "zoompan=z='min(zoom+0.00035,1.06)':"
+        "x='iw/2-(iw/zoom/2)':"
+        "y='ih/2-(ih/zoom/2)':"
+        "d=1:s=1920x1080:fps=30,"
+        "setsar=1,"
+        f"ass='{subtitle_file}'"
+        "[v]"
     )
 
-    await communicate.save(str(output_path))
+    command = [
+        "ffmpeg", "-y",
+        "-loop", "1",
+        "-framerate", str(FPS),
+        "-i", str(image_path),
+        "-i", str(audio_path),
+        "-filter_complex", filter_graph,
+        "-map", "[v]",
+        "-map", "1:a",
+        "-t", f"{duration:.3f}",
+        "-c:v", "libx264",
+        "-preset", "ultrafast",
+        "-crf", "24",
+        "-threads", "1",
+        "-pix_fmt", "yuv420p",
+        "-c:a", "aac",
+        "-b:a", "128k",
+        "-ar", "44100",
+        "-movflags", "+faststart",
+        str(output_path)
+    ]
+
+    run_command(command)
 
 
-def get_duration(audio):
-    result = run_command([
-        "ffprobe", "-v", "error",
-        "-show_entries", "format=duration",
-        "-of", "default=noprint_wrappers=1:nokey=1",
-        str(audio)
+def join_scenes(scene_files, output_path, music_path=None):
+    concat_file = TEMP / f"concat_{uuid.uuid4().hex}.txt"
+
+    lines = []
+    for file in scene_files:
+        escaped = str(file.resolve()).replace("'", "'\\''")
+        lines.append(f"file '{escaped}'")
+
+    concat_file.write_text(
+        "\n".join(lines),
+        encoding="utf-8"
+    )
+
+    silent_output = output_path.with_name(
+        output_path.stem + "_joined.mp4"
+    )
+
+    run_command([
+        "ffmpeg", "-y",
+        "-f", "concat",
+        "-safe", "0",
+        "-i", str(concat_file),
+        "-c", "copy",
+        str(silent_output)
     ])
 
-    return max(float(result.stdout.strip()), 1.0)
+    if music_path:
+        command = [
+            "ffmpeg", "-y",
+            "-i", str(silent_output),
+            "-stream_loop", "-1",
+            "-i", str(music_path),
+            "-filter_complex",
+            "[0:a]volume=1.0[voice];"
+            "[1:a]volume=0.12[music];"
+            "[voice][music]amix=inputs=2:"
+            "duration=first:dropout_transition=2[a]",
+            "-map", "0:v",
+            "-map", "[a]",
+            "-c:v", "copy",
+            "-c:a", "aac",
+            "-b:a", "160k",
+            "-shortest",
+            "-movflags", "+faststart",
+            str(output_path)
+        ]
+
+        run_command(command)
+        silent_output.unlink(missing_ok=True)
+    else:
+        silent_output.replace(output_path)
+
+    concat_file.unlink(missing_ok=True)
 
 
-def update_job(job_id, **kwargs):
-    with jobs_lock:
-        jobs[job_id].update(kwargs)
-
-
-def render_video(job_id, script, image_paths, voice, music_path):
-    work = TEMP / job_id
-    work.mkdir(parents=True, exist_ok=True)
+def render_job(job_id, scenes, voice, music_path):
+    work_dir = TEMP / job_id
+    work_dir.mkdir(exist_ok=True)
 
     try:
-        paragraphs = split_script(script)
+        voice_id = (
+            MALE_VOICE if voice == "male"
+            else FEMALE_VOICE
+        )
 
-        if not image_paths:
-            raise ValueError("Upload at least one image.")
+        scene_files = []
+        total = len(scenes)
 
-        total = len(paragraphs)
-        segments = []
-        segment_files = []
-        elapsed = 0.0
+        for index, scene in enumerate(scenes):
+            scene_number = index + 1
 
-        for index, paragraph in enumerate(paragraphs):
             update_job(
                 job_id,
-                progress=int((index / total) * 80),
-                message=f"Generating scene {index + 1}/{total}"
+                status="processing",
+                progress=int(index / total * 90),
+                message=f"Creating Scene {scene_number} of {total}"
             )
 
-            audio = work / f"voice_{index:03d}.mp3"
-            image = image_paths[index % len(image_paths)]
-            subtitle = work / f"subtitle_{index:03d}.srt"
-            segment = work / f"scene_{index:03d}.mp4"
+            text = scene["text"].strip()
+            image_path = Path(scene["image"])
 
-            import asyncio
-            asyncio.run(create_voice(paragraph, voice, audio))
-
-            duration = get_duration(audio)
-
-            with open(subtitle, "w", encoding="utf-8") as f:
-                f.write(
-                    "1\n"
-                    f"{timestamp(0)} --> {timestamp(duration)}\n"
-                    f"{paragraph}\n"
+            if not image_path.exists():
+                raise RuntimeError(
+                    f"Image missing for Scene {scene_number}"
                 )
 
-            subtitle_filter = escape_subtitle_path(subtitle)
+            audio_path = work_dir / f"voice_{index:03d}.mp3"
+            subtitle_path = work_dir / f"subtitle_{index:03d}.ass"
+            video_path = work_dir / f"scene_{index:03d}.mp4"
 
-            video_filter = (
-                "scale=1920:1080:force_original_aspect_ratio=increase,"
-                "crop=1920:1080,"
-                "zoompan=z='min(zoom+0.0007,1.08)':"
-                "x='iw/2-(iw/zoom/2)':"
-                "y='ih/2-(ih/zoom/2)':"
-                "d=1:s=1920x1080:fps=30,"
-                f"subtitles='{subtitle_filter}':"
-                "force_style='FontName=Noto Sans Devanagari,"
-                "FontSize=25,PrimaryColour=&H00FFFFFF,"
-                "OutlineColour=&H00000000,Outline=2,"
-                "Shadow=1,Alignment=2,MarginV=65'"
+            generate_tts(text, voice_id, audio_path)
+
+            duration = get_duration(audio_path)
+
+            create_ass(
+                text,
+                duration,
+                subtitle_path
             )
 
-            run_command([
-                "ffmpeg", "-y",
-                "-loop", "1",
-                "-framerate", "30",
-                "-i", str(image),
-                "-i", str(audio),
-                "-vf", video_filter,
-                "-t", str(duration),
-                "-c:v", "libx264",
-                "-preset", "ultrafast",
-                "-tune", "stillimage",
-                "-pix_fmt", "yuv420p",
-                "-r", "30",
-                "-c:a", "aac",
-                "-b:a", "160k",
-                "-shortest",
-                str(segment)
-            ])
+            create_scene_video(
+                image_path,
+                audio_path,
+                subtitle_path,
+                video_path,
+                duration
+            )
 
-            segments.append(segment)
-            segment_files.append(str(segment))
-            elapsed += duration
+            scene_files.append(video_path)
+
+            update_job(
+                job_id,
+                progress=int((index + 1) / total * 90),
+                message=f"Scene {scene_number} completed"
+            )
+
+        output_path = OUTPUTS / f"NEXORA_{job_id}.mp4"
 
         update_job(
             job_id,
-            progress=85,
-            message="Combining cinematic scenes..."
+            message="Combining scenes and audio",
+            progress=94
         )
 
-        concat_file = work / "concat.txt"
+        join_scenes(
+            scene_files,
+            output_path,
+            music_path
+        )
 
-        with open(concat_file, "w", encoding="utf-8") as f:
-            for segment in segments:
-                safe_path = str(segment).replace("'", "'\\''")
-                f.write(f"file '{safe_path}'\n")
-
-        silent_video = work / "silent.mp4"
-
-        run_command([
-            "ffmpeg", "-y",
-            "-f", "concat",
-            "-safe", "0",
-            "-i", str(concat_file),
-            "-c", "copy",
-            str(silent_video)
-        ])
-
-        final_video = OUTPUT / f"{job_id}.mp4"
-
-        if music_path:
-            run_command([
-                "ffmpeg", "-y",
-                "-i", str(silent_video),
-                "-stream_loop", "-1",
-                "-i", str(music_path),
-                "-filter_complex",
-                "[1:a]volume=0.12[music];"
-                "[0:a][music]amix=inputs=2:"
-                "duration=first:dropout_transition=2[a]",
-                "-map", "0:v",
-                "-map", "[a]",
-                "-c:v", "copy",
-                "-c:a", "aac",
-                "-b:a", "192k",
-                "-shortest",
-                str(final_video)
-            ])
-        else:
-            os.replace(silent_video, final_video)
+        shutil.rmtree(work_dir, ignore_errors=True)
 
         update_job(
             job_id,
             status="completed",
             progress=100,
-            message="Your video is ready!",
+            message="Video successfully created",
             download=f"/download/{job_id}"
         )
 
-    except Exception as e:
+    except Exception as error:
+        shutil.rmtree(work_dir, ignore_errors=True)
+
         update_job(
             job_id,
             status="error",
-            message=str(e)
+            message=str(error),
+            progress=0
         )
 
 
 @app.route("/")
 def home():
-    return send_from_directory(BASE, "index.html")
-
-
-@app.route("/api/create", methods=["POST"])
-def create():
-    script = request.form.get("script", "").strip()
-    voice_type = request.form.get("voice", "male")
-
-    if not script:
-        return jsonify(error="Hindi script is required."), 400
-
-    if voice_type not in VOICES:
-        return jsonify(error="Invalid voice selection."), 400
-
-    images = request.files.getlist("images")
-
-    if not images or not any(i.filename for i in images):
-        return jsonify(error="Upload at least one image."), 400
-
-    job_id = uuid.uuid4().hex
-    image_paths = []
-
-    try:
-        job_folder = UPLOAD / job_id
-        job_folder.mkdir(parents=True, exist_ok=True)
-
-        for i, image in enumerate(images):
-            if not image.filename:
-                continue
-
-            ext = Path(image.filename).suffix.lower()
-
-            if ext not in [".jpg", ".jpeg", ".png", ".webp"]:
-                continue
-
-            path = job_folder / f"image_{i:03d}{ext}"
-            image.save(path)
-            image_paths.append(path)
-
-        if not image_paths:
-            return jsonify(error="No valid images found."), 400
-
-        music_path = None
-        music = request.files.get("music")
-
-        if music and music.filename:
-            ext = Path(music.filename).suffix.lower()
-
-            if ext not in [".mp3", ".wav", ".m4a", ".aac"]:
-                return jsonify(error="Unsupported music format."), 400
-
-            music_path = job_folder / f"background{ext}"
-            music.save(music_path)
-
-        jobs[job_id] = {
-            "status": "processing",
-            "progress": 0,
-            "message": "Starting..."
-        }
-
-        thread = threading.Thread(
-            target=render_video,
-            args=(
-                job_id,
-                script,
-                image_paths,
-                VOICES[voice_type],
-                music_path
-            ),
-            daemon=True
-        )
-
-        thread.start()
-
-        return jsonify(job_id=job_id)
-
-    except Exception as e:
-        return jsonify(error=str(e)), 500
-
-
-@app.route("/api/status/<job_id>")
-def status(job_id):
-    with jobs_lock:
-        job = jobs.get(job_id)
-
-    if not job:
-        return jsonify(error="Job not found."), 404
-
-    return jsonify(job)
-
-
-@app.route("/download/<job_id>")
-def download(job_id):
-    video = OUTPUT / f"{job_id}.mp4"
-
-    if not video.exists():
-        return jsonify(error="Video is not ready."), 404
-
-    return send_file(
-        video,
-        as_attachment=True,
-        download_name="NEXORA_CINEMATIC_VIDEO.mp4"
+    return app.send_static_file("index.html") if False else send_file(
+        BASE / "index.html"
     )
 
 
 @app.route("/health")
 def health():
-    return jsonify(status="online", app="NEXORA STUDIO 3.0")
+    return jsonify({
+        "status": "online",
+        "app": "NEXORA STUDIO 3.1"
+    })
+
+
+@app.route("/api/create", methods=["POST"])
+def create_video():
+    try:
+        metadata_raw = request.form.get("metadata", "")
+        metadata = json.loads(metadata_raw)
+
+        scenes = metadata.get("scenes", [])
+        voice = metadata.get("voice", "male")
+
+        if not scenes:
+            return jsonify({
+                "error": "No scenes found"
+            }), 400
+
+        if len(scenes) > 40:
+            return jsonify({
+                "error": "Maximum 40 scenes allowed"
+            }), 400
+
+        prepared_scenes = []
+
+        for index, scene in enumerate(scenes):
+            text = str(scene.get("text", "")).strip()
+
+            if not text:
+                return jsonify({
+                    "error": f"Scene {index + 1} has no narration"
+                }), 400
+
+            image_file = request.files.get(f"scene_{index}")
+
+            if not image_file or not image_file.filename:
+                return jsonify({
+                    "error": f"Please upload an image for Scene {index + 1}"
+                }), 400
+
+            extension = Path(
+                secure_filename(image_file.filename)
+            ).suffix.lower()
+
+            if extension not in [
+                ".jpg", ".jpeg", ".png", ".webp"
+            ]:
+                return jsonify({
+                    "error": f"Invalid image in Scene {index + 1}"
+                }), 400
+
+            image_name = f"{uuid.uuid4().hex}{extension}"
+            image_path = UPLOADS / image_name
+            image_file.save(image_path)
+
+            prepared_scenes.append({
+                "text": text,
+                "image": str(image_path)
+            })
+
+        music_path = None
+        music_file = request.files.get("music")
+
+        if music_file and music_file.filename:
+            extension = Path(
+                secure_filename(music_file.filename)
+            ).suffix.lower()
+
+            if extension not in [
+                ".mp3", ".wav", ".m4a", ".aac", ".ogg"
+            ]:
+                return jsonify({
+                    "error": "Unsupported music format"
+                }), 400
+
+            music_path = UPLOADS / f"{uuid.uuid4().hex}{extension}"
+            music_file.save(music_path)
+
+        job_id = uuid.uuid4().hex
+
+        with jobs_lock:
+            jobs[job_id] = {
+                "status": "queued",
+                "progress": 0,
+                "message": "Waiting to start",
+                "download": None
+            }
+
+        thread = threading.Thread(
+            target=render_job,
+            args=(job_id, prepared_scenes, voice, music_path),
+            daemon=True
+        )
+        thread.start()
+
+        return jsonify({
+            "job_id": job_id,
+            "message": "Video generation started"
+        })
+
+    except Exception as error:
+        return jsonify({
+            "error": str(error)
+        }), 400
+
+
+@app.route("/api/status/<job_id>")
+def job_status(job_id):
+    with jobs_lock:
+        job = jobs.get(job_id)
+
+    if not job:
+        return jsonify({
+            "error": "Job not found"
+        }), 404
+
+    return jsonify(job)
+
+
+@app.route("/download/<job_id>")
+def download_video(job_id):
+    with jobs_lock:
+        job = jobs.get(job_id)
+
+    if not job or job.get("status") != "completed":
+        return jsonify({
+            "error": "Video not ready"
+        }), 404
+
+    path = OUTPUTS / f"NEXORA_{job_id}.mp4"
+
+    if not path.exists():
+        return jsonify({
+            "error": "Output file not found. The server may have restarted."
+        }), 404
+
+    return send_file(
+        path,
+        as_attachment=True,
+        download_name="NEXORA_STUDIO_VIDEO.mp4"
+    )
+
+
+@app.errorhandler(413)
+def too_large(error):
+    return jsonify({
+        "error": "Upload too large. Please reduce image sizes."
+    }), 413
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
+    app.run(
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 10000))
+    )
