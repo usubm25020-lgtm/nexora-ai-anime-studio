@@ -1,4 +1,4 @@
-Flask3.0.3
-flask-cors5.0.0
-edge-tts6.1.12
-gunicorn22.0.0
+
+Flask==3.1.0
+gunicorn==23.0.0
+edge-tts==7.2.0
