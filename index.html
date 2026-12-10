@@ -4,267 +4,556 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NEXORA STUDIO 3.0</title>
+<title>NEXORA STUDIO 3.1</title>
 
 <style>
+:root{
+  --bg:#070910;
+  --panel:#111522;
+  --panel2:#171e2e;
+  --line:#293249;
+  --text:#f3f5ff;
+  --muted:#98a4bd;
+  --cyan:#55dcff;
+  --purple:#a58bff;
+  --gold:#e9c879;
+  --green:#51dba1;
+  --red:#ff737d;
+}
 *{box-sizing:border-box}
 body{
- margin:0;background:#080910;color:#f5f5f5;
- font-family:Arial,sans-serif;
+  margin:0;
+  background:radial-gradient(ellipse at top,#151d32 0%,var(--bg) 55%);
+  color:var(--text);
+  font-family:Arial,sans-serif;
 }
+button,input,textarea,select{font:inherit}
+.wrap{width:min(100%,1050px);margin:auto;padding:20px}
 header{
- padding:22px;text-align:center;
- border-bottom:1px solid #242538;
- background:#10111c;
+  display:flex;justify-content:space-between;
+  align-items:center;gap:12px;flex-wrap:wrap;
+  padding:15px 0 25px;
 }
-.logo{
- font-size:27px;font-weight:900;
- letter-spacing:4px;color:#e9bd69;
+.logo{font-size:23px;font-weight:900;letter-spacing:2px}
+.logo span{color:var(--cyan)}
+.version{
+  color:var(--gold);font-size:11px;
+  border:1px solid #635432;padding:6px 10px;
+  border-radius:20px;
 }
-header p{color:#8d91a8;font-size:12px}
-main{max-width:850px;margin:auto;padding:20px}
-.card{
- background:#11131f;border:1px solid #292b40;
- border-radius:15px;padding:20px;margin-bottom:17px;
+h1{font-size:clamp(25px,5vw,42px);margin:15px 0 8px}
+.sub{color:var(--muted);line-height:1.6}
+.panel{
+  background:linear-gradient(145deg,#151b2a,#0e1320);
+  border:1px solid var(--line);
+  border-radius:17px;padding:18px;margin:17px 0;
+  box-shadow:0 12px 35px #0005;
 }
-h2{font-size:16px;color:#e9bd69}
-label{
- display:block;margin:14px 0 8px;
- color:#b9bdd0;font-size:13px;
+.section-title{font-weight:800;font-size:17px;margin-bottom:13px}
+textarea,input,select{
+  width:100%;background:#080d18;color:var(--text);
+  border:1px solid #303b54;border-radius:10px;
+  padding:13px;outline:none;
 }
-textarea,select,input{
- width:100%;padding:14px;
- border-radius:9px;border:1px solid #33364c;
- background:#090b14;color:white;
- font-size:14px;
+textarea:focus,input:focus,select:focus{
+  border-color:var(--cyan)
 }
-textarea{height:210px;resize:vertical}
-input[type=file]{padding:12px}
-button{
- width:100%;padding:16px;
- border:0;border-radius:10px;
- background:linear-gradient(120deg,#c89643,#f0d18b);
- color:#080910;font-weight:900;
- font-size:15px;cursor:pointer;
- margin-top:15px;
+#script{min-height:220px;resize:vertical;line-height:1.7}
+.hint{color:var(--muted);font-size:12px;line-height:1.6;margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field label{
+  display:block;font-size:12px;color:var(--muted);
+  margin-bottom:8px
 }
-button:disabled{opacity:.5}
-.note{color:#858ba2;font-size:12px;line-height:1.7}
+.btn{
+  border:0;border-radius:10px;padding:12px 16px;
+  font-weight:800;cursor:pointer;
+  background:linear-gradient(100deg,var(--cyan),#8ba9ff);
+  color:#06101c;
+}
+.btn.secondary{
+  background:#222c40;color:#e8efff;
+  border:1px solid #3a4862
+}
+.btn.copy{padding:9px 12px;font-size:12px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.scene{
+  background:#0c1220;border:1px solid #2b3852;
+  border-radius:15px;padding:16px;margin:14px 0;
+}
+.scene-head{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:10px;margin-bottom:12px;
+}
+.scene-number{font-weight:900;color:var(--cyan);letter-spacing:1px}
+.tag{
+  color:var(--gold);font-size:11px;
+  border:1px solid #655638;border-radius:20px;padding:5px 9px;
+}
+.narration{
+  background:#151d2e;border-radius:10px;
+  padding:13px;line-height:1.7;font-size:14px;
+  white-space:pre-wrap;margin-bottom:13px;
+}
+.small-label{
+  display:block;font-size:12px;color:var(--muted);
+  margin:12px 0 7px;
+}
+.prompt{
+  min-height:125px;resize:vertical;line-height:1.6;
+  font-size:13px;
+}
+.visual{min-height:75px;resize:vertical;line-height:1.5}
+.image-row{
+  display:grid;grid-template-columns:120px 1fr;
+  gap:13px;align-items:center;margin-top:13px;
+}
+.preview{
+  width:120px;aspect-ratio:16/9;object-fit:cover;
+  border-radius:9px;background:#171e2e;
+  border:1px solid #3a4862;
+}
+.upload-info{font-size:12px;color:var(--muted);line-height:1.6}
+.file-input{font-size:12px;padding:9px}
+.counter{
+  display:flex;justify-content:space-between;
+  gap:10px;flex-wrap:wrap;color:var(--muted);
+  font-size:12px;margin:12px 0;
+}
 .progress{
- height:9px;background:#24263a;
- border-radius:20px;overflow:hidden;margin:15px 0;
+  width:100%;height:9px;background:#222c40;
+  border-radius:20px;overflow:hidden;margin:13px 0;
 }
-#bar{
- height:100%;width:0%;
- background:linear-gradient(90deg,#a87b34,#f4d18a);
- transition:.4s;
+.bar{
+  height:100%;width:0%;
+  background:linear-gradient(90deg,var(--cyan),var(--purple));
+  transition:width .3s;
 }
-#status{color:#e9bd69;font-size:13px}
-#result{display:none;margin-top:15px}
-a{
- color:#e9bd69;display:block;text-align:center;
- padding:14px;border:1px solid #8e6b36;
- border-radius:9px;text-decoration:none;
+.status{font-size:13px;color:var(--muted);line-height:1.6}
+.success{color:var(--green)}
+.error{color:var(--red)}
+.footer{text-align:center;color:#71809d;font-size:11px;padding:25px}
+.hidden{display:none!important}
+@media(max-width:600px){
+  .wrap{padding:13px}
+  .panel{padding:14px}
+  .grid{grid-template-columns:1fr}
+  .image-row{grid-template-columns:95px 1fr}
+  .preview{width:95px}
+  .btn{font-size:13px}
 }
-.footer{text-align:center;color:#656b80;font-size:11px;padding:25px}
 </style>
 </head>
 
 <body>
+<div class="wrap">
 
 <header>
- <div class="logo">NEXORA</div>
- <p>STUDIO 3.0 • CINEMATIC STORY ENGINE</p>
+  <div class="logo">NEXORA <span>STUDIO</span></div>
+  <div class="version">VERSION 3.1 • SMART SCENES</div>
 </header>
 
-<main>
+<h1>Cinematic Story Creator</h1>
+<p class="sub">
+  Turn your Hindi story into a cinematic 1080p video.
+  Create scene-wise image prompts, upload matching images,
+  generate Hindi narration and export your video.
+</p>
 
- <div class="card">
-  <h2>01 / STORY SCRIPT</h2>
+<section class="panel">
+  <div class="section-title">01 / Story Script</div>
 
-  <label>Hindi Story (देवनागरी)</label>
-  <textarea id="script"
-  placeholder="अपनी पूरी हिंदी कहानी यहां लिखें...
+  <textarea id="script" placeholder="यहाँ अपनी पूरी Hindi story paste करें...
 
-हर नए पैराग्राफ के बीच एक खाली लाइन रखें।"></textarea>
+हर नए Scene के लिए एक खाली लाइन छोड़ें।
 
-  <p class="note">
-  प्रत्येक Paragraph একটি Scene হিসেবে ব্যবহার হবে।
-  তাই Scene অনুযায়ী Paragraph ভাগ করে লিখবে।
-  </p>
- </div>
+Paragraph 1...
 
- <div class="card">
-  <h2>02 / VISUAL ASSETS</h2>
+Paragraph 2...
 
-  <label>Upload Cinematic Images</label>
-  <input id="images" type="file"
-  accept="image/jpeg,image/png,image/webp"
-  multiple>
+Paragraph 3..."></textarea>
 
-  <p class="note">
-  JPG, PNG, WEBP supported.
-  Images নির্বাচনের ক্রম অনুযায়ী Scene-এ বসবে।
-  </p>
+  <div class="hint">
+    Important: প্রতিটি নতুন Scene-এর আগে একটি blank line দেবে।
+    প্রতিটি Paragraph = একটি Scene। ৮টি Paragraph দিলে ৮টি Scene হবে।
+  </div>
 
-  <label>Background Music (Optional)</label>
-  <input id="music" type="file"
-  accept=".mp3,.wav,.m4a,.aac">
- </div>
+  <div class="counter">
+    <span id="wordCount">0 words</span>
+    <span id="sceneCount">0 scenes</span>
+  </div>
 
- <div class="card">
-  <h2>03 / VOICE ENGINE</h2>
+  <button class="btn" id="buildBtn">BUILD SCENE MANAGER</button>
+</section>
 
-  <label>Narration Voice</label>
-  <select id="voice">
-   <option value="male">Hindi Male — Madhur</option>
-   <option value="female">Hindi Female — Swara</option>
-  </select>
+<section class="panel">
+  <div class="section-title">02 / Video Settings</div>
 
-  <p class="note">
-  Natural Hindi neural voice via Edge TTS.
-  Internet connection required.
-  </p>
- </div>
+  <div class="grid">
+    <div class="field">
+      <label>Hindi Narrator Voice</label>
+      <select id="voice">
+        <option value="male">Male — Madhur Neural</option>
+        <option value="female">Female — Swara Neural</option>
+      </select>
+    </div>
 
- <div class="card">
-  <h2>04 / VIDEO SETTINGS</h2>
-  <label>Output Resolution</label>
-  <select disabled>
-   <option>1920 × 1080 — Full HD</option>
-  </select>
+    <div class="field">
+      <label>Video Quality</label>
+      <select disabled>
+        <option>1080p • Full HD • 30 FPS</option>
+      </select>
+    </div>
+  </div>
 
-  <label>Frame Rate</label>
-  <select disabled>
-   <option>30 FPS</option>
-  </select>
+  <div class="field" style="margin-top:14px">
+    <label>Background Music (Optional)</label>
+    <input id="music" type="file" accept=".mp3,.wav,.m4a,.aac,.ogg">
+    <div class="hint">নিজের copyright-safe music upload করবে।</div>
+  </div>
+</section>
 
-  <button id="create" onclick="createVideo()">
-   GENERATE CINEMATIC VIDEO
+<section id="sceneSection" class="panel hidden">
+  <div class="section-title">03 / Smart Scene Manager</div>
+  <div class="sub">
+    প্রতিটি Scene-এর Prompt পরীক্ষা করো, প্রয়োজনে Visual Description
+    সম্পাদনা করো এবং সেই Scene-এর ছবি Upload করো।
+  </div>
+
+  <div class="counter">
+    <span id="sceneTotal">0 scenes</span>
+    <span id="imageTotal">0 / 0 images uploaded</span>
+  </div>
+
+  <div id="sceneList"></div>
+
+  <button class="btn" id="generateBtn" disabled>
+    GENERATE CINEMATIC VIDEO
   </button>
-
-  <div class="progress">
-   <div id="bar"></div>
+  <div class="hint">
+    সব Scene-এর ছবি Upload না করা পর্যন্ত Generate চালু হবে না।
   </div>
+</section>
 
-  <div id="status">Ready to create your story.</div>
-
-  <div id="result">
-   <a id="download" href="#">DOWNLOAD FINAL MP4</a>
+<section id="progressSection" class="panel hidden">
+  <div class="section-title">04 / Rendering Studio</div>
+  <div class="progress"><div class="bar" id="progressBar"></div></div>
+  <div class="status" id="statusText">Preparing...</div>
+  <div id="downloadArea" class="hidden" style="margin-top:16px">
+    <a id="downloadLink" class="btn" href="#">DOWNLOAD MP4 VIDEO</a>
   </div>
- </div>
-
-</main>
+</section>
 
 <div class="footer">
- NEXORA STUDIO 3.0 • YOUR STORY. YOUR CINEMA.
+  NEXORA STUDIO 3.1 • CINEMATIC VIDEO ENGINE
+</div>
 </div>
 
 <script>
+const $ = id => document.getElementById(id);
+
+let scenes = [];
 let activeJob = null;
+let polling = null;
 
-async function createVideo(){
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  }[ch]));
+}
 
- const script=document.getElementById("script").value.trim();
- const images=document.getElementById("images").files;
- const music=document.getElementById("music").files[0];
- const voice=document.getElementById("voice").value;
+function makePrompt(scene, index){
+  const visual = scene.visual.trim() ||
+    "Create a cinematic visual that accurately represents the narration.";
 
- if(!script){
-  alert("Please enter your Hindi story.");
-  return;
- }
+  return `Create one ultra-realistic cinematic storytelling image.
 
- if(!images.length){
-  alert("Please upload your images.");
-  return;
- }
+SCENE NUMBER: ${String(index+1).padStart(2,"0")}
 
- const form=new FormData();
- form.append("script",script);
- form.append("voice",voice);
+STORY NARRATION:
+${scene.text}
 
- for(const image of images){
-  form.append("images",image);
- }
+VISUAL DIRECTION:
+${visual}
 
- if(music) form.append("music",music);
+VISUAL STYLE:
+Premium cinematic Indian romantic drama, realistic human characters,
+natural facial expressions, professional film cinematography,
+dramatic but natural lighting, detailed environment,
+emotional atmosphere, realistic photography, 16:9 landscape composition.
 
- const button=document.getElementById("create");
- button.disabled=true;
+CONTINUITY:
+Keep character appearance, clothing, hairstyle and age consistent
+with the other scenes of the same story.
 
- document.getElementById("result").style.display="none";
- document.getElementById("bar").style.width="0%";
- document.getElementById("status").innerText="Uploading your assets...";
+IMPORTANT:
+One single cinematic frame, no collage, no split screen,
+no text, no subtitles, no logo, no watermark.
+`;
+}
 
- try{
+function updateCounts(){
+  const text = $("script").value.trim();
+  const words = text ? text.split(/\s+/).length : 0;
+  $("wordCount").textContent = words + " words";
+  $("sceneCount").textContent = scenes.length + " scenes";
+}
 
-  const response=await fetch("/api/create",{
-   method:"POST",
-   body:form
+$("script").addEventListener("input",updateCounts);
+
+function buildScenes(){
+  const text = $("script").value.trim();
+
+  if(!text){
+    alert("Please paste your Hindi story first.");
+    return;
+  }
+
+  const paragraphs = text
+    .split(/\n\s*\n+/)
+    .map(x=>x.trim())
+    .filter(Boolean);
+
+  if(paragraphs.length > 40){
+    alert("Maximum 40 scenes allowed.");
+    return;
+  }
+
+  scenes = paragraphs.map((paragraph,index)=>({
+    id:index,
+    text:paragraph,
+    visual:"",
+    file:null,
+    preview:null
+  }));
+
+  renderScenes();
+  $("sceneSection").classList.remove("hidden");
+  $("sceneTotal").textContent = scenes.length + " scenes";
+  updateCounts();
+
+  $("sceneSection").scrollIntoView({behavior:"smooth"});
+}
+
+function renderScenes(){
+  const root = $("sceneList");
+  root.innerHTML = "";
+
+  scenes.forEach((scene,index)=>{
+    const prompt = makePrompt(scene,index);
+
+    const card = document.createElement("div");
+    card.className = "scene";
+
+    card.innerHTML = `
+      <div class="scene-head">
+        <div class="scene-number">
+          SCENE ${String(index+1).padStart(2,"0")}
+        </div>
+        <div class="tag" id="tag-${index}">IMAGE REQUIRED</div>
+      </div>
+
+      <span class="small-label">Hindi Narration</span>
+      <div class="narration">${escapeHTML(scene.text)}</div>
+
+      <label class="small-label">Visual Description — Edit if needed</label>
+      <textarea class="visual" data-visual="${index}"
+        placeholder="Describe what should appear in this scene...">${escapeHTML(scene.visual)}</textarea>
+
+      <label class="small-label">Image Generation Prompt</label>
+      <textarea class="prompt" id="prompt-${index}" readonly>${escapeHTML(prompt)}</textarea>
+
+      <button class="btn secondary copy" data-copy="${index}">
+        COPY IMAGE PROMPT
+      </button>
+
+      <div class="image-row">
+        <img class="preview" id="preview-${index}"
+          src="${scene.preview || ""}"
+          alt="Scene ${index+1} preview"
+          style="${scene.preview ? "" : "visibility:hidden"}">
+
+        <div>
+          <div class="upload-info" id="uploadInfo-${index}">
+            Upload the image generated from this scene's prompt.
+          </div>
+          <input class="file-input" type="file"
+            data-image="${index}"
+            accept="image/jpeg,image/png,image/webp">
+        </div>
+      </div>
+    `;
+
+    root.appendChild(card);
   });
 
-  const data=await response.json();
-
-  if(!response.ok) throw new Error(data.error||"Upload failed");
-
-  activeJob=data.job_id;
-
-  pollStatus();
-
- }catch(error){
-
-  document.getElementById("status").innerText=error.message;
-  button.disabled=false;
-
- }
+  updateUploadCount();
 }
 
-async function pollStatus(){
+function refreshPrompt(index){
+  $("prompt-"+index).value = makePrompt(scenes[index],index);
+}
 
- if(!activeJob)return;
+function updateUploadCount(){
+  const count = scenes.filter(s=>s.file).length;
+  $("imageTotal").textContent =
+    `${count} / ${scenes.length} images uploaded`;
 
- try{
+  $("generateBtn").disabled =
+    scenes.length === 0 || count !== scenes.length;
+}
 
-  const response=await fetch("/api/status/"+activeJob);
-  const data=await response.json();
+$("buildBtn").addEventListener("click",buildScenes);
 
-  if(!response.ok)throw new Error(data.error);
+$("sceneList").addEventListener("input",event=>{
+  const index = Number(event.target.dataset.visual);
+  if(Number.isInteger(index) && scenes[index]){
+    scenes[index].visual = event.target.value;
+    refreshPrompt(index);
+  }
+});
 
-  document.getElementById("bar").style.width=data.progress+"%";
-  document.getElementById("status").innerText=
-   data.message+" ("+data.progress+"%)";
+$("sceneList").addEventListener("click",async event=>{
+  const index = Number(event.target.dataset.copy);
+  if(!Number.isInteger(index) || !scenes[index]) return;
 
-  if(data.status==="completed"){
+  try{
+    await navigator.clipboard.writeText(
+      $("prompt-"+index).value
+    );
+    event.target.textContent = "COPIED!";
+    setTimeout(()=>{
+      event.target.textContent = "COPY IMAGE PROMPT";
+    },1500);
+  }catch(error){
+    $("prompt-"+index).select();
+    alert("Select and copy the prompt manually.");
+  }
+});
 
-   document.getElementById("result").style.display="block";
-   document.getElementById("download").href=data.download;
+$("sceneList").addEventListener("change",event=>{
+  const index = Number(event.target.dataset.image);
 
-   document.getElementById("status").innerText=
-    "Your cinematic video is ready!";
+  if(!Number.isInteger(index) || !scenes[index]) return;
 
-   document.getElementById("create").disabled=false;
-   activeJob=null;
-   return;
+  const file = event.target.files[0];
+  if(!file) return;
+
+  if(!file.type.startsWith("image/")){
+    alert("Please select an image.");
+    return;
   }
 
-  if(data.status==="error"){
-   throw new Error(data.message);
+  if(scenes[index].preview){
+    URL.revokeObjectURL(scenes[index].preview);
   }
 
-  setTimeout(pollStatus,3000);
+  scenes[index].file = file;
+  scenes[index].preview = URL.createObjectURL(file);
 
- }catch(error){
+  $("preview-"+index).src = scenes[index].preview;
+  $("preview-"+index).style.visibility = "visible";
+  $("tag-"+index).textContent = "IMAGE READY";
+  $("tag-"+index).style.color = "var(--green)";
+  $("uploadInfo-"+index).textContent = file.name;
 
-  document.getElementById("status").innerText=
-   "Error: "+error.message;
+  updateUploadCount();
+});
 
-  document.getElementById("create").disabled=false;
-  activeJob=null;
+$("generateBtn").addEventListener("click",async()=>{
+  if(scenes.length === 0 ||
+     scenes.some(s=>!s.file)){
+    alert("Please upload an image for every scene.");
+    return;
+  }
 
- }
+  const form = new FormData();
+
+  const metadata = {
+    voice:$("voice").value,
+    scenes:scenes.map(s=>({
+      text:s.text,
+      visual:s.visual
+    }))
+  };
+
+  form.append("metadata",JSON.stringify(metadata));
+
+  scenes.forEach((scene,index)=>{
+    form.append("scene_"+index,scene.file);
+  });
+
+  const music = $("music").files[0];
+  if(music) form.append("music",music);
+
+  $("generateBtn").disabled = true;
+  $("progressSection").classList.remove("hidden");
+  $("downloadArea").classList.add("hidden");
+  $("progressBar").style.width = "0%";
+  $("statusText").textContent = "Uploading scenes and starting video engine...";
+
+  $("progressSection").scrollIntoView({behavior:"smooth"});
+
+  try{
+    const response = await fetch("/api/create",{
+      method:"POST",
+      body:form
+    });
+
+    const result = await response.json();
+
+    if(!response.ok) throw new Error(result.error || "Upload failed");
+
+    activeJob = result.job_id;
+    startPolling();
+
+  }catch(error){
+    $("statusText").innerHTML =
+      `<span class="error">${escapeHTML(error.message)}</span>`;
+    $("generateBtn").disabled = false;
+  }
+});
+
+function startPolling(){
+  if(polling) clearInterval(polling);
+
+  polling = setInterval(async()=>{
+    try{
+      const response = await fetch("/api/status/"+activeJob);
+      const data = await response.json();
+
+      if(!response.ok) throw new Error(data.error || "Status error");
+
+      $("progressBar").style.width = data.progress + "%";
+      $("statusText").textContent =
+        data.message + " — " + data.progress + "%";
+
+      if(data.status === "completed"){
+        clearInterval(polling);
+        $("statusText").innerHTML =
+          '<span class="success">Video successfully created!</span>';
+
+        $("downloadLink").href = data.download;
+        $("downloadArea").classList.remove("hidden");
+        $("generateBtn").disabled = false;
+      }
+
+      if(data.status === "error"){
+        clearInterval(polling);
+        $("statusText").innerHTML =
+          `<span class="error">${escapeHTML(data.message)}</span>`;
+        $("generateBtn").disabled = false;
+      }
+
+    }catch(error){
+      clearInterval(polling);
+      $("statusText").innerHTML =
+        `<span class="error">${escapeHTML(error.message)}</span>`;
+      $("generateBtn").disabled = false;
+    }
+  },2500);
 }
 </script>
-
 </body>
 </html>
