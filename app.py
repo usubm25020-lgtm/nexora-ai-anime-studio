@@ -40,14 +40,15 @@ def tts():
     text = str(d.get("text", "")).strip()[:600]
     voice = d.get("voice")
     rate = str(d.get("rate", "+0%"))
-    if not text or voice not in VOICES or not re.fullmatch(r"[+-]\d{1,2}%", rate):
+    pitch = str(d.get("pitch", "+0Hz"))
+    if not text or voice not in VOICES or not re.fullmatch(r"[+-]\d{1,2}%", rate) or not re.fullmatch(r"[+-]\d{1,3}Hz", pitch):
         return jsonify(error="bad request"), 400
-    key = hashlib.sha1(f"{voice}|{rate}|{text}".encode()).hexdigest()
+    key = hashlib.sha1(f"{voice}|{rate}|{pitch}|{text}".encode()).hexdigest()
     path = os.path.join(TEMP, key + ".mp3")
     if not os.path.exists(path):
         try:
             part = path + ".part"
-            asyncio.run(edge_tts.Communicate(text, voice, rate=rate).save(part))
+            asyncio.run(edge_tts.Communicate(text, voice, rate=rate, pitch=pitch).save(part))
             os.replace(part, path)
             trim_cache()
         except Exception as e:
