@@ -8,9 +8,7 @@ window.NexoraAudio = (() => {
       const AC = window.AudioContext || window.webkitAudioContext;
       liveCtx = new AC({ sampleRate: 48000 });
     }
-    if (liveCtx.state === "suspended") {
-      liveCtx.resume().catch(() => {});
-    }
+    if (liveCtx.state === "suspended") liveCtx.resume().catch(() => {});
     return liveCtx;
   }
 
@@ -41,13 +39,10 @@ window.NexoraAudio = (() => {
   }
 
   function normalizeAudioBuffer(audioBuf, targetRms = 0.22) {
-    let sumSq = 0;
-    let count = 0;
+    let sumSq = 0, count = 0;
     for (let ch = 0; ch < audioBuf.numberOfChannels; ch++) {
       const data = audioBuf.getChannelData(ch);
-      for (let i = 0; i < data.length; i++) {
-        sumSq += data[i] * data[i];
-      }
+      for (let i = 0; i < data.length; i++) sumSq += data[i] * data[i];
       count += data.length;
     }
     const rms = Math.sqrt(sumSq / Math.max(1, count));
@@ -69,8 +64,7 @@ window.NexoraAudio = (() => {
   function computeAmplitudeEnvelope(audioBuf, fps = 30) {
     if (!audioBuf) return [];
     const data = audioBuf.getChannelData(0);
-    const sr = audioBuf.sampleRate;
-    const step = Math.max(1, Math.floor(sr / fps));
+    const step = Math.max(1, Math.floor(audioBuf.sampleRate / fps));
     const env = [];
     for (let i = 0; i < data.length; i += step) {
       let sum = 0;
@@ -81,14 +75,12 @@ window.NexoraAudio = (() => {
     return env;
   }
 
-  function createReverbImpulse(ctx, seconds = 1.1, decay = 2.6) {
+  function createReverbImpulse(ctx, seconds = 1.0, decay = 2.6) {
     const len = Math.floor(ctx.sampleRate * seconds);
     const impulse = ctx.createBuffer(2, len, ctx.sampleRate);
     for (let ch = 0; ch < 2; ch++) {
       const d = impulse.getChannelData(ch);
-      for (let i = 0; i < len; i++) {
-        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
-      }
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
     }
     return impulse;
   }
@@ -126,7 +118,6 @@ window.NexoraAudio = (() => {
       const barEnd = Math.min(startOffset + totalDuration, barStart + barDur);
       if (barEnd <= barStart) break;
 
-      // Pad chord
       chord.forEach((freq) => {
         const osc = ctx.createOscillator();
         const g = ctx.createGain();
@@ -136,29 +127,23 @@ window.NexoraAudio = (() => {
         g.gain.linearRampToValueAtTime(0.055, barStart + 0.35);
         g.gain.setValueAtTime(0.05, Math.max(barStart + 0.4, barEnd - 0.35));
         g.gain.linearRampToValueAtTime(0.0001, barEnd);
-        osc.connect(g);
-        g.connect(filter);
-        osc.start(barStart);
-        osc.stop(barEnd + 0.05);
+        osc.connect(g); g.connect(filter);
+        osc.start(barStart); osc.stop(barEnd + 0.05);
         nodes.push(osc);
       });
 
-      // Arpeggio / melody notes
       for (let b = 0; b < 4; b++) {
         const nt = barStart + b * beatDur;
         if (nt >= startOffset + totalDuration) break;
-        const noteFreq = chord[b % chord.length] * (mood === "suspense" ? 0.5 : 2);
         const osc = ctx.createOscillator();
         const g = ctx.createGain();
         osc.type = "sine";
-        osc.frequency.setValueAtTime(noteFreq, nt);
+        osc.frequency.setValueAtTime(chord[b % chord.length] * (mood === "suspense" ? 0.5 : 2), nt);
         g.gain.setValueAtTime(0.0001, nt);
         g.gain.linearRampToValueAtTime(0.06, nt + 0.03);
         g.gain.exponentialRampToValueAtTime(0.0005, nt + beatDur * 0.9);
-        osc.connect(g);
-        g.connect(filter);
-        osc.start(nt);
-        osc.stop(nt + beatDur);
+        osc.connect(g); g.connect(filter);
+        osc.start(nt); osc.stop(nt + beatDur);
         nodes.push(osc);
       }
     }
@@ -171,53 +156,20 @@ window.NexoraAudio = (() => {
     const src = ctx.createBufferSource();
     src.buffer = createNoiseBuffer(ctx, 2.5);
     src.loop = true;
-
     const filter = ctx.createBiquadFilter();
     const g = ctx.createGain();
 
     if (ambience === "rain") {
-      filter.type = "bandpass";
-      filter.frequency.value = 1800;
-      filter.Q.value = 0.7;
-      g.gain.value = 0.10;
+      filter.type = "bandpass"; filter.frequency.value = 1800; filter.Q.value = 0.7; g.gain.value = 0.10;
     } else if (ambience === "wind") {
-      filter.type = "lowpass";
-      filter.frequency.value = 420;
-      g.gain.value = 0.14;
+      filter.type = "lowpass"; filter.frequency.value = 420; g.gain.value = 0.14;
     } else if (ambience === "waves") {
-      filter.type = "lowpass";
-      filter.frequency.value = 550;
-      const lfo = ctx.createOscillator();
-      const lfoG = ctx.createGain();
-      lfo.frequency.value = 0.18;
-      lfoG.gain.value = 0.08;
-      g.gain.value = 0.10;
-      lfo.connect(lfoG);
-      lfoG.connect(g.gain);
-      lfo.start(startTime);
-      lfo.stop(startTime + duration);
-      nodes.push(lfo);
+      filter.type = "lowpass"; filter.frequency.value = 550; g.gain.value = 0.10;
     } else if (ambience === "crickets") {
-      filter.type = "bandpass";
-      filter.frequency.value = 4300;
-      filter.Q.value = 9;
-      const lfo = ctx.createOscillator();
-      const lfoG = ctx.createGain();
-      lfo.frequency.value = 6.5;
-      lfoG.gain.value = 0.04;
-      g.gain.value = 0.04;
-      lfo.connect(lfoG);
-      lfoG.connect(g.gain);
-      lfo.start(startTime);
-      lfo.stop(startTime + duration);
-      nodes.push(lfo);
+      filter.type = "bandpass"; filter.frequency.value = 4300; filter.Q.value = 9; g.gain.value = 0.05;
     }
-
-    src.connect(filter);
-    filter.connect(g);
-    g.connect(dest);
-    src.start(startTime);
-    src.stop(startTime + duration);
+    src.connect(filter); filter.connect(g); g.connect(dest);
+    src.start(startTime); src.stop(startTime + duration);
     nodes.push(src);
     return nodes;
   }
@@ -309,8 +261,8 @@ window.NexoraAudio = (() => {
     const nodes = [];
     const totalDur = timeline.totalDuration;
     const remDur = Math.max(0.1, totalDur - playbackOffset);
+    const vSpeed = Number(project.audio.videoSpeed || 1.0);
 
-    // Master limiter / compressor
     const compressor = ctx.createDynamicsCompressor();
     compressor.threshold.value = -10;
     compressor.knee.value = 12;
@@ -319,7 +271,6 @@ window.NexoraAudio = (() => {
     compressor.release.value = 0.15;
     compressor.connect(destination);
 
-    // 3 Buses
     const voiceBus = ctx.createGain();
     voiceBus.gain.value = 1.0;
     voiceBus.connect(compressor);
@@ -341,56 +292,56 @@ window.NexoraAudio = (() => {
     musicBus.connect(compressor);
 
     const sfxBus = ctx.createGain();
-    sfxBus.gain.setValueAtTime(0.85, baseTime);
+    sfxBus.gain.setValueAtTime((project.audio.sfxVol ?? 85) / 100, baseTime);
     sfxBus.connect(compressor);
 
-    // Schedule music
+    const ambBus = ctx.createGain();
+    ambBus.gain.setValueAtTime((project.audio.ambienceVol ?? 100) / 100, baseTime);
+    ambBus.connect(compressor);
+
     if (customMusicBuffer) {
       const mSrc = ctx.createBufferSource();
       mSrc.buffer = customMusicBuffer;
       mSrc.loop = true;
-      const offsetMod = playbackOffset % customMusicBuffer.duration;
       mSrc.connect(musicBus);
-      mSrc.start(baseTime, offsetMod, remDur);
+      mSrc.start(baseTime, playbackOffset % customMusicBuffer.duration, remDur);
       nodes.push(mSrc);
     } else if (project.audio.musicMood && project.audio.musicMood !== "none") {
       nodes.push(...scheduleProceduralMusic(ctx, musicBus, project.audio.musicMood, remDur, baseTime));
     }
 
-    // Schedule scene ambience
     timeline.sceneSpans.forEach((sp) => {
       if (sp.end <= playbackOffset) return;
       const sStart = Math.max(sp.start, playbackOffset);
-      const dur = sp.end - sStart;
-      nodes.push(...scheduleAmbience(ctx, sfxBus, sp.ambience, baseTime + (sStart - playbackOffset), dur));
+      nodes.push(...scheduleAmbience(ctx, ambBus, sp.ambience, baseTime + (sStart - playbackOffset), sp.end - sStart));
     });
 
-    // Schedule voices + automatic ducking + SFX
     timeline.shots.forEach((shot) => {
       if (shot.end <= playbackOffset) return;
       const relStart = baseTime + Math.max(0, shot.start - playbackOffset);
 
       if (shot.sfx && shot.sfx !== "none" && shot.start >= playbackOffset - 0.05) {
-        nodes.push(...scheduleSfx(ctx, sfxBus, shot.sfx, baseTime + Math.max(0, shot.start - playbackOffset)));
+        nodes.push(...scheduleSfx(ctx, sfxBus, shot.sfx, relStart));
       }
 
       const vBuf = voiceBuffers.get(shot.id);
       if (vBuf) {
         const src = ctx.createBufferSource();
         src.buffer = vBuf;
-        const skip = Math.max(0, playbackOffset - shot.start);
-        if (skip < vBuf.duration) {
+        src.playbackRate.value = vSpeed;
+        const scaledDur = vBuf.duration / vSpeed;
+        const skipScaled = Math.max(0, playbackOffset - shot.start);
+        if (skipScaled < scaledDur) {
           src.connect(voiceBus);
-          src.start(relStart, skip);
+          src.start(relStart, skipScaled * vSpeed);
           nodes.push(src);
 
-          // Automatic ducking of music during voice
-          const duckStart = Math.max(baseTime, relStart - 0.08);
-          const duckEnd = relStart + (vBuf.duration - skip);
+          const duckStart = Math.max(baseTime, relStart - 0.06);
+          const duckEnd = relStart + (scaledDur - skipScaled);
           musicBus.gain.setValueAtTime(baseMusicGain, duckStart);
-          musicBus.gain.linearRampToValueAtTime(baseMusicGain * 0.28, duckStart + 0.12);
-          musicBus.gain.setValueAtTime(baseMusicGain * 0.28, Math.max(duckStart + 0.14, duckEnd - 0.08));
-          musicBus.gain.linearRampToValueAtTime(baseMusicGain, duckEnd + 0.22);
+          musicBus.gain.linearRampToValueAtTime(baseMusicGain * 0.28, duckStart + 0.10);
+          musicBus.gain.setValueAtTime(baseMusicGain * 0.28, Math.max(duckStart + 0.12, duckEnd - 0.06));
+          musicBus.gain.linearRampToValueAtTime(baseMusicGain, duckEnd + 0.20);
         }
       }
     });
