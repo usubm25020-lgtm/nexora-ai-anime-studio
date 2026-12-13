@@ -17,42 +17,50 @@
       <span class="brand-dot"></span>
       <div>
         <h1 class="brand-title">Nexora Studio</h1>
-        <div id="projectSubtitle" class="brand-sub">Anime Story Engine</div>
+        <div id="projectSubtitle" class="brand-sub">New Story • 9:16</div>
       </div>
     </div>
     <div class="topbar-actions">
-      <button id="btnUndo" class="icon-btn" title="Undo (Ctrl+Z)">↶</button>
-      <button id="btnRedo" class="icon-btn" title="Redo (Ctrl+Y)">↷</button>
+      <button id="btnUndo" class="icon-btn" title="Undo">↶</button>
+      <button id="btnRedo" class="icon-btn" title="Redo">↷</button>
       <button id="btnProjects" class="btn btn-sm btn-ghost">Projects</button>
-      <button id="btnThumbModal" class="btn btn-sm btn-accent">Thumbnail</button>
     </div>
   </header>
 
   <nav class="stepper" role="tablist">
-    <button class="step-tab active" data-step="story"><span>1</span>Story</button>
-    <button class="step-tab" data-step="images"><span>2</span>Images</button>
-    <button class="step-tab" data-step="preview"><span>3</span>Preview</button>
-    <button class="step-tab" data-step="export"><span>4</span>Export</button>
+    <button class="step-tab active" data-step="format"><span>1</span>Format</button>
+    <button class="step-tab" data-step="script"><span>2</span>Script</button>
+    <button class="step-tab" data-step="images"><span>3</span>Images</button>
+    <button class="step-tab" data-step="review"><span>4</span>Review</button>
+    <button class="step-tab" data-step="render"><span>5</span>Render</button>
   </nav>
 
   <main class="main-wrap">
-    <!-- STEP 1: STORY -->
-    <section id="step-story" class="step-panel active">
+    <!-- STEP 1: FORMAT -->
+    <section id="step-format" class="step-panel active">
       <div class="card">
         <div class="card-head">
-          <h2>Project & Format</h2>
-          <div class="row-gap">
-            <button id="btnVoiceTest" class="btn btn-sm btn-outline">🔊 Voice Test</button>
-            <button id="btnHookDoctor" class="btn btn-sm btn-accent">🩺 Hook Doctor</button>
-          </div>
+          <h2>Step 1: Video Format Select Koro</h2>
+          <button id="btnVoiceTest" class="btn btn-sm btn-outline">🔊 Voice Test</button>
         </div>
-        <div class="grid-2">
+        <p class="hint">Age select koro tumi Short (Reels/Shorts) banabe naki Long (YouTube) video.</p>
+
+        <div class="format-picker mt-sm">
+          <button id="pickShort" class="format-card active" data-fmt="9:16">
+            <div class="fmt-icon fmt-916">9:16</div>
+            <strong>Short Video (Reels / Shorts)</strong>
+            <span>Vertical • Shot/Reverse-Shot • Viral Karaoke</span>
+          </button>
+          <button id="pickLong" class="format-card" data-fmt="16:9">
+            <div class="fmt-icon fmt-169">16:9</div>
+            <strong>Long Video (YouTube Widescreen)</strong>
+            <span>Horizontal • Cinematic Framing • Episode Mode</span>
+          </button>
+        </div>
+
+        <div class="grid-2 mt-sm">
           <label class="field">
-            <span>Story Title</span>
-            <input id="inpTitle" type="text" placeholder="e.g., Baarish Ki Aakhiri Train" />
-          </label>
-          <label class="field">
-            <span>Default Language</span>
+            <span>Language</span>
             <select id="selLanguage">
               <option value="hinglish">Hinglish (Roman Hindi)</option>
               <option value="hindi">Hindi (Devanagari)</option>
@@ -61,28 +69,7 @@
             </select>
           </label>
           <label class="field">
-            <span>Video Format</span>
-            <select id="selFormat">
-              <option value="9:16">Short 9:16 (Reels / Shorts — Shot/Reverse-Shot)</option>
-              <option value="16:9">Long 16:9 (YouTube Widescreen)</option>
-            </select>
-          </label>
-          <label class="field">
-            <span>Series / Episode Tag</span>
-            <input id="inpEpisode" type="text" placeholder="e.g., Episode 1 (Part 2 Coming)" />
-          </label>
-        </div>
-        <div class="grid-3 mt-sm">
-          <label class="field">
-            <span>Hook Banner (First 3s)</span>
-            <input id="inpHookText" type="text" placeholder="e.g., Us raat usne sab kuch kho diya..." />
-          </label>
-          <label class="field">
-            <span>End Card / Cliffhanger</span>
-            <input id="inpEndCard" type="text" placeholder="e.g., Part 2 ke liye Follow karo! 🔥" />
-          </label>
-          <label class="field">
-            <span>Visual Style / Color Grade</span>
+            <span>Anime Visual Style</span>
             <select id="selStyle">
               <option value="romantic">Warm Romantic Anime</option>
               <option value="sad">Cold Rainy Melancholy</option>
@@ -92,69 +79,98 @@
             </select>
           </label>
         </div>
-        <div id="hookDoctorBox" class="doctor-box hidden"></div>
+
         <div id="voiceTestBox" class="doctor-box hidden"></div>
-      </div>
 
-      <!-- Story Helper & Templates -->
-      <div class="card">
-        <div class="card-head">
-          <h2>Story Helper & Templates</h2>
-          <span class="badge">Free AI Prompt + Built-in Scripts</span>
+        <div class="step-footer mt-sm">
+          <button id="btnStartFresh" class="btn btn-outline">🆕 Blank Fresh Project</button>
+          <button class="btn btn-accent btn-lg btn-next" data-goto="script">Next: Script Paste Koro →</button>
         </div>
-        <div class="row-gap wrap">
-          <button class="btn btn-sm btn-ghost tpl-btn" data-tpl="love">❤️ Love Story</button>
-          <button class="btn btn-sm btn-ghost tpl-btn" data-tpl="sad">🌧️ Heartbreak</button>
-          <button class="btn btn-sm btn-ghost tpl-btn" data-tpl="thriller">🔪 Thriller</button>
-          <button class="btn btn-sm btn-ghost tpl-btn" data-tpl="comedy">😂 Comedy</button>
-          <button id="btnPart2" class="btn btn-sm btn-outline">➕ Duplicate as Part 2</button>
-        </div>
-        <div class="mt-sm">
-          <label class="field">
-            <span>Type your story idea (generates a Hinglish scene prompt for any AI)</span>
-            <textarea id="inpIdea" rows="2" placeholder="e.g., College ke last day pe Aarav aur Meera baarish mein milte hain, par Meera ko London jaana hai..."></textarea>
-          </label>
-          <div class="row-gap mt-xs">
-            <button id="btnGenPrompt" class="btn btn-sm btn-accent">✨ Copy AI Story Prompt</button>
-            <button id="btnPasteScript" class="btn btn-sm btn-outline">📋 Paste Quick Script</button>
-          </div>
-          <div id="quickPasteWrap" class="hidden mt-sm">
-            <textarea id="inpQuickPaste" rows="4" placeholder="Paste lines like:&#10;Narrator: Baarish rukne ka naam nahi le rahi thi.&#10;Meera (sad): Kya tum sach mein ja rahe ho, Aarav?&#10;Aarav (tender): Nahi Meera, main yahin hoon."></textarea>
-            <button id="btnApplyQuickPaste" class="btn btn-sm btn-accent mt-xs">Import Lines Into Current Scene</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Characters -->
-      <div class="card">
-        <div class="card-head">
-          <h2>Characters & Voices</h2>
-          <button id="btnAddChar" class="btn btn-sm btn-accent">+ Add Character</button>
-        </div>
-        <p class="hint">Unlimited characters. Each gets its own voice, pitch, and vector fallback colors. Narrator is built-in.</p>
-        <div id="charactersList" class="stack"></div>
-      </div>
-
-      <!-- Scenes & Lines -->
-      <div class="card">
-        <div class="card-head">
-          <h2>Scenes & Dialogue Shots</h2>
-          <button id="btnAddScene" class="btn btn-sm btn-accent">+ Add Scene</button>
-        </div>
-        <div id="scenesList" class="stack"></div>
       </div>
     </section>
 
-    <!-- STEP 2: IMAGES -->
+    <!-- STEP 2: SCRIPT -->
+    <section id="step-script" class="step-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>Step 2: Story Script Dao (Full ba Part-by-Part)</h2>
+          <button id="btnHookDoctor" class="btn btn-sm btn-accent">🩺 Hook Doctor</button>
+        </div>
+        <p class="hint">
+          Puro script eksathe paste korte paro, othoba part-by-part paste kore <b>"+ Join Next Part"</b> tap korle app nijeder moto jure debe.
+          Notun script dile purono demo automatic clear hoye jabe.
+        </p>
+
+        <div class="grid-3 mt-sm">
+          <label class="field">
+            <span>Story Title</span>
+            <input id="inpTitle" type="text" placeholder="e.g., Baarish Ki Aakhiri Train" />
+          </label>
+          <label class="field">
+            <span>First 3s Hook Text</span>
+            <input id="inpHookText" type="text" placeholder="e.g., Us raat usne sab chhod diya..." />
+          </label>
+          <label class="field">
+            <span>End Card / Part 2 Text</span>
+            <input id="inpEndCard" type="text" placeholder="e.g., Part 2 ke liye Follow karo! 🔥" />
+          </label>
+        </div>
+
+        <div class="mt-sm">
+          <label class="field">
+            <span>Paste Full Script or Part 1 / Part 2 (Format: <code>Name (mood): Dialogue</code>)</span>
+            <textarea id="inpScriptPaste" rows="6" placeholder="Example:&#10;Scene: Rainy Station&#10;Narrator: Raat ke 11 baje the aur baarish ruk nahi rahi thi.&#10;Meera (sad): Kya tum sach mein ja rahe ho, Aarav?&#10;Aarav (tender): Agar main ruk gaya toh kabhi ja nahi paunga."></textarea>
+          </label>
+          <div class="row-gap wrap mt-xs">
+            <button id="btnLoadFullScript" class="btn btn-accent">✅ Load as New Script (Clear Old)</button>
+            <button id="btnJoinPart" class="btn btn-outline">➕ Join as Next Part</button>
+            <button id="btnCopyAiPrompt" class="btn btn-sm btn-ghost">✨ Copy AI Prompt</button>
+          </div>
+          <div class="row-gap wrap mt-xs">
+            <span class="hint">Quick Templates:</span>
+            <button class="btn btn-sm btn-ghost tpl-btn" data-tpl="love">❤️ Love</button>
+            <button class="btn btn-sm btn-ghost tpl-btn" data-tpl="sad">🌧️ Sad</button>
+            <button class="btn btn-sm btn-ghost tpl-btn" data-tpl="thriller">🔪 Thriller</button>
+            <button class="btn btn-sm btn-ghost tpl-btn" data-tpl="comedy">😂 Comedy</button>
+          </div>
+        </div>
+
+        <div id="hookDoctorBox" class="doctor-box hidden"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Detected Characters & Voices</h2>
+          <button id="btnAddChar" class="btn btn-sm btn-outline">+ Add Character</button>
+        </div>
+        <div id="charactersList" class="stack"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Scenes & Dialogue Lines (<span id="lblLineSummary">0 lines</span>)</h2>
+          <div class="row-gap">
+            <button id="btnAddScene" class="btn btn-sm btn-outline">+ Add Scene</button>
+            <button id="btnClearScenes" class="btn btn-sm btn-danger">Clear All Lines</button>
+          </div>
+        </div>
+        <div id="scenesList" class="stack"></div>
+        <div class="step-footer mt-sm">
+          <button class="btn btn-ghost btn-next" data-goto="format">← Format</button>
+          <button class="btn btn-accent btn-lg btn-next" data-goto="images">Next: Images Upload Koro →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3: IMAGES -->
     <section id="step-images" class="step-panel">
       <div class="card">
         <div class="card-head">
-          <h2>Anime Visual Assets (Saved in Browser)</h2>
-          <span class="badge">IndexedDB Persistent</span>
+          <h2>Step 3: Character & Background Images Upload Koro</h2>
+          <span class="badge">Auto White-BG Removal</span>
         </div>
         <p class="hint">
-          Upload AI-generated anime portraits (plain white background recommended — Nexora removes white automatically with edge feathering).
-          No images yet? Our expressive anime vector character automatically blinks, breathes, blushes, and lip-syncs!
+          White background anime image upload korle Nexora automatic background remove kore debe. Image na thakle anime vector character automatic animate hobe.
         </p>
         <div class="grid-2 mt-xs">
           <label class="field">
@@ -169,25 +185,25 @@
       </div>
 
       <div class="card">
-        <div class="card-head">
-          <h2>Character Mood & Lip-Sync Slots</h2>
-        </div>
+        <div class="card-head"><h2>Character Images</h2></div>
         <div id="charImageSlots" class="stack"></div>
       </div>
 
       <div class="card">
-        <div class="card-head">
-          <h2>Scene Backgrounds</h2>
-        </div>
+        <div class="card-head"><h2>Scene Backgrounds</h2></div>
         <div id="sceneBgSlots" class="stack"></div>
+        <div class="step-footer mt-sm">
+          <button class="btn btn-ghost btn-next" data-goto="script">← Script</button>
+          <button class="btn btn-accent btn-lg btn-next" data-goto="review">Next: Review & Full Edit →</button>
+        </div>
       </div>
     </section>
 
-    <!-- STEP 3: PREVIEW -->
-    <section id="step-preview" class="step-panel">
+    <!-- STEP 4: REVIEW & FULL EDIT -->
+    <section id="step-review" class="step-panel">
       <div class="preview-layout">
         <div class="card stage-card">
-          <div class="stage-wrap" id="stageWrap">
+          <div class="stage-wrap">
             <canvas id="previewCanvas" width="720" height="1280"></canvas>
             <div id="previewOverlayStatus" class="stage-status hidden"></div>
           </div>
@@ -198,20 +214,33 @@
             <span id="lblTime" class="time-readout">00:00 / 00:00</span>
           </div>
           <div class="row-gap wrap mt-xs">
-            <button id="btnPreloadVoices" class="btn btn-sm btn-outline">⚡ Preload All Voices</button>
+            <button id="btnPreloadVoices" class="btn btn-sm btn-outline">⚡ Generate / Refresh Voices</button>
             <span id="voiceStatusPill" class="pill">Voices: Ready</span>
           </div>
         </div>
 
         <div class="card">
           <div class="card-head">
-            <h2>Audio, Captions & Brand Kit</h2>
+            <h2>Full Controls (Speed, Pitch, SFX, Captions)</h2>
           </div>
+
           <div class="grid-2">
             <label class="field">
-              <span>Procedural Music Mood</span>
+              <span>Video Playback Speed (<span id="lblVideoSpeed">1.00x</span>)</span>
+              <input id="rngVideoSpeed" type="range" min="0.7" max="1.5" step="0.05" value="1.0" />
+            </label>
+            <label class="field">
+              <span>Global Voice Speed (<span id="lblVoiceSpeed">0%</span>)</span>
+              <input id="rngVoiceSpeed" type="range" min="-30" max="30" step="2" value="0" />
+            </label>
+            <label class="field">
+              <span>Global Voice Pitch (<span id="lblVoicePitch">0 Hz</span>)</span>
+              <input id="rngVoicePitch" type="range" min="-12" max="12" step="1" value="0" />
+            </label>
+            <label class="field">
+              <span>Music Mood</span>
               <select id="selMusicMood">
-                <option value="romantic">Romantic Anime Piano & Pad</option>
+                <option value="romantic">Romantic Anime Piano</option>
                 <option value="sad">Sad Melancholy Strings</option>
                 <option value="suspense">Suspense Thriller Pulse</option>
                 <option value="happy">Happy Bright Plucks</option>
@@ -219,42 +248,42 @@
               </select>
             </label>
             <label class="field">
-              <span>Subtitle Style</span>
-              <select id="selSubStyle">
-                <option value="karaoke">Shorts Karaoke (Word Pop)</option>
-                <option value="cinematic">Cinematic Anime Classic</option>
-                <option value="neon">Neon Glow Box</option>
-                <option value="devanagari">Clean Devanagari / Bangla</option>
-              </select>
-            </label>
-            <label class="field">
               <span>Music Volume (<span id="lblMusicVol">32%</span>)</span>
               <input id="rngMusicVol" type="range" min="0" max="100" value="32" />
             </label>
             <label class="field">
-              <span>Room Reverb (<span id="lblReverb">15%</span>)</span>
+              <span>Sound Effects (SFX) Volume (<span id="lblSfxVol">85%</span>)</span>
+              <input id="rngSfxVol" type="range" min="0" max="150" value="85" />
+            </label>
+            <label class="field">
+              <span>Ambience Volume (<span id="lblAmbVol">100%</span>)</span>
+              <input id="rngAmbVol" type="range" min="0" max="150" value="100" />
+            </label>
+            <label class="field">
+              <span>Voice Room Reverb (<span id="lblReverb">15%</span>)</span>
               <input id="rngReverb" type="range" min="0" max="60" value="15" />
             </label>
           </div>
 
-          <div class="mt-sm">
-            <label class="field">
-              <span>Optional Custom Music (MP3/WAV — Only upload royalty-free music you have rights to use)</span>
-              <div class="row-gap">
-                <input id="inpCustomMusic" type="file" accept="audio/*" />
-                <button id="btnClearMusic" class="btn btn-sm btn-ghost">Clear</button>
-              </div>
-            </label>
-          </div>
+          <hr class="divider" />
 
-          <div class="grid-3 mt-sm">
+          <div class="grid-2">
             <label class="field">
-              <span>Brand Primary Color</span>
-              <input id="inpBrandPrimary" type="color" value="#ff4d79" />
+              <span>Caption Style</span>
+              <select id="selSubStyle">
+                <option value="karaoke">Shorts Karaoke (Word Pop)</option>
+                <option value="cinematic">Cinematic Anime Box</option>
+                <option value="neon">Neon Glow Box</option>
+                <option value="none">Hide Captions</option>
+              </select>
             </label>
             <label class="field">
-              <span>Caption Highlight</span>
-              <input id="inpBrandAccent" type="color" value="#ffe066" />
+              <span>Caption Size (<span id="lblCapSize">100%</span>)</span>
+              <input id="rngCapSize" type="range" min="65" max="145" value="100" />
+            </label>
+            <label class="field">
+              <span>Caption Vertical Position (<span id="lblCapY">78%</span>)</span>
+              <input id="rngCapY" type="range" min="55" max="90" value="78" />
             </label>
             <label class="field">
               <span>Watermark Text</span>
@@ -262,36 +291,59 @@
             </label>
           </div>
 
+          <div class="grid-2 mt-xs">
+            <label class="field">
+              <span>Brand Primary Color</span>
+              <input id="inpBrandPrimary" type="color" value="#ff4d79" />
+            </label>
+            <label class="field">
+              <span>Caption Highlight Color</span>
+              <input id="inpBrandAccent" type="color" value="#ffe066" />
+            </label>
+          </div>
+
+          <div class="mt-xs">
+            <label class="field">
+              <span>Optional Custom Royalty-Free Music</span>
+              <div class="row-gap">
+                <input id="inpCustomMusic" type="file" accept="audio/*" />
+                <button id="btnClearMusic" class="btn btn-sm btn-ghost">Clear</button>
+              </div>
+            </label>
+          </div>
+
           <div class="checkbox-row mt-sm">
-            <label><input type="checkbox" id="chkLetterbox" checked /> Cinema Letterbox</label>
-            <label><input type="checkbox" id="chkGrain" checked /> Film Grain & Vignette</label>
-            <label><input type="checkbox" id="chkBeatCut" /> Beat-Synced Visual Pulse</label>
+            <label><input type="checkbox" id="chkLetterbox" checked /> Letterbox</label>
+            <label><input type="checkbox" id="chkGrain" checked /> Vignette & Glow</label>
+            <label><input type="checkbox" id="chkBeatCut" /> Beat Pulse</label>
           </div>
         </div>
       </div>
 
       <div class="card">
         <div class="card-head">
-          <h2>Shot Timeline</h2>
+          <h2>Shot Timeline (Tap any shot to jump)</h2>
           <span id="lblShotCount" class="badge">0 shots</span>
         </div>
         <div id="timelineStrip" class="timeline-strip"></div>
+
+        <div class="step-footer mt-sm">
+          <button class="btn btn-ghost btn-next" data-goto="images">← Images</button>
+          <button class="btn btn-accent btn-lg btn-next" data-goto="render">✅ Confirm & Go to Render →</button>
+        </div>
       </div>
     </section>
 
-    <!-- STEP 4: EXPORT -->
-    <section id="step-export" class="step-panel">
+    <!-- STEP 5: RENDER + 100% COMPLETE PUBLISH KIT -->
+    <section id="step-render" class="step-panel">
       <div class="card">
         <div class="card-head">
-          <h2>Render & Export MP4</h2>
+          <h2>Step 5: Render Video (MP4)</h2>
           <span id="exportEngineBadge" class="badge">Checking WebCodecs...</span>
         </div>
-        <p class="hint">
-          Faster-than-real-time browser export using WebCodecs (H.264 + AAC) and OfflineAudioContext mixing — voices, music, SFX, and ducking are guaranteed in the MP4.
-        </p>
-        <div class="grid-2 mt-sm">
+        <div class="grid-2">
           <label class="field">
-            <span>Export Preset (30 FPS)</span>
+            <span>Export Resolution (30 FPS)</span>
             <select id="selExportPreset">
               <option value="720x1280">720 × 1280 (Shorts Fast HD)</option>
               <option value="1080x1920">1080 × 1920 (Shorts Full HD)</option>
@@ -300,18 +352,18 @@
             </select>
           </label>
           <label class="field">
-            <span>Export Mode</span>
+            <span>Render Engine</span>
             <select id="selExportMode">
               <option value="webcodecs">WebCodecs Fast MP4 (Recommended)</option>
-              <option value="mediarecorder">MediaRecorder Fallback (Real-time)</option>
+              <option value="mediarecorder">MediaRecorder Fallback</option>
             </select>
           </label>
         </div>
 
         <div class="row-gap wrap mt-sm">
-          <button id="btnExportVideo" class="btn btn-accent btn-lg">🎬 Render & Download MP4</button>
+          <button id="btnExportVideo" class="btn btn-accent btn-lg">🎬 Start Render (MP4)</button>
           <button id="btnCancelExport" class="btn btn-danger hidden">Cancel</button>
-          <button id="btnServerConvert" class="btn btn-sm btn-ghost hidden">Convert WebM → MP4 on Server</button>
+          <button id="btnServerConvert" class="btn btn-sm btn-ghost hidden">Convert WebM → MP4</button>
         </div>
 
         <div id="exportProgressWrap" class="progress-wrap hidden mt-sm">
@@ -324,115 +376,109 @@
         <div id="exportResultBox" class="mt-sm"></div>
       </div>
 
-      <!-- Metadata & Upload Checklist -->
-      <div class="card">
+      <!-- AUTO PUBLISH KIT (Shows prominently on 100% Render, also previewable) -->
+      <div id="publishKitCard" class="card">
         <div class="card-head">
-          <h2>Title, Description, Hashtags & Upload Checklist</h2>
-          <button id="btnGenMeta" class="btn btn-sm btn-accent">✨ Generate Metadata</button>
+          <h2>🎁 Complete Publish Kit (Thumbnail + Title + Description + Tags)</h2>
+          <span id="publishStatusBadge" class="badge">Ready after 100% Render</span>
         </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="grid-2">
+              <label class="field">
+                <span>Thumbnail Layout</span>
+                <select id="selThumbLayout">
+                  <option value="closeup">Close-Up Face + Bold Bottom Text</option>
+                  <option value="split">Split Drama (Face Left, Text Right)</option>
+                  <option value="poster">Cinematic Poster (Top Text)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Thumbnail Ratio</span>
+                <select id="selThumbRatio">
+                  <option value="16:9">16:9 (1280×720 YouTube)</option>
+                  <option value="9:16">9:16 (1080×1920 Shorts)</option>
+                </select>
+              </label>
+            </div>
+            <label class="field mt-xs">
+              <span>Short Punchy Headline (2–5 words best)</span>
+              <input id="inpThumbTitle" type="text" />
+            </label>
+            <label class="field mt-xs">
+              <span>Top Badge</span>
+              <input id="inpThumbSub" type="text" />
+            </label>
+            <div class="grid-2 mt-xs">
+              <label class="field">
+                <span>Character</span>
+                <select id="selThumbChar"></select>
+              </label>
+              <label class="field">
+                <span>Expression</span>
+                <select id="selThumbMood">
+                  <option value="sad">Sad</option>
+                  <option value="surprised">Surprised</option>
+                  <option value="angry">Angry</option>
+                  <option value="love">Love</option>
+                  <option value="happy">Happy</option>
+                  <option value="shy">Shy</option>
+                </select>
+              </label>
+            </div>
+            <div class="row-gap mt-sm">
+              <button id="btnDownloadThumb" class="btn btn-accent">⬇ Download Thumbnail (PNG)</button>
+            </div>
+          </div>
+          <div class="thumb-preview-wrap">
+            <canvas id="thumbCanvas" width="1280" height="720"></canvas>
+          </div>
+        </div>
+
+        <hr class="divider" />
+
         <div class="grid-2">
           <label class="field">
-            <span>YouTube / Reels Title</span>
-            <input id="outMetaTitle" type="text" readonly />
+            <span>Viral Title</span>
+            <div class="row-gap">
+              <input id="outMetaTitle" type="text" />
+              <button class="btn btn-sm btn-outline copy-btn" data-copy="outMetaTitle">Copy</button>
+            </div>
           </label>
           <label class="field">
-            <span>Hashtags</span>
-            <input id="outMetaTags" type="text" readonly />
+            <span>Hashtags & Tags</span>
+            <div class="row-gap">
+              <input id="outMetaTags" type="text" />
+              <button class="btn btn-sm btn-outline copy-btn" data-copy="outMetaTags">Copy</button>
+            </div>
           </label>
         </div>
         <label class="field mt-xs">
           <span>Description</span>
-          <textarea id="outMetaDesc" rows="3" readonly></textarea>
+          <div class="row-gap" style="align-items:flex-start;">
+            <textarea id="outMetaDesc" rows="3"></textarea>
+            <button class="btn btn-sm btn-outline copy-btn" data-copy="outMetaDesc">Copy</button>
+          </div>
         </label>
-        <div class="checklist mt-sm">
-          <label><input type="checkbox" id="chkUploadHook" /> First 3s hook checked with Hook Doctor</label>
-          <label><input type="checkbox" id="chkUploadCaps" /> Hinglish karaoke captions verified in Preview</label>
-          <label><input type="checkbox" id="chkUploadThumb" /> High-contrast PNG thumbnail downloaded</label>
-          <label><input type="checkbox" id="chkUploadTitle" /> Title & hashtags copied</label>
-        </div>
       </div>
     </section>
   </main>
-
-  <!-- THUMBNAIL STUDIO MODAL -->
-  <div id="thumbModal" class="modal hidden">
-    <div class="modal-card modal-lg">
-      <div class="modal-head">
-        <h2>Thumbnail Studio</h2>
-        <button class="icon-btn modal-close" data-close="thumbModal">✕</button>
-      </div>
-      <p class="hint">High-contrast anime thumbnails with close-up face, glow, and vignette. (Good thumbnails help attract viewers; results depend on topic and audience.)</p>
-      <div class="grid-2 mt-xs">
-        <div>
-          <div class="grid-2">
-            <label class="field">
-              <span>Layout</span>
-              <select id="selThumbLayout">
-                <option value="closeup">Big Close-Up + Bottom Bold Text</option>
-                <option value="split">Split Drama (Face Left, Text Right)</option>
-                <option value="poster">Cinematic Anime Poster</option>
-              </select>
-            </label>
-            <label class="field">
-              <span>Aspect Ratio</span>
-              <select id="selThumbRatio">
-                <option value="16:9">16:9 (1280×720 YouTube)</option>
-                <option value="9:16">9:16 (1080×1920 Shorts)</option>
-              </select>
-            </label>
-          </div>
-          <label class="field mt-xs">
-            <span>Big Hinglish Headline</span>
-            <input id="inpThumbTitle" type="text" value="USNE SAB CHHOD DIYA!" />
-          </label>
-          <label class="field mt-xs">
-            <span>Sub-Badge</span>
-            <input id="inpThumbSub" type="text" value="PART 1 • EMOTIONAL ANIME" />
-          </label>
-          <div class="grid-2 mt-xs">
-            <label class="field">
-              <span>Character</span>
-              <select id="selThumbChar"></select>
-            </label>
-            <label class="field">
-              <span>Mood</span>
-              <select id="selThumbMood">
-                <option value="sad">Sad</option>
-                <option value="angry">Angry</option>
-                <option value="surprised">Surprised</option>
-                <option value="love">Love</option>
-                <option value="happy">Happy</option>
-                <option value="shy">Shy</option>
-              </select>
-            </label>
-          </div>
-          <div class="row-gap mt-sm">
-            <button id="btnDownloadThumb" class="btn btn-accent">⬇ Download PNG</button>
-          </div>
-        </div>
-        <div class="thumb-preview-wrap">
-          <canvas id="thumbCanvas" width="1280" height="720"></canvas>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <!-- PROJECTS MODAL -->
   <div id="projectsModal" class="modal hidden">
     <div class="modal-card">
       <div class="modal-head">
-        <h2>Projects & Backup</h2>
+        <h2>Saved Projects & Backup</h2>
         <button class="icon-btn modal-close" data-close="projectsModal">✕</button>
       </div>
-      <p class="hint">All projects and uploaded images autosave locally in IndexedDB. Export JSON or copy a Share Link to move between devices.</p>
       <div class="row-gap wrap mt-xs">
         <button id="btnNewProject" class="btn btn-sm btn-accent">+ New Project</button>
         <button id="btnExportJson" class="btn btn-sm btn-outline">⬇ Export JSON</button>
-        <label class="btn btn-sm btn-outline file-btn">
+        <label class="btn btn-sm btn-outline">
           ⬆ Import JSON
           <input id="inpImportJson" type="file" accept=".json" hidden />
         </label>
-        <button id="btnShareLink" class="btn btn-sm btn-ghost">🔗 Copy Share Link</button>
       </div>
       <div id="projectsList" class="stack mt-sm"></div>
     </div>
