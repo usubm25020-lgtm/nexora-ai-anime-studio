@@ -34,6 +34,7 @@ summary{color:var(--ink);font-weight:600}
 <canvas id="c" width="960" height="540"></canvas>
 <div class="bar">
   <button id="play">Play</button>
+  <button id="vt" class="alt">Voice test</button>
   <button id="stop" class="alt">Stop</button>
   <button id="rec" class="alt">Video save (MP4)</button>
   <select id="fmt"><option value="v">Short 9:16</option><option value="l">Long 16:9</option></select>
@@ -133,7 +134,7 @@ function wrapTxt(txt,w){const ws=txt.split(' '),ls=[];let l='';for(const x of ws
 // ---------- audio: music (recordable) + voice
 let ac,master,dest,mTimer=null,mMode='none',chordI=0;
 const CH={romantic:[[261.6,329.6,392],[196,246.9,293.7],[220,261.6,329.6],[174.6,220,261.6]],sad:[[220,261.6,329.6],[174.6,220,261.6],[146.8,174.6,220],[164.8,207.7,246.9]]};
-function initAudio(){if(ac){ac.resume();return}ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.9;master.connect(ac.destination);dest=ac.createMediaStreamDestination();master.connect(dest);bus=ac.createGain();bus.connect(master);an=ac.createAnalyser();an.fftSize=1024;const cp=ac.createDynamicsCompressor();cp.threshold.value=-20;cp.ratio.value=3;an.connect(cp);cp.connect(master);NB=noiseBuf()}
+function initAudio(){if(ac){ac.resume();return}ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.9;const lm=ac.createDynamicsCompressor();lm.threshold.value=-8;lm.knee.value=4;lm.ratio.value=8;master.connect(lm);lm.connect(ac.destination);dest=ac.createMediaStreamDestination();lm.connect(dest);bus=ac.createGain();bus.connect(master);an=ac.createAnalyser();an.fftSize=1024;const cp=ac.createDynamicsCompressor();cp.threshold.value=-20;cp.ratio.value=3;const vg=ac.createGain();vg.gain.value=1.5;an.connect(cp);cp.connect(vg);vg.connect(master);NB=noiseBuf()}
 function note(f,t,d,type,v){const o=ac.createOscillator(),gn=ac.createGain();o.type=type;o.frequency.value=f;gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(v,t+Math.min(1,d*.3));gn.gain.linearRampToValueAtTime(0,t+d);o.connect(gn);gn.connect(bus);o.start(t);o.stop(t+d+.1)}
 function setMusic(mode){
  if(mode===mMode)return;mMode=mode;clearInterval(mTimer);mTimer=null;
@@ -175,33 +176,34 @@ function sfx(k){
 // ================= data model =================
 const SK=[['#f1c9a5','Fair'],['#e8b48a','Light'],['#c68a5c','Tan'],['#8d5a3b','Deep']];
 const BGS=['cafe','city','rooftop','sunset','room'],FXS=['none','hearts','rain','petals','snow','fireflies'],MUS=['romantic','sad','none'],MOODS=['happy','shy','love','sad','angry','surprised'],ACTS=[['','-'],'hold','hug','kiss','apart'],CAMS=['wide','close'],SFXS=[['','-'],'door','steps','heartbeat','phone','chime','thunder'];
-const VO={bn:{f:'bn-BD-NabanitaNeural',m:'bn-BD-PradeepNeural',l:'bn-BD'},hi:{f:'hi-IN-SwaraNeural',m:'hi-IN-MadhurNeural',l:'hi-IN'},en:{f:'en-US-AriaNeural',m:'en-US-GuyNeural',l:'en-US'}};
+const VO={hing:{f:'en-IN-NeerjaNeural',m:'en-IN-PrabhatNeural',l:'en-IN'},hi:{f:'hi-IN-SwaraNeural',m:'hi-IN-MadhurNeural',l:'hi-IN'},bn:{f:'bn-BD-NabanitaNeural',m:'bn-BD-PradeepNeural',l:'bn-BD'},en:{f:'en-US-AriaNeural',m:'en-US-GuyNeural',l:'en-US'}};
+let VERR='';
 const L=(who,text,mood='happy',action='',camera='wide',sfx='')=>({who,text,mood,action,camera,sfx});
-const SAMPLE={title:"बारिश की शाम",lang:"hi",hook:"वो हर शाम उसी कैफ़े में क्यों आता था?",part2:true,
-cast:[{id:"c1",name:"मीरा",gender:"f",style:"long",hair:"#2b1b17",color:"#c9184a",skin:SK[0][0],pitch:0},{id:"c2",name:"आरव",gender:"m",style:"short",hair:"#1a1a1a",color:"#3a5a8c",skin:SK[1][0],pitch:0}],
+const SAMPLE={title:"Baarish ki Shaam",lang:"hing",hook:"Woh har shaam usi cafe mein kyun aata tha?",part2:true,
+cast:[{id:"c1",name:"Meera",gender:"f",style:"long",hair:"#2b1b17",color:"#c9184a",skin:SK[0][0],pitch:0},{id:"c2",name:"Aarav",gender:"m",style:"short",hair:"#1a1a1a",color:"#3a5a8c",skin:SK[1][0],pitch:0}],
 scenes:[
-{id:"s1",bg:"cafe",fx:"rain",music:"romantic",card:"",flash:false,chars:["मीरा","आरव"],lines:[
- L("narrator","बारिश की उस शाम, शहर के एक छोटे से कैफ़े में, मीरा की नज़र पहली बार आरव पर पड़ी।","happy","","wide","thunder"),
- L("मीरा","क्या आप यहाँ अक्सर आते हैं?","shy","","close"),
- L("आरव","आज पहली बार। लेकिन आज की शाम कुछ ख़ास लग रही है।","happy","","close")]},
-{id:"s2",bg:"rooftop",fx:"fireflies",music:"romantic",card:"",flash:false,chars:["मीरा","आरव"],lines:[
- L("आरव","तुमसे बात करते हुए वक़्त कहाँ निकल जाता है, पता ही नहीं चलता।","love","","close","heartbeat"),
- L("मीरा","मेरा भी यही हाल है।","shy","","close")]},
-{id:"s3",bg:"sunset",fx:"petals",music:"romantic",card:"कुछ महीने बाद",flash:false,chars:["मीरा","आरव"],lines:[
- L("आरव","मीरा, क्या तुम ज़िंदगी भर मेरे साथ चलोगी?","love","hold","close"),
- L("मीरा","हाँ आरव। हमेशा।","love","hug","close","chime"),
- L("narrator","उस सूर्यास्त में, दो हाथ फिर कभी जुदा नहीं हुए।","happy","kiss")]}
+{id:"s1",bg:"cafe",fx:"rain",music:"romantic",card:"",flash:false,chars:["Meera","Aarav"],lines:[
+ L("narrator","Baarish ki us shaam, sheher ke ek chhote se cafe mein, Meera ki nazar pehli baar Aarav par padi.","happy","","wide","thunder"),
+ L("Meera","Kya aap yahan aksar aate hain?","shy","","close"),
+ L("Aarav","Aaj pehli baar. Lekin aaj ki shaam kuch khaas lag rahi hai.","happy","","close")]},
+{id:"s2",bg:"rooftop",fx:"fireflies",music:"romantic",card:"",flash:false,chars:["Meera","Aarav"],lines:[
+ L("Aarav","Tumse baat karte hue waqt kahan nikal jaata hai, pata hi nahi chalta.","love","","close","heartbeat"),
+ L("Meera","Mera bhi yahi haal hai.","shy","","close")]},
+{id:"s3",bg:"sunset",fx:"petals",music:"romantic",card:"Kuch mahine baad",flash:false,chars:["Meera","Aarav"],lines:[
+ L("Aarav","Meera, kya tum zindagi bhar mere saath chalogi?","love","hold","close"),
+ L("Meera","Haan Aarav. Hamesha.","love","hug","close","chime"),
+ L("narrator","Us suryaast mein, do haath phir kabhi judaa nahi hue.","happy","kiss")]}
 ]};
 let P;
-try{P=JSON.parse(localStorage.getItem('nx2.p'))}catch(e){}
+try{P=JSON.parse(localStorage.getItem('nx3.p'))}catch(e){}
 if(!P||!P.cast||!P.scenes)P=JSON.parse(JSON.stringify(SAMPLE));
 P.cast.forEach(c=>{c.id=c.id||uid()});P.scenes.forEach(s=>{s.id=s.id||uid()});
-const save=()=>{try{localStorage.setItem('nx2.p',JSON.stringify(P))}catch(e){}};
+const save=()=>{try{localStorage.setItem('nx3.p',JSON.stringify(P))}catch(e){}};
 function compile(){
  const sc=P.scenes.map(s=>{const cs=P.cast.filter(c=>s.chars.includes(c.name)).slice(0,3),pos=cs.length===1?['center']:cs.length===2?['left','right']:['left','center','right'];
   return{id:s.id,bg:s.bg,fx:s.fx==='none'?'':s.fx,music:s.music,card:s.card,flash:s.flash,characters:cs.map((c,i)=>({...c,pos:pos[i],mood:'happy'})),lines:s.lines.filter(l=>l.text&&l.text.trim())}});
  if(sc[0]&&P.hook)sc[0].card=P.hook;
- if(sc.length&&P.part2){const l=sc[sc.length-1];sc.push({...l,card:P.lang==='en'?'To be continued…':'अगला भाग जल्द…',lines:[],music:'sad',flash:false})}
+ if(sc.length&&P.part2){const l=sc[sc.length-1];sc.push({...l,card:P.lang==='en'?'To be continued…':P.lang==='hi'?'अगला भाग जल्द…':'Agla part jald hi…',lines:[],music:'sad',flash:false})}
  return{title:P.title,lang:P.lang||'hi',scenes:sc};
 }
 
@@ -210,11 +212,13 @@ const TC=new Map();
 function getAudio(key,text,voice,rate,pitch){
  if(TC.has(key))return TC.get(key);
  const p=(async()=>{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),60000);
-  try{const r=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,voice,rate,pitch}),signal:ctl.signal});if(!r.ok)throw 0;return await ac.decodeAudioData(await r.arrayBuffer())}
-  catch(e){return null}finally{clearTimeout(tm)}})();
+  try{const r=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,voice,rate,pitch}),signal:ctl.signal});
+   if(!r.ok){let m='';try{m=(await r.json()).error}catch(e){}VERR=m||('HTTP '+r.status);throw 0}
+   const b=await ac.decodeAudioData(await r.arrayBuffer());b.eng=r.headers.get('X-Engine')||'';return b}
+  catch(e){if(!VERR||e===0&&false)VERR='server-er shathe connect hoyni';return null}finally{clearTimeout(tm)}})();
  p.then(b=>{if(!b)TC.delete(key)});TC.set(key,p);return p;
 }
-function playBuf(buf){return new Promise(res=>{const s=ac.createBufferSource();s.buffer=buf;s.connect(an);s.onended=()=>{if(curSrc===s)curSrc=null;res()};curSrc=s;s.start()})}
+function playBuf(buf,gender){return new Promise(res=>{const s=ac.createBufferSource();s.buffer=buf;if(buf.eng==='google'&&gender==='m')s.detune.value=-450;s.connect(an);s.onended=()=>{if(curSrc===s)curSrc=null;res()};curSrc=s;s.start()})}
 function bspeak(text,lang,gender,sp){return new Promise(res=>{
  const ms=Math.max(2200,text.length*95/sp);let done=false;const fin=()=>{if(!done){done=true;clearTimeout(tm);res()}};const tm=setTimeout(fin,ms*4);
  if('speechSynthesis' in window&&$('voice').checked){fake=true;const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=sp;u.pitch=gender==='m'?.8:1.25;u.onend=fin;u.onerror=()=>setTimeout(fin,ms);speechSynthesis.speak(u)}
@@ -231,10 +235,11 @@ const setMsg=t=>$('msg').textContent=t;
 function duck(on){if(!ac||!bus)return;const n=ac.currentTime;bus.gain.cancelScheduledValues(n);bus.gain.setValueAtTime(bus.gain.value,n);bus.gain.linearRampToValueAtTime(on?.3:1,n+(on?.12:.7))}
 async function play(){
  const d=compile();if(!d.scenes.length){setMsg('Kono scene nei.');return false}
- stop();initAudio();story=d;const id=++runId;setMsg('');
- const V=VO[d.lang]||VO.hi,sp=+$('speed').value,r=Math.round((sp-1)*100),rs=(r>=0?'+':'')+r+'%',vert=FMT==='v';
+ stop();initAudio();story=d;const id=++runId;setMsg('');VERR='';
+ const V=VO[d.lang]||VO.hing,sp=+$('speed').value,r=Math.round((sp-1)*100),vert=FMT==='v';
  const flat=[];d.scenes.forEach(s=>s.lines.forEach(l=>flat.push({s,l})));
- const prep=i=>{if(i>=flat.length||!$('voice').checked)return null;const{s,l}=flat[i],c=s.characters.find(c=>c.name===l.who),v=V[l.who==='narrator'?'m':(c?c.gender:'f')],p=l.who==='narrator'?-4:Math.round(+(c&&c.pitch)||0),pt=(p>=0?'+':'')+p+'Hz';return getAudio(v+rs+pt+l.text,l.text,v,rs,pt)};
+ const MV={happy:[0,0],shy:[-6,2],love:[-9,-2],sad:[-14,-4],angry:[8,3],surprised:[5,6]};
+ const prep=i=>{if(i>=flat.length||!$('voice').checked)return null;const{s,l}=flat[i],c=s.characters.find(c=>c.name===l.who),nar=l.who==='narrator',v=V[nar?'m':(c?c.gender:'f')],m=MV[l.mood]||MV.happy,rr=Math.max(-40,Math.min(40,r+m[0]+(nar?-3:0))),p=Math.max(-40,Math.min(40,Math.round((nar?-4:+(c&&c.pitch)||0)+m[1]))),rs=(rr>=0?'+':'')+rr+'%',pt=(p>=0?'+':'')+p+'Hz';return getAudio(v+rs+pt+l.text,l.text,v,rs,pt)};
  let k=0;
  for(let si=0;si<d.scenes.length;si++){
   const sc=d.scenes[si];if(id!==runId)return false;
@@ -245,7 +250,7 @@ async function play(){
    if(id!==runId)return false;
    const ch=sc.characters.find(c=>c.name===l.who);
    prep(k+1);prep(k+2);
-   let buf=null;const pr=prep(k);if(pr){setMsg('Voice toiri hochche… (prothom bar ektu somoy lagte pare)');buf=await pr;setMsg('')}
+   let buf=null;const pr=prep(k);if(pr){setMsg('Voice toiri hochche… (prothom bar ektu somoy lagte pare)');buf=await pr;setMsg(buf?(buf.eng==='google'?'Backup voice (Google) cholche.':''):'Server voice fail: '+VERR+'. Ekhon phone-er voice cholche, ota video-te record hobe na.')}
    k++;if(id!==runId)return false;
    if(l.mood&&ch)cur.mood[ch.name]=l.mood;
    if(['hold','hug','kiss'].includes(l.action))cur.together=true;
@@ -257,9 +262,9 @@ async function play(){
    if(l.sfx)sfx(l.sfx);
    const words=l.text.trim().split(/\s+/),cum=[];let a=0;words.forEach(w=>{a+=w.length+1+(/[,।.?!…]$/.test(w)?4:0);cum.push(a)});
    cur.who=l.who;cur.text=l.text;
-   cur.cap={words,cum,t0:ac.currentTime,dur:buf?buf.duration:Math.max(2.2,l.text.length*.095/sp)};
-   if(buf){duck(true);await playBuf(buf);duck(false)}
-   else{await bspeak(l.text,(VO[d.lang]||VO.hi).l,ch?ch.gender:'m',sp);fake=false}
+   cur.cap={words,cum,t0:ac.currentTime,dur:buf?buf.duration*((buf.eng==='google'&&(ch?ch.gender:'m')==='m')?1.31:1):Math.max(2.2,l.text.length*.095/sp)};
+   if(buf){duck(true);await playBuf(buf,ch?ch.gender:(l.who==='narrator'?'m':'f'));duck(false)}
+   else{await bspeak(l.text,(VO[d.lang]||VO.hing).l,ch?ch.gender:'m',sp);fake=false}
    await sleep(/[?!…]$/.test(l.text.trim())?700:420);
   }
  }
@@ -289,7 +294,7 @@ const sel=(opts,v,p)=>`<select data-p="${p}">${opts.map(o=>{const[a,b]=Array.isA
 function setP(path,val){const k=path.split('.');let o=P;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=val}
 function ui(){
  const names=P.cast.map(c=>c.name);
- $('ed').innerHTML=`<h2>Story</h2><div class="row"><input data-p="title" value="${esc(P.title)}" placeholder="Golpoer naam">${sel([['hi','Hindi'],['bn','Bangla'],['en','English']],P.lang,'lang')}</div><div class="row"><input data-p="hook" value="${esc(P.hook||'')}" placeholder="Hook line (prothom 3 second-e)"><label><input type="checkbox" data-p="part2" ${P.part2?'checked':''}>Part 2 card</label></div>
+ $('ed').innerHTML=`<h2>Story</h2><div class="row"><input data-p="title" value="${esc(P.title)}" placeholder="Golpoer naam">${sel([['hing','Hinglish (Roman)'],['hi','Hindi (Devanagari)'],['bn','Bangla'],['en','English']],P.lang,'lang')}</div><div class="row"><input data-p="hook" value="${esc(P.hook||'')}" placeholder="Hook line (prothom 3 second-e)"><label><input type="checkbox" data-p="part2" ${P.part2?'checked':''}>Part 2 card</label></div>
  <h2>Characters</h2>`+P.cast.map((c,i)=>`<div class="card"><div class="row"><input data-n="${i}" data-old="${esc(c.name)}" value="${esc(c.name)}" placeholder="Naam">${sel([['f','Meye'],['m','Chhele']],c.gender,`cast.${i}.gender`)}${sel([['long','Lomba chul'],['short','Chhoto chul']],c.style,`cast.${i}.style`)}</div>
  <div class="row"><label>Chul<input type="color" data-p="cast.${i}.hair" value="${c.hair}"></label><label>Pojak<input type="color" data-p="cast.${i}.color" value="${c.color}"></label>${sel(SK,c.skin,`cast.${i}.skin`)}<label>Pitch<input type="range" min="-20" max="20" data-p="cast.${i}.pitch" value="${c.pitch||0}"></label><button class="alt sm" data-a="dc" data-i="${i}">Delete</button></div></div>`).join('')
  +`<button class="alt" data-a="ac">+ Character</button><h2>Scenes</h2>`
@@ -457,6 +462,8 @@ $('ed').addEventListener('click',e=>{
  if(x==='doc'){const b=$('doc');b.style.display='block';b.innerHTML=doctor().map(s=>'• '+esc(s)).join('<br>')}
 });
 setFmt();requestAnimationFrame(frame);
+
+$('vt').onclick=async()=>{initAudio();setMsg('Voice test cholche…');VERR='';const v=VO[P.lang]||VO.hing,b=await getAudio('vt'+Math.random(),P.lang==='hi'?'नमस्ते, यह एक वॉइस टेस्ट है।':'Namaste, yeh ek voice test hai. Kaisa lag raha hai?',v.f,'+0%','+0Hz');if(!b){setMsg('Voice FAIL: '+VERR);return}setMsg('Voice OK ('+(b.eng==='google'?'Google backup':'Microsoft')+')');duck(false);await playBuf(b,'f')};
 
 ui();
 </script>
