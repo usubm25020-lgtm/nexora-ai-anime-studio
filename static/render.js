@@ -5,35 +5,138 @@ window.NexoraRender = (() => {
     chromaCache.clear();
   }
 
-  function processWhiteChromaKey(img, key, threshold = 235, feather = 22) {
-    const cacheKey = `${key}_${threshold}_${feather}`;
+  function getContrastTextColor(hex) {
+    const c = (hex || "#ff4d79").replace("#", "");
+    if (c.length !== 6) return "#ffffff";
+    const r = parseInt(c.slice(0, 2), 16);
+    const g = parseInt(c.slice(2, 4), 16);
+    const b = parseInt(c.slice(4, 6), 16);
+    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return lum > 0.66 ? "#0b0d14" : "#ffffff";
+  }
+
+  function ensureReadableAccent(hex) {
+    const c = (hex || "#ffe066").replace("#", "");
+    if (c.length !== 6) return "#ffe066";
+    const r = parseInt(c.slice(0, 2), 16);
+    const g = parseInt(c.slice(2, 4), 16);
+    const b = parseInt(c.slice(4, 6), 16);
+    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    if (lum < 0.34) {
+      // Lift dark colors so captions stay readable over dark anime scenes
+      const lift = (v) => Math.min(255, Math.round(v + (255 - v) * 0.58));
+      return `rgb(${lift(r)}, ${lift(g)}, ${lift(b)})`;
+    }
+    return hex;
+  }
+
+  // SMART FLOOD-FILL CHROMA-KEY: removes only outer connected white background
+  // Protects white shirts, eyes, collars, and highlights inside the character
+  function processSmartChromaKey(img, key, threshold = 235, feather = 22) {
+    const cacheKey = `ff_${key}_${threshold}_${feather}`;
     if (chromaCache.has(cacheKey)) return chromaCache.get(cacheKey);
+
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
     const c = document.createElement("canvas");
-    c.width = img.naturalWidth || img.width;
-    c.height = img.naturalHeight || img.height;
+    c.width = w;
+    c.height = h;
     const ctx = c.getContext("2d", { willReadFrequently: true });
     ctx.drawImage(img, 0, 0);
-    const imgData = ctx.getImageData(0, 0, c.width, c.height);
+
+    const imgData = ctx.getImageData(0, 0, w, h);
     const d = imgData.data;
+    const total = w * h;
     const low = Math.max(0, threshold - feather);
 
-    for (let i = 0; i < d.length; i += 4) {
+    const bgMask = new Uint8Array(total);
+    const visited = new Uint8Array(total);
+    const queue = new Int32Array(total);
+    let qHead = 0, qTail = 0;
+
+    const isOuterWhite = (p) => {
+      const i = p * 4;
+      if (d[i + 3] < 20) return true;
       const r = d[i], g = d[i + 1], b = d[i + 2];
       const minC = Math.min(r, g, b);
       const sat = Math.max(r, g, b) - minC;
-      if (minC >= threshold && sat < 36) {
-        d[i + 3] = 0;
-      } else if (minC > low && sat < 48) {
-        const alpha = Math.max(0, Math.min(1, (threshold - minC) / Math.max(1, feather)));
-        d[i + 3] = Math.round(d[i + 3] * alpha);
-        d[i] = Math.round(r * 0.92);
-        d[i + 1] = Math.round(g * 0.92);
-        d[i + 2] = Math.round(b * 0.92);
+      return minC >= low && sat < 50;
+    };
+
+    const enqueue = (x, y) => {
+      const p = y * w + x;
+      if (visited[p]) return;
+      visited[p] = 1;
+      if (isOuterWhite(p)) {
+        bgMask[p] = 1;
+        queue[qTail++] = p;
+      }
+    };
+
+    // Seed from all 4 outer edges of the image
+    for (let x = 0; x < w; x++) { enqueue(x, 0); enqueue(x, h - 1); }
+    for (let y = 1; y < h - 1; y++) { enqueue(0, y); enqueue(w - 1, y); }
+
+    while (qHead < qTail) {
+      const p = queue[qHead++];
+      const x = p % w;
+      const y = (p - x) / w;
+      if (x > 0) enqueue(x - 1, y);
+      if (x < w - 1) enqueue(x + 1, y);
+      if (y > 0) enqueue(x, y - 1);
+      if (y < h - 1) enqueue(x, y + 1);
+    }
+
+    // Apply alpha removal + feathering only on outer background & 1px border
+    for (let p = 0; p < total; p++) {
+      const i = p * 4;
+      if (bgMask[p]) {
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        const minC = Math.min(r, g, b);
+        if (minC >= threshold) {
+          d[i + 3] = 0;
+        } else {
+          const alpha = Math.max(0, Math.min(1, (threshold - minC) / Math.max(1, feather)));
+          d[i + 3] = Math.round(d[i + 3] * alpha * 0.55);
+          d[i] = Math.round(r * 0.88);
+          d[i + 1] = Math.round(g * 0.88);
+          d[i + 2] = Math.round(b * 0.88);
+        }
+      } else {
+        // 1px anti-halo smoothing on pixels touching removed background
+        const x = p % w;
+        const y = (p - x) / w;
+        const touchesBg =
+          (x > 0 && bgMask[p - 1]) ||
+          (x < w - 1 && bgMask[p + 1]) ||
+          (y > 0 && bgMask[p - w]) ||
+          (y < h - 1 && bgMask[p + w]);
+        if (touchesBg) {
+          const r = d[i], g = d[i + 1], b = d[i + 2];
+          if (Math.min(r, g, b) > low - 20) {
+            d[i + 3] = Math.round(d[i + 3] * 0.65);
+            d[i] = Math.round(r * 0.86);
+            d[i + 1] = Math.round(g * 0.86);
+            d[i + 2] = Math.round(b * 0.86);
+          }
+        }
       }
     }
+
     ctx.putImageData(imgData, 0, 0);
     chromaCache.set(cacheKey, c);
     return c;
+  }
+
+  function getRimColor(style) {
+    const map = {
+      romantic: "rgba(255, 148, 120, 0.75)",
+      sad: "rgba(105, 180, 255, 0.72)",
+      thriller: "rgba(0, 235, 255, 0.78)",
+      comedy: "rgba(255, 224, 102, 0.72)",
+      flashback: "rgba(224, 178, 115, 0.70)",
+    };
+    return map[style] || "rgba(255, 148, 120, 0.70)";
   }
 
   function drawProceduralBackground(ctx, w, h, style, t) {
@@ -68,7 +171,7 @@ window.NexoraRender = (() => {
     ctx.save();
     ctx.translate(x, y);
     const breath = Math.sin(t * 2.2) * 0.014;
-    ctx.rotate(Math.sin(t * 1.1) * 0.025);
+    ctx.rotate(Math.sin(t * 1.1) * 0.022);
     ctx.scale(scale * (1 - breath * 0.4), scale * (1 + breath));
 
     const skin = char.skinColor || "#fde0cf";
@@ -81,8 +184,8 @@ window.NexoraRender = (() => {
 
     ctx.fillStyle = outfit;
     ctx.beginPath();
-    ctx.moveTo(-125, 220); ctx.quadraticCurveTo(-115, 35, -38, 15);
-    ctx.lineTo(38, 15); ctx.quadraticCurveTo(115, 35, 125, 220);
+    ctx.moveTo(-130, 260); ctx.quadraticCurveTo(-118, 35, -38, 15);
+    ctx.lineTo(38, 15); ctx.quadraticCurveTo(118, 35, 130, 260);
     ctx.closePath(); ctx.fill();
 
     ctx.fillStyle = "#ffffff";
@@ -196,7 +299,7 @@ window.NexoraRender = (() => {
   function drawColorGradeAndOverlays(ctx, w, h, style, project) {
     ctx.save();
     const ray = ctx.createRadialGradient(w * 0.15, 0, 10, w * 0.15, 0, h * 0.85);
-    ray.addColorStop(0, "rgba(255, 240, 210, 0.16)");
+    ray.addColorStop(0, "rgba(255, 240, 210, 0.14)");
     ray.addColorStop(1, "rgba(255, 240, 210, 0)");
     ctx.fillStyle = ray; ctx.fillRect(0, 0, w, h);
 
@@ -234,7 +337,9 @@ window.NexoraRender = (() => {
     const text = (shot.text || "").trim();
     if (!text) return;
 
-    const accent = project.brand.accent || "#ffe066";
+    const accent = ensureReadableAccent(project.brand.accent || "#ffe066");
+    const primaryBg = project.brand.primary || "#ff4d79";
+    const primaryTxt = getContrastTextColor(primaryBg);
     const sizeScale = (project.visuals.captionSize || 100) / 100;
     const posPct = (project.visuals.captionY || (w < h ? 78 : 84)) / 100;
 
@@ -256,7 +361,6 @@ window.NexoraRender = (() => {
     let fontSize = Math.round((w < h ? w * 0.056 : h * 0.054) * sizeScale);
     ctx.font = `900 ${fontSize}px system-ui, -apple-system, sans-serif`;
 
-    // Prevent horizontal overflow
     let spaceW = ctx.measureText(" ").width;
     let widths = chunk.map((c) => ctx.measureText(c.word).width);
     let totalW = widths.reduce((a, b) => a + b, 0) + spaceW * Math.max(0, chunk.length - 1);
@@ -275,11 +379,11 @@ window.NexoraRender = (() => {
       ctx.font = `800 ${Math.round(fontSize * 0.50)}px system-ui, sans-serif`;
       ctx.textAlign = "center";
       const tagW = ctx.measureText(shot.speakerName.toUpperCase()).width + 24;
-      ctx.fillStyle = project.brand.primary || "#ff4d79";
+      ctx.fillStyle = primaryBg;
       ctx.beginPath();
       ctx.roundRect(w / 2 - tagW / 2, baseY - fontSize * 1.18, tagW, fontSize * 0.68, 8);
       ctx.fill();
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = primaryTxt;
       ctx.fillText(shot.speakerName.toUpperCase(), w / 2, baseY - fontSize * 0.84);
     }
 
@@ -321,21 +425,25 @@ window.NexoraRender = (() => {
     }
     const localT = Math.max(0, t - shot.start);
     const progress = Math.min(1, localT / Math.max(0.1, shot.duration));
+    const cam = shot.camera || "medium";
 
     if (shot.isEndCard) {
       drawProceduralBackground(ctx, w, h, project.style, t);
       drawWeatherAndParticles(ctx, w, h, "fireflies", t);
       ctx.save();
-      ctx.fillStyle = "rgba(8,10,18,0.65)";
+      ctx.fillStyle = "rgba(8,10,18,0.68)";
       ctx.fillRect(0, 0, w, h);
       ctx.textAlign = "center";
-      ctx.fillStyle = project.brand.accent || "#ffe066";
+      ctx.fillStyle = ensureReadableAccent(project.brand.accent || "#ffe066");
       let fSize = Math.round(w * 0.062);
       ctx.font = `900 ${fSize}px system-ui, sans-serif`;
       const txt = shot.text || "PART 2 COMING SOON";
       while (ctx.measureText(txt).width > w * 0.86 && fSize > 22) {
         fSize -= 2; ctx.font = `900 ${fSize}px system-ui, sans-serif`;
       }
+      ctx.lineWidth = Math.max(5, fSize * 0.14);
+      ctx.strokeStyle = "#06070c";
+      ctx.strokeText(txt, w / 2, h * 0.48);
       ctx.fillText(txt, w / 2, h * 0.48);
       ctx.restore();
       drawColorGradeAndOverlays(ctx, w, h, project.style, project);
@@ -343,6 +451,14 @@ window.NexoraRender = (() => {
     }
 
     ctx.save();
+    // Dutch tilt for suspense / thriller camera angle
+    if (cam === "dutch") {
+      ctx.translate(w / 2, h / 2);
+      ctx.rotate(-0.065);
+      ctx.scale(1.12, 1.12);
+      ctx.translate(-w / 2, -h / 2);
+    }
+
     if ((shot.sfx === "impact" || shot.sfx === "thunder" || shot.transition === "impact") && localT < 0.45) {
       const mag = (1 - localT / 0.45) * 14;
       ctx.translate(Math.sin(t * 95) * mag, Math.cos(t * 82) * mag);
@@ -351,13 +467,18 @@ window.NexoraRender = (() => {
       ctx.translate((1 - localT / 0.22) * w * 0.35, 0);
     }
 
+    // 1. Background layer with Camera Zoom + Depth-of-Field Blur on Close-ups
     const bgImg = assets.get(`bg_${shot.sceneId}`);
-    const kbZoom = 1.04 + progress * 0.09 + (project.visuals.beatCut ? Math.sin(t * 6.28) * 0.008 : 0);
+    const camBgBoost = cam === "wide" ? 0.96 : cam === "closeup" ? 1.14 : cam === "extreme" ? 1.24 : 1.04;
+    const kbZoom = camBgBoost + progress * 0.08 + (project.visuals.beatCut ? Math.sin(t * 6.28) * 0.008 : 0);
     const panX = (shot.cameraSide === "left" ? -18 : shot.cameraSide === "right" ? 18 : 0) * (0.5 + progress * 0.5);
 
     ctx.save();
     ctx.translate(w / 2 + panX, h / 2);
     ctx.scale(kbZoom, kbZoom);
+    if (cam === "closeup" || cam === "extreme") {
+      ctx.filter = cam === "extreme" ? "blur(5px) brightness(0.85)" : "blur(2.5px) brightness(0.92)";
+    }
     if (bgImg) {
       const sc = Math.max(w / bgImg.width, h / bgImg.height);
       ctx.drawImage(bgImg, (-bgImg.width * sc) / 2, (-bgImg.height * sc) / 2, bgImg.width * sc, bgImg.height * sc);
@@ -367,6 +488,7 @@ window.NexoraRender = (() => {
     }
     ctx.restore();
 
+    // 2. Character Layer: Bottom-Grounded + Smart Flood-Fill + Rim Light + Camera Scale
     const char = project.characters.find((c) => c.id === shot.characterId);
     if (char) {
       const env = voiceEnvelopes.get(shot.id) || [];
@@ -382,35 +504,54 @@ window.NexoraRender = (() => {
       if (isBlinking && blinkImg) activeImg = blinkImg;
       else if (isTalking && mouthImg) activeImg = mouthImg;
 
+      const camScale = cam === "wide" ? 0.84 : cam === "closeup" ? 1.24 : cam === "extreme" ? 1.50 : 1.0;
+      const camDropY = cam === "closeup" ? h * 0.14 : cam === "extreme" ? h * 0.28 : 0;
+
       const charX = w < h
-        ? w * (shot.cameraSide === "left" ? 0.46 : shot.cameraSide === "right" ? 0.54 : 0.5)
-        : w * (shot.cameraSide === "left" ? 0.34 : shot.cameraSide === "right" ? 0.66 : 0.5);
-      const charY = h * (w < h ? 0.63 : 0.68);
-      const breathY = Math.sin(t * 2.3) * 5;
+        ? w * (shot.cameraSide === "left" ? 0.46 : shot.cameraSide === "right" ? 0.54 : 0.50)
+        : w * (shot.cameraSide === "left" ? 0.36 : shot.cameraSide === "right" ? 0.64 : 0.50);
+      const breathY = Math.sin(t * 2.3) * 4;
+      const letterboxOff = project.visuals.letterbox ? Math.round(h * 0.055) : 0;
 
       if (activeImg) {
-        const keyed = processWhiteChromaKey(
+        const keyed = processSmartChromaKey(
           activeImg,
           `${char.id}_${activeImg.src.slice(0, 32)}_${shot.mood}_${isBlinking}_${isTalking}`,
           project.visuals.chromaThreshold,
           project.visuals.chromaFeather
         );
-        const sc = (h * (w < h ? 0.64 : 0.78)) / Math.max(1, keyed.height);
-        const dw = keyed.width * sc, dh = keyed.height * sc;
+        const baseH = h * (w < h ? 0.72 : 0.86) * camScale;
+        const sc = baseH / Math.max(1, keyed.height);
+        const dw = keyed.width * sc;
+        const dh = keyed.height * sc;
+        // Anchor character cleanly to bottom edge so it never floats mid-air
+        const bottomEdge = h - letterboxOff + 14 + camDropY;
+
         ctx.save();
-        ctx.translate(charX, charY + breathY);
-        ctx.rotate(Math.sin(t * 1.15) * 0.018);
+        ctx.translate(charX, bottomEdge + breathY);
+        ctx.rotate(Math.sin(t * 1.15) * 0.014);
         if (shot.cameraSide === "right" && w < h) ctx.scale(-1, 1);
-        ctx.drawImage(keyed, -dw / 2, -dh * 0.62, dw, dh);
+
+        // Mood-matched Rim Light glow around silhouette
+        ctx.shadowColor = getRimColor(shot.sceneStyle || project.style);
+        ctx.shadowBlur = 20;
+        ctx.drawImage(keyed, -dw / 2, -dh, dw, dh);
         ctx.restore();
       } else {
-        drawVectorAnimeCharacter(ctx, char, charX, charY + breathY, (h / 1280) * (w < h ? 1.55 : 1.75), shot.mood, t, amp, isBlinking);
+        const vecScale = (h / 1280) * (w < h ? 1.55 : 1.75) * camScale;
+        const vecY = h - letterboxOff - h * 0.20 + camDropY;
+        ctx.save();
+        ctx.shadowColor = getRimColor(shot.sceneStyle || project.style);
+        ctx.shadowBlur = 16;
+        drawVectorAnimeCharacter(ctx, char, charX, vecY + breathY, vecScale, shot.mood, t, amp, isBlinking);
+        ctx.restore();
       }
     }
 
     drawWeatherAndParticles(ctx, w, h, shot.weather || "none", t);
     drawColorGradeAndOverlays(ctx, w, h, shot.sceneStyle || project.style, project);
 
+    // Hook Banner (Auto-Contrast Protected)
     if (t < 3.0 && project.hookText) {
       ctx.save();
       ctx.globalAlpha = Math.max(0, Math.min(1, t < 2.5 ? 1 : (3.0 - t) * 2));
@@ -422,9 +563,11 @@ window.NexoraRender = (() => {
       ctx.textAlign = "center";
       const boxW = Math.min(w * 0.92, ctx.measureText(project.hookText).width + 40);
       const boxY = h * 0.11;
-      ctx.fillStyle = project.brand.primary || "#ff4d79";
+      const hookBg = project.brand.primary || "#ff4d79";
+      ctx.fillStyle = hookBg;
       ctx.beginPath(); ctx.roundRect(w / 2 - boxW / 2, boxY, boxW, fSize * 1.7, 12); ctx.fill();
-      ctx.fillStyle = "#ffffff"; ctx.textBaseline = "middle";
+      ctx.fillStyle = getContrastTextColor(hookBg);
+      ctx.textBaseline = "middle";
       ctx.fillText(project.hookText, w / 2, boxY + fSize * 0.86);
       ctx.restore();
     }
@@ -445,7 +588,6 @@ window.NexoraRender = (() => {
     const w = canvas.width, h = canvas.height;
     const isVert = h > w;
 
-    // 1. Dramatic blurred background
     drawProceduralBackground(ctx, w, h, project.style, 1.5);
     const firstBg = project.scenes[0] ? assets.get(`bg_${project.scenes[0].id}`) : null;
     if (firstBg) {
@@ -456,7 +598,6 @@ window.NexoraRender = (() => {
       ctx.restore();
     }
 
-    // 2. Strong rim glow behind character
     const glowX = opts.layout === "split" && !isVert ? w * 0.28 : w * 0.50;
     const glowY = h * 0.42;
     const radG = ctx.createRadialGradient(glowX, glowY, 15, glowX, glowY, Math.max(w, h) * 0.52);
@@ -466,22 +607,20 @@ window.NexoraRender = (() => {
     ctx.fillStyle = radG;
     ctx.fillRect(0, 0, w, h);
 
-    // 3. Strong Close-Up Character Framing (Never tiny)
     const char = project.characters.find((c) => c.id === opts.charId) || project.characters[0];
     if (char) {
       const img = assets.get(`char_${char.id}_${opts.mood}`) || assets.get(`char_${char.id}_happy`);
       const cx = opts.layout === "split" && !isVert ? w * 0.27 : w * 0.50;
       if (img) {
-        const keyed = processWhiteChromaKey(img, `thumb_${char.id}_${opts.mood}`, project.visuals.chromaThreshold, project.visuals.chromaFeather);
-        // Zoom in close so face & upper body dominate the frame
+        const keyed = processSmartChromaKey(img, `thumb_${char.id}_${opts.mood}`, project.visuals.chromaThreshold, project.visuals.chromaFeather);
         const targetH = h * (isVert ? 0.85 : 1.18);
         const sc = targetH / Math.max(1, keyed.height);
         const dw = keyed.width * sc;
         const dh = keyed.height * sc;
         const drawTop = opts.layout === "poster" ? h * 0.22 : h * 0.04;
         ctx.save();
-        ctx.shadowColor = "rgba(0,0,0,0.65)";
-        ctx.shadowBlur = 24;
+        ctx.shadowColor = getRimColor(project.style);
+        ctx.shadowBlur = 26;
         ctx.drawImage(keyed, cx - dw / 2, drawTop, dw, dh);
         ctx.restore();
       } else {
@@ -489,7 +628,6 @@ window.NexoraRender = (() => {
       }
     }
 
-    // 4. Cinematic Vignette + Bottom Dark Scrim for Ultra-High Contrast Text
     const vig = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.28, w / 2, h / 2, Math.max(w, h) * 0.75);
     vig.addColorStop(0, "rgba(0,0,0,0)");
     vig.addColorStop(1, "rgba(0,0,0,0.72)");
@@ -505,7 +643,6 @@ window.NexoraRender = (() => {
       ctx.fillRect(0, h * 0.45, w, h * 0.55);
     }
 
-    // 5. Auto-Fit Text Engine (ZERO CUTOFF, ZERO BADGE OVERLAP)
     ctx.save();
     const isSplit = opts.layout === "split" && !isVert;
     const tx = isSplit ? w * 0.70 : w * 0.50;
@@ -513,16 +650,13 @@ window.NexoraRender = (() => {
     const safeH = isSplit ? h * 0.68 : h * 0.34;
 
     const rawTitle = (opts.title || project.hookText || project.title || "ANIME STORY").trim().toUpperCase();
-    const words = rawTitle.split(/\s+/).slice(0, 8); // Keep thumbnail punchy
+    const words = rawTitle.split(/\s+/).slice(0, 8);
     const lines = [];
     const maxCharsPerLine = isSplit ? 11 : 14;
     let cur = "";
     words.forEach((wd) => {
-      if ((cur + " " + wd).trim().length > maxCharsPerLine && cur) {
-        lines.push(cur); cur = wd;
-      } else {
-        cur = (cur + " " + wd).trim();
-      }
+      if ((cur + " " + wd).trim().length > maxCharsPerLine && cur) { lines.push(cur); cur = wd; }
+      else cur = (cur + " " + wd).trim();
     });
     if (cur) lines.push(cur);
     const finalLines = lines.slice(0, 3);
@@ -541,18 +675,11 @@ window.NexoraRender = (() => {
       m = measureBlock(fSize);
     }
 
-    // Compute guaranteed safe top Y for the headline block
     let blockTopY;
-    if (opts.layout === "poster") {
-      blockTopY = h * 0.14;
-    } else if (isSplit) {
-      blockTopY = (h - m.totalH) / 2 + h * 0.04;
-    } else {
-      // Anchor strictly above bottom margin so bottom line NEVER cuts off
-      blockTopY = h - h * 0.06 - m.totalH;
-    }
+    if (opts.layout === "poster") blockTopY = h * 0.14;
+    else if (isSplit) blockTopY = (h - m.totalH) / 2 + h * 0.04;
+    else blockTopY = h - h * 0.06 - m.totalH;
 
-    // Draw Sub-Badge cleanly ABOVE the headline with guaranteed spacing
     if (opts.sub && opts.sub.trim()) {
       const subTxt = opts.sub.trim().toUpperCase();
       const subF = Math.max(16, Math.round(fSize * 0.32));
@@ -560,34 +687,27 @@ window.NexoraRender = (() => {
       const bw = Math.min(safeW, ctx.measureText(subTxt).width + 34);
       const bh = subF * 1.75;
       const by = Math.max(h * 0.04, blockTopY - bh - 16);
-
-      ctx.fillStyle = project.brand.primary || "#ff4d79";
-      ctx.beginPath();
-      ctx.roundRect(tx - bw / 2, by, bw, bh, 10);
-      ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
+      const badgeBg = project.brand.primary || "#ff4d79";
+      ctx.fillStyle = badgeBg;
+      ctx.beginPath(); ctx.roundRect(tx - bw / 2, by, bw, bh, 10); ctx.fill();
+      ctx.fillStyle = getContrastTextColor(badgeBg);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(subTxt, tx, by + bh / 2);
     }
 
-    // Draw Headline Lines
     ctx.font = `900 ${fSize}px system-ui, -apple-system, sans-serif`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "top";
-    ctx.lineJoin = "round";
-    ctx.lineWidth = Math.max(8, fSize * 0.18);
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    ctx.lineJoin = "round"; ctx.lineWidth = Math.max(8, fSize * 0.18);
     ctx.strokeStyle = "#06070c";
-    ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
-    ctx.shadowBlur = 18;
+    ctx.shadowColor = "rgba(0, 0, 0, 0.85)"; ctx.shadowBlur = 18;
 
+    const accentCol = ensureReadableAccent(project.brand.accent || "#ffe066");
     finalLines.forEach((ln, idx) => {
       const ly = blockTopY + idx * m.lineH;
       ctx.strokeText(ln, tx, ly);
-      ctx.fillStyle = idx === 0 ? (project.brand.accent || "#ffe066") : "#ffffff";
+      ctx.fillStyle = idx === 0 ? accentCol : "#ffffff";
       ctx.fillText(ln, tx, ly);
     });
-
     ctx.restore();
   }
 
