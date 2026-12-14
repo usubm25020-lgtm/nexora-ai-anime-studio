@@ -5,11 +5,12 @@
   const AMBIENCE_LIST = ["none", "rain", "waves", "wind", "crickets"];
   const WEATHER_LIST = ["none", "rain", "petals", "snow", "fireflies"];
   const TRANSITIONS = ["dissolve", "fade", "whip", "match", "impact"];
+  const CAMERAS = ["medium", "wide", "closeup", "extreme", "dutch"];
+  const VOICE_FILTERS = ["normal", "cave", "phone", "thought"];
 
   const uid = () => Math.random().toString(36).slice(2, 10);
   const $ = (id) => document.getElementById(id);
 
-  // ---------------- IndexedDB ----------------
   const DB_NAME = "NexoraAnimeStudioDB";
   let db = null;
 
@@ -100,9 +101,9 @@
       p.scenes = [{
         id: s1, title: "Rainy Station", ambience: "rain", weather: "rain", style: "sad",
         lines: [
-          { id: uid(), characterId: "", text: "Raat ke gyarah baje the, aur baarish rukne ka naam nahi le rahi thi.", mood: "sad", emotion: "tender", sfx: "thunder", transition: "fade" },
-          { id: uid(), characterId: c1, text: "Aarav, ek baar peeche toh mud kar dekho!", mood: "sad", emotion: "crying", sfx: "heartbeat", transition: "dissolve" },
-          { id: uid(), characterId: c2, text: "Agar main ruk gaya Meera, toh kabhi ja nahi paunga.", mood: "sad", emotion: "whisper", sfx: "none", transition: "dissolve" },
+          { id: uid(), characterId: "", text: "Raat ke gyarah baje the, aur baarish rukne ka naam nahi le rahi thi.", mood: "sad", emotion: "tender", sfx: "thunder", transition: "fade", camera: "wide", voiceFilter: "normal" },
+          { id: uid(), characterId: c1, text: "Aarav, ek baar peeche toh mud kar dekho!", mood: "sad", emotion: "crying", sfx: "heartbeat", transition: "dissolve", camera: "closeup", voiceFilter: "normal" },
+          { id: uid(), characterId: c2, text: "Agar main ruk gaya Meera, toh kabhi ja nahi paunga.", mood: "sad", emotion: "whisper", sfx: "none", transition: "dissolve", camera: "extreme", voiceFilter: "thought" },
         ],
       }];
     } else if (type === "thriller") {
@@ -110,11 +111,11 @@
       p.hookText = "Phone pe uski apni aawaz thi!";
       p.style = "thriller"; p.audio.musicMood = "suspense";
       p.scenes = [{
-        id: s1, title: "Dark Corridor", ambience: "wind", weather: "none", style: "thriller",
+        id: s1, title: "Dark Cave / Corridor", ambience: "wind", weather: "none", style: "thriller",
         lines: [
-          { id: uid(), characterId: "", text: "Raat ke do baje Meera ka phone baja. Screen par uska khud ka number tha.", mood: "surprised", emotion: "whisper", sfx: "phone", transition: "fade" },
-          { id: uid(), characterId: c1, text: "Hello? Kaun bol raha hai? Mazak mat karo!", mood: "surprised", emotion: "angry", sfx: "heartbeat", transition: "impact" },
-          { id: uid(), characterId: c2, text: "Peeche mat mudna Meera. Darwaza abhi khula hai.", mood: "angry", emotion: "whisper", sfx: "door", transition: "whip" },
+          { id: uid(), characterId: "", text: "Raat ke do baje Meera ka phone baja. Screen par uska khud ka number tha.", mood: "surprised", emotion: "whisper", sfx: "phone", transition: "fade", camera: "wide", voiceFilter: "normal" },
+          { id: uid(), characterId: c1, text: "Hello? Kaun bol raha hai? Mazak mat karo!", mood: "surprised", emotion: "angry", sfx: "heartbeat", transition: "impact", camera: "closeup", voiceFilter: "normal" },
+          { id: uid(), characterId: c2, text: "Peeche mat mudna Meera. Darwaza abhi khula hai.", mood: "angry", emotion: "whisper", sfx: "door", transition: "whip", camera: "dutch", voiceFilter: "phone" },
         ],
       }];
     } else if (type === "comedy") {
@@ -124,8 +125,8 @@
       p.scenes = [{
         id: s1, title: "College Canteen", ambience: "none", weather: "petals", style: "comedy",
         lines: [
-          { id: uid(), characterId: c2, text: "Bhai aaj Maths ka paper hai na? Maine poori raat formula ratta maara hai!", mood: "happy", emotion: "laughing", sfx: "chime", transition: "fade" },
-          { id: uid(), characterId: c1, text: "Aarav... aaj Physics ka exam hai. Date sheet dekhi thi tune?", mood: "surprised", emotion: "surprised", sfx: "impact", transition: "impact" },
+          { id: uid(), characterId: c2, text: "Bhai aaj Maths ka paper hai na? Maine poori raat formula ratta maara hai!", mood: "happy", emotion: "laughing", sfx: "chime", transition: "fade", camera: "medium", voiceFilter: "normal" },
+          { id: uid(), characterId: c1, text: "Aarav... aaj Physics ka exam hai. Date sheet dekhi thi tune?", mood: "surprised", emotion: "surprised", sfx: "impact", transition: "impact", camera: "closeup", voiceFilter: "normal" },
         ],
       }];
     } else {
@@ -134,16 +135,15 @@
       p.scenes = [{
         id: s1, title: "Sunset Rooftop", ambience: "wind", weather: "petals", style: "romantic",
         lines: [
-          { id: uid(), characterId: "", text: "College ka aakhiri din tha, aur aasmaan gulabi ho chuka tha.", mood: "love", emotion: "tender", sfx: "chime", transition: "fade" },
-          { id: uid(), characterId: c2, text: "Meera, main teen saal se tumse ek baat kehna chahta tha.", mood: "shy", emotion: "tender", sfx: "heartbeat", transition: "dissolve" },
-          { id: uid(), characterId: c1, text: "Mujhe laga tum kabhi bologe hi nahi, Aarav.", mood: "love", emotion: "whisper", sfx: "none", transition: "dissolve" },
+          { id: uid(), characterId: "", text: "College ka aakhiri din tha, aur aasmaan gulabi ho chuka tha.", mood: "love", emotion: "tender", sfx: "chime", transition: "fade", camera: "wide", voiceFilter: "normal" },
+          { id: uid(), characterId: c2, text: "Meera, main teen saal se tumse ek baat kehna chahta tha.", mood: "shy", emotion: "tender", sfx: "heartbeat", transition: "dissolve", camera: "closeup", voiceFilter: "normal" },
+          { id: uid(), characterId: c1, text: "Mujhe laga tum kabhi bologe hi nahi, Aarav.", mood: "love", emotion: "whisper", sfx: "none", transition: "dissolve", camera: "closeup", voiceFilter: "normal" },
         ],
       }];
     }
     return p;
   }
 
-  // ---------------- State ----------------
   let project = createBlankProject("9:16");
   let historyUndo = [];
   let historyRedo = [];
@@ -192,7 +192,6 @@
     if (stepName === "render") { populatePublishKit(); }
   }
 
-  // ---------------- Cold-Start API Fetch ----------------
   async function apiFetch(url, opts = {}, retries = 3) {
     for (let i = 0; i <= retries; i++) {
       try { return await fetch(url, opts); }
@@ -226,14 +225,12 @@
     }
   }
 
-  // ---------------- Script Parser (Full Replace OR Part-by-Part Join) ----------------
   function parseAndApplyScript(rawText, appendMode = false) {
     const rows = rawText.split("\n").map((l) => l.trim()).filter(Boolean);
     if (!rows.length) return toast("Script box khali ache!", "err");
 
     pushUndo();
     if (!appendMode) {
-      // COMPLETELY CLEAR OLD DEMO / TEST STORY
       project.scenes = [];
       project.characters = [];
       voiceBuffers.clear();
@@ -256,7 +253,6 @@
     const palette = ["#ff4d79", "#3867d6", "#20bf6b", "#f7b731", "#8854d0", "#eb3b5a"];
 
     rows.forEach((row) => {
-      // Detect optional Title: / Hook: / Scene: headers
       const titleM = row.match(/^title\s*:\s*(.+)$/i);
       if (titleM) { project.title = titleM[1].trim(); return; }
       const hookM = row.match(/^hook\s*:\s*(.+)$/i);
@@ -290,18 +286,17 @@
           id: uid(), characterId: charId, text: txt,
           mood: MOODS.includes(emo) ? emo : "happy",
           emotion: EMOTIONS.includes(emo) ? emo : "neutral",
-          sfx: "none", transition: "dissolve",
+          sfx: "none", transition: "dissolve", camera: "medium", voiceFilter: "normal",
         });
       } else {
         currentScene.lines.push({
           id: uid(), characterId: "", text: row,
-          mood: "happy", emotion: "neutral", sfx: "none", transition: "dissolve",
+          mood: "happy", emotion: "neutral", sfx: "none", transition: "dissolve", camera: "wide", voiceFilter: "normal",
         });
       }
     });
 
     if (!project.scenes.length) ensureScene("Scene 1");
-    // Auto-fill Title & Hook from first line if user left them blank on new script
     const firstLine = project.scenes[0]?.lines[0]?.text || "";
     if (!appendMode && !$("inpTitle").value.trim() && firstLine) {
       project.title = firstLine.split(/\s+/).slice(0, 5).join(" ");
@@ -317,10 +312,9 @@
     $("inpScriptPaste").value = "";
     scheduleAutosave();
     renderAll();
-    toast(appendMode ? "Next Part automatically jure dewa hoyeche!" : "Notun script load hoyeche (purono test clear)!", "ok");
+    toast(appendMode ? "Next Part automatically jure dewa hoyeche!" : "Notun script load hoyeche!", "ok");
   }
 
-  // ---------------- Timeline ----------------
   function buildTimeline() {
     const shots = [];
     const sceneSpans = [];
@@ -347,6 +341,7 @@
           speakerName: char ? char.name : "Narrator", text: ln.text,
           mood: ln.mood || "happy", emotion: ln.emotion || "neutral",
           sfx: ln.sfx || "none", transition: ln.transition || "dissolve",
+          camera: ln.camera || "medium", voiceFilter: ln.voiceFilter || "normal",
           cameraSide: camSide, start: cursor, duration: dur, end: cursor + dur,
           words: scaledWords, isEndCard: false,
         });
@@ -366,7 +361,6 @@
     return { shots, sceneSpans, totalDuration: Math.max(1, cursor) };
   }
 
-  // ---------------- TTS Voice Synthesis ----------------
   async function synthesizeLine(shot, force = false) {
     if (shot.isEndCard || !shot.text.trim()) return null;
     const char = project.characters.find((c) => c.id === shot.characterId);
@@ -424,7 +418,6 @@
     return lastEngine;
   }
 
-  // ---------------- Images ----------------
   async function loadAllImagesFromDB() {
     assetsMap.clear();
     const all = await idbGetAll("images");
@@ -450,7 +443,6 @@
     });
   }
 
-  // ---------------- UI Sync ----------------
   function syncAllInputs() {
     $("projectSubtitle").textContent = `${project.title || "New Story"} • ${project.format}`;
     $("pickShort").classList.toggle("active", project.format === "9:16");
@@ -581,7 +573,7 @@
       box.querySelector(".sc-weather").addEventListener("change", (e) => { sc.weather = e.target.value; scheduleAutosave(); });
       box.querySelector(".btn-add-line").addEventListener("click", () => {
         pushUndo();
-        sc.lines.push({ id: uid(), characterId: project.characters[0]?.id || "", text: "", mood: "happy", emotion: "neutral", sfx: "none", transition: "dissolve" });
+        sc.lines.push({ id: uid(), characterId: project.characters[0]?.id || "", text: "", mood: "happy", emotion: "neutral", sfx: "none", transition: "dissolve", camera: "medium", voiceFilter: "normal" });
         scheduleAutosave(); renderScenesUI();
       });
       box.querySelector(".btn-del-sc").addEventListener("click", () => {
@@ -606,6 +598,12 @@
               <select class="ln-emo" style="background:#131724; color:#fff; border:1px solid #29324b; padding:5px; border-radius:7px;">
                 ${EMOTIONS.map((e) => `<option value="${e}" ${ln.emotion === e ? "selected" : ""}>Voice: ${e}</option>`).join("")}
               </select>
+              <select class="ln-cam" style="background:#131724; color:#ffe066; border:1px solid #29324b; padding:5px; border-radius:7px;">
+                ${CAMERAS.map((c) => `<option value="${c}" ${(ln.camera || "medium") === c ? "selected" : ""}>Cam: ${c}</option>`).join("")}
+              </select>
+              <select class="ln-vfilt" style="background:#131724; color:#7ef7c5; border:1px solid #29324b; padding:5px; border-radius:7px;">
+                ${VOICE_FILTERS.map((f) => `<option value="${f}" ${(ln.voiceFilter || "normal") === f ? "selected" : ""}>Filter: ${f}</option>`).join("")}
+              </select>
               <select class="ln-sfx" style="background:#131724; color:#fff; border:1px solid #29324b; padding:5px; border-radius:7px;">
                 ${SFX_LIST.map((x) => `<option value="${x}" ${ln.sfx === x ? "selected" : ""}>SFX: ${x}</option>`).join("")}
               </select>
@@ -624,6 +622,8 @@
         card.querySelector(".ln-char").addEventListener("change", (e) => { ln.characterId = e.target.value; scheduleAutosave(); });
         card.querySelector(".ln-mood").addEventListener("change", (e) => { ln.mood = e.target.value; scheduleAutosave(); });
         card.querySelector(".ln-emo").addEventListener("change", (e) => { ln.emotion = e.target.value; scheduleAutosave(); });
+        card.querySelector(".ln-cam").addEventListener("change", (e) => { ln.camera = e.target.value; scheduleAutosave(); });
+        card.querySelector(".ln-vfilt").addEventListener("change", (e) => { ln.voiceFilter = e.target.value; scheduleAutosave(); });
         card.querySelector(".ln-sfx").addEventListener("change", (e) => { ln.sfx = e.target.value; scheduleAutosave(); });
         card.querySelector(".ln-tr").addEventListener("change", (e) => { ln.transition = e.target.value; scheduleAutosave(); });
         card.querySelector(".ln-text").addEventListener("input", (e) => { ln.text = e.target.value; voiceBuffers.delete(ln.id); scheduleAutosave(); });
@@ -711,7 +711,6 @@
     });
   }
 
-  // ---------------- Preview & Timeline ----------------
   function renderTimelineStrip() {
     const tl = buildTimeline();
     $("lblShotCount").textContent = `${tl.shots.length} shots • ${Math.round(tl.totalDuration)}s`;
@@ -779,7 +778,6 @@
     rafId = requestAnimationFrame(loop);
   }
 
-  // ---------------- Publish Kit (Thumbnail + Title + Desc + Tags) ----------------
   function populatePublishKit(afterRender = false) {
     $("selThumbRatio").value = project.format;
     const selChar = $("selThumbChar");
@@ -825,20 +823,16 @@
     updateCanvasSizeAndFrame();
   }
 
-  // ---------------- Event Wiring ----------------
   function bindEvents() {
     document.querySelectorAll(".step-tab, .btn-next").forEach((b) => {
       b.addEventListener("click", () => goToStep(b.dataset.step || b.dataset.goto));
     });
 
-    // Step 1 Format Picker
     [$("pickShort"), $("pickLong")].forEach((btn) => {
       btn.addEventListener("click", () => {
         project.format = btn.dataset.fmt;
         project.visuals.captionY = project.format === "16:9" ? 84 : 78;
-        scheduleAutosave();
-        syncAllInputs();
-        updateCanvasSizeAndFrame();
+        scheduleAutosave(); syncAllInputs(); updateCanvasSizeAndFrame();
         toast(`Format set to ${project.format}`, "ok");
       });
     });
@@ -846,34 +840,28 @@
     $("btnStartFresh").addEventListener("click", () => {
       project = createBlankProject(project.format);
       voiceBuffers.clear(); voiceEnvelopes.clear(); voiceWordsMap.clear();
-      scheduleAutosave(); renderAll();
-      goToStep("script");
-      toast("Fresh blank project ready! Paste your script.", "ok");
+      scheduleAutosave(); renderAll(); goToStep("script");
+      toast("Fresh blank project ready!", "ok");
     });
 
-    // Step 2 Script Actions
     $("btnLoadFullScript").addEventListener("click", () => parseAndApplyScript($("inpScriptPaste").value, false));
     $("btnJoinPart").addEventListener("click", () => parseAndApplyScript($("inpScriptPaste").value, true));
     $("btnClearScenes").addEventListener("click", () => {
       pushUndo();
       project.scenes = [{ id: uid(), title: "Scene 1", ambience: "none", weather: "none", style: project.style, lines: [] }];
-      voiceBuffers.clear();
-      scheduleAutosave(); renderAll();
-      toast("All lines cleared.");
+      voiceBuffers.clear(); scheduleAutosave(); renderAll(); toast("All lines cleared.");
     });
 
     $("btnCopyAiPrompt").addEventListener("click", () => {
       const p = `Write a cinematic Hinglish (Hindi in Roman English) anime story.\nFormat strictly like this:\nTitle: Short Catchy Title\nHook: 5-8 word curiosity hook\nScene: Location Name\nNarrator: Short narration line.\nMeera (sad): Dialogue here.\nAarav (tender): Reply here.\nKeep each line under 7 seconds spoken and end with a cliffhanger.`;
       navigator.clipboard.writeText(p);
-      toast("AI Prompt copied! Paste in any AI, then paste result here.", "ok");
+      toast("AI Prompt copied!", "ok");
     });
 
     document.querySelectorAll(".tpl-btn").forEach((b) => {
       b.addEventListener("click", () => {
-        pushUndo();
-        project = makeTemplate(b.dataset.tpl, project.format);
-        voiceBuffers.clear();
-        scheduleAutosave(); renderAll();
+        pushUndo(); project = makeTemplate(b.dataset.tpl, project.format);
+        voiceBuffers.clear(); scheduleAutosave(); renderAll();
         toast(`Loaded ${b.dataset.tpl} template!`, "ok");
       });
     });
@@ -887,7 +875,6 @@
       scheduleAutosave(); renderAll();
     });
 
-    // Hook Doctor & Voice Test
     $("btnHookDoctor").addEventListener("click", () => {
       const tl = buildTimeline();
       const hw = (project.hookText || "").trim().split(/\s+/).filter(Boolean).length;
@@ -921,7 +908,6 @@
       }
     });
 
-    // Inputs binding
     const bind = (id, fn) => $(id).addEventListener("input", () => { fn($(id)); scheduleAutosave(); });
     bind("selLanguage", (el) => { project.language = el.value; voiceBuffers.clear(); });
     bind("selStyle", (el) => { project.style = el.value; updateCanvasSizeAndFrame(); });
@@ -957,13 +943,11 @@
     });
     $("btnClearMusic").addEventListener("click", () => { customMusicBuffer = null; $("inpCustomMusic").value = ""; toast("Using procedural music."); });
 
-    // Step 4 Preview
     $("btnPlayPause").addEventListener("click", () => isPlaying ? stopPreview() : startPreview());
     $("btnStop").addEventListener("click", () => { stopPreview(); currentTimeSec = 0; updateCanvasSizeAndFrame(); });
     $("rngTimeline").addEventListener("input", (e) => { stopPreview(); currentTimeSec = Number(e.target.value); updateCanvasSizeAndFrame(); });
     $("btnPreloadVoices").addEventListener("click", () => preloadAllVoices(null, true).then((eng) => toast(`Voices updated (${eng})!`, "ok")).catch((err) => toast(err.message, "err")));
 
-    // Step 5 Render & Publish Kit
     $("exportEngineBadge").textContent = window.NexoraExport.supportsWebCodecs() ? "WebCodecs Fast MP4 Ready" : "MediaRecorder Fallback";
 
     $("btnExportVideo").addEventListener("click", async () => {
@@ -998,7 +982,6 @@
         $("exportResultBox").innerHTML = `<a class="btn btn-accent btn-lg" href="${url}" download="${fname}">⬇ Download ${fname} (${(result.blob.size / 1048576).toFixed(2)} MB)</a>`;
         if (result.ext === "webm") $("btnServerConvert").classList.remove("hidden");
 
-        // 100% Complete: Automatically refresh & highlight Publish Kit
         populatePublishKit(true);
         $("publishKitCard").scrollIntoView({ behavior: "smooth" });
         toast("100% Render Complete! Thumbnail, Title & Tags niche ready ache.", "ok");
@@ -1034,13 +1017,9 @@
     });
 
     document.querySelectorAll(".copy-btn").forEach((b) => {
-      b.addEventListener("click", () => {
-        navigator.clipboard.writeText($(b.dataset.copy).value);
-        toast("Copied!", "ok");
-      });
+      b.addEventListener("click", () => { navigator.clipboard.writeText($(b.dataset.copy).value); toast("Copied!", "ok"); });
     });
 
-    // Projects Modal & Undo/Redo
     $("btnProjects").addEventListener("click", async () => {
       const all = await idbGetAll("projects");
       $("projectsList").innerHTML = all.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).map((p) => `
@@ -1090,7 +1069,6 @@
     if (saved.length) {
       saved.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
       project = saved[0];
-      // Backfill new audio/visual fields for older saved projects
       project.audio = { musicMood: "romantic", musicVol: 32, sfxVol: 85, ambienceVol: 100, reverb: 15, videoSpeed: 1.0, voiceSpeed: 0, voicePitch: 0, ...(project.audio || {}) };
       project.visuals = { subStyle: "karaoke", captionSize: 100, captionY: 78, chromaThreshold: 235, chromaFeather: 22, letterbox: true, grain: true, beatCut: false, ...(project.visuals || {}) };
     } else {
