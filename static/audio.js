@@ -93,6 +93,102 @@ window.NexoraAudio = (() => {
     return buf;
   }
 
+  function makePhoneDistortionCurve(amount = 24) {
+    const n = 256;
+    const curve = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const x = (i * 2) / n - 1;
+      curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
+    }
+    return curve;
+  }
+
+  // Per-line cinematic voice filter routing (Normal / Cave Echo / Phone Call / Inner Thought)
+  function connectWithVoiceFilter(ctx, src, dest, filterType, sharedCaveImpulse, sharedThoughtImpulse) {
+    if (!filterType || filterType === "normal") {
+      src.connect(dest);
+      return;
+    }
+
+    if (filterType === "cave") {
+      // Dry + multi-tap cave delay + lush hall tail
+      const dry = ctx.createGain();
+      dry.gain.value = 0.85;
+      src.connect(dry);
+      dry.connect(dest);
+
+      const delay = ctx.createDelay(1.0);
+      delay.delayTime.value = 0.24;
+      const fb = ctx.createGain();
+      fb.gain.value = 0.36;
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 1600;
+      const wetDelay = ctx.createGain();
+      wetDelay.gain.value = 0.42;
+
+      src.connect(delay);
+      delay.connect(lp);
+      lp.connect(fb);
+      fb.connect(delay);
+      lp.connect(wetDelay);
+      wetDelay.connect(dest);
+
+      const conv = ctx.createConvolver();
+      conv.buffer = sharedCaveImpulse;
+      const wetRev = ctx.createGain();
+      wetRev.gain.value = 0.45;
+      src.connect(conv);
+      conv.connect(wetRev);
+      wetRev.connect(dest);
+      return;
+    }
+
+    if (filterType === "phone") {
+      // Narrow telephone bandpass + subtle speaker grit
+      const hp = ctx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = 420;
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 2750;
+      const shaper = ctx.createWaveShaper();
+      shaper.curve = makePhoneDistortionCurve(18);
+      const gain = ctx.createGain();
+      gain.gain.value = 1.15;
+
+      src.connect(hp);
+      hp.connect(lp);
+      lp.connect(shaper);
+      shaper.connect(gain);
+      gain.connect(dest);
+      return;
+    }
+
+    if (filterType === "thought") {
+      // Soft dreamy inner-monologue / flashback reverb
+      const hp = ctx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = 260;
+      const dry = ctx.createGain();
+      dry.gain.value = 0.65;
+      const conv = ctx.createConvolver();
+      conv.buffer = sharedThoughtImpulse;
+      const wet = ctx.createGain();
+      wet.gain.value = 0.58;
+
+      src.connect(hp);
+      hp.connect(dry);
+      dry.connect(dest);
+      hp.connect(conv);
+      conv.connect(wet);
+      wet.connect(dest);
+      return;
+    }
+
+    src.connect(dest);
+  }
+
   function scheduleProceduralMusic(ctx, dest, mood, totalDuration, startOffset = 0) {
     if (!mood || mood === "none") return [];
     const nodes = [];
@@ -286,6 +382,9 @@ window.NexoraAudio = (() => {
       wet.connect(compressor);
     }
 
+    const sharedCaveImpulse = createReverbImpulse(ctx, 1.8, 2.0);
+    const sharedThoughtImpulse = createReverbImpulse(ctx, 2.2, 1.8);
+
     const musicBus = ctx.createGain();
     const baseMusicGain = (project.audio.musicVol ?? 32) / 100;
     musicBus.gain.setValueAtTime(baseMusicGain, baseTime);
@@ -332,7 +431,7 @@ window.NexoraAudio = (() => {
         const scaledDur = vBuf.duration / vSpeed;
         const skipScaled = Math.max(0, playbackOffset - shot.start);
         if (skipScaled < scaledDur) {
-          src.connect(voiceBus);
+          connectWithVoiceFilter(ctx, src, voiceBus, shot.voiceFilter || "normal", sharedCaveImpulse, sharedThoughtImpulse);
           src.start(relStart, skipScaled * vSpeed);
           nodes.push(src);
 
@@ -374,7 +473,7 @@ window.NexoraAudio = (() => {
   }
 
   async function renderOfflineMix(timeline, project, voiceBuffers, customMusicBuffer, sampleRate = 48000) {
-    const length = Math.max(sampleRate, Math.ceil((timeline.totalDuration + 0.1) * sampleRate));
+    const length = Math.max(sampleRate, Math.ceil((timeline.totalDuration + 0.4) * sampleRate));
     const offline = new OfflineAudioContext(2, length, sampleRate);
     buildMixGraph(offline, offline.destination, timeline, project, voiceBuffers, customMusicBuffer, 0, 0);
     return await offline.startRendering();
