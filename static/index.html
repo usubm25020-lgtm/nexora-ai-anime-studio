@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b0d14" />
-  <title>Nexora Anime Story Studio</title>
+  <title>Nexora Anime Story Studio — 2.5D Rig & JSON Engine</title>
   <link rel="stylesheet" href="/static/styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js" defer></script>
 </head>
@@ -16,7 +16,7 @@
     <div class="brand-wrap">
       <span class="brand-dot"></span>
       <div>
-        <h1 class="brand-title">Nexora Studio</h1>
+        <h1 class="brand-title">Nexora 2.5D Studio</h1>
         <div id="projectSubtitle" class="brand-sub">New Story • 9:16</div>
       </div>
     </div>
@@ -29,8 +29,8 @@
 
   <nav class="stepper" role="tablist">
     <button class="step-tab active" data-step="format"><span>1</span>Format</button>
-    <button class="step-tab" data-step="script"><span>2</span>Script</button>
-    <button class="step-tab" data-step="images"><span>3</span>Images</button>
+    <button class="step-tab" data-step="script"><span>2</span>JSON / Script</button>
+    <button class="step-tab" data-step="images"><span>3</span>Backgrounds</button>
     <button class="step-tab" data-step="review"><span>4</span>Review</button>
     <button class="step-tab" data-step="render"><span>5</span>Render</button>
   </nav>
@@ -43,18 +43,18 @@
           <h2>Step 1: Video Format Select Koro</h2>
           <button id="btnVoiceTest" class="btn btn-sm btn-outline">🔊 Voice Test</button>
         </div>
-        <p class="hint">Age select koro tumi Short (Reels/Shorts) banabe naki Long (YouTube) video.</p>
+        <p class="hint">Full-Body 2D/2.5D Anime Characters + Props + Camera Motion built-in! Shudhu format select kore JSON ba Script dao.</p>
 
         <div class="format-picker mt-sm">
           <button id="pickShort" class="format-card active" data-fmt="9:16">
             <div class="fmt-icon fmt-916">9:16</div>
             <strong>Short Video (Reels / Shorts)</strong>
-            <span>Vertical • Shot/Reverse-Shot • Viral Karaoke</span>
+            <span>Vertical • 2.5D Camera • Karaoke Captions</span>
           </button>
           <button id="pickLong" class="format-card" data-fmt="16:9">
             <div class="fmt-icon fmt-169">16:9</div>
             <strong>Long Video (YouTube Widescreen)</strong>
-            <span>Horizontal • Cinematic Framing • Episode Mode</span>
+            <span>Horizontal • Multi-Character Stage • Full Episode</span>
           </button>
         </div>
 
@@ -84,31 +84,34 @@
 
         <div class="step-footer mt-sm">
           <button id="btnStartFresh" class="btn btn-outline">🆕 Blank Fresh Project</button>
-          <button class="btn btn-accent btn-lg btn-next" data-goto="script">Next: Script Paste Koro →</button>
+          <button class="btn btn-accent btn-lg btn-next" data-goto="script">Next: JSON / Script Dao →</button>
         </div>
       </div>
     </section>
 
-    <!-- STEP 2: SCRIPT -->
+    <!-- STEP 2: JSON / SCRIPT -->
     <section id="step-script" class="step-panel">
       <div class="card">
         <div class="card-head">
-          <h2>Step 2: Story Script Dao (Full ba Part-by-Part)</h2>
-          <button id="btnHookDoctor" class="btn btn-sm btn-accent">🩺 Hook Doctor</button>
+          <h2>Step 2: Direct JSON Code ba Script Paste Koro</h2>
+          <div class="row-gap">
+            <button id="btnCopyMasterJsonPrompt" class="btn btn-sm btn-accent">🤖 Copy Master JSON Prompt</button>
+            <button id="btnHookDoctor" class="btn btn-sm btn-outline">🩺 Hook Doctor</button>
+          </div>
         </div>
         <p class="hint">
-          Puro script eksathe paste korte paro, othoba part-by-part paste kore <b>"+ Join Next Part"</b> tap korle app nijeder moto jure debe.
-          Notun script dile purono demo automatic clear hoye jabe.
+          <b>Master JSON Prompt</b> copy kore jekono AI-te tomar story idea dao — AI jeta JSON debe seta ekhane paste korlei title, full-body characters, props (bostu), 2.5D camera, ar animation sob automatic ready hoye jabe!
+          Part-by-part JSON dile <b>"+ Join JSON Part"</b> tap korle automatic jure jabe.
         </p>
 
         <div class="grid-3 mt-sm">
           <label class="field">
             <span>Story Title</span>
-            <input id="inpTitle" type="text" placeholder="e.g., Baarish Ki Aakhiri Train" />
+            <input id="inpTitle" type="text" placeholder="Auto-filled from JSON or type here" />
           </label>
           <label class="field">
             <span>First 3s Hook Text</span>
-            <input id="inpHookText" type="text" placeholder="e.g., Us raat usne sab chhod diya..." />
+            <input id="inpHookText" type="text" placeholder="e.g., Hum 7 nahi... 8 log the!" />
           </label>
           <label class="field">
             <span>End Card / Part 2 Text</span>
@@ -118,19 +121,18 @@
 
         <div class="mt-sm">
           <label class="field">
-            <span>Paste Full Script or Part 1 / Part 2 (Format: <code>Name (mood): Dialogue</code>)</span>
-            <textarea id="inpScriptPaste" rows="6" placeholder="Example:&#10;Scene: Rainy Station&#10;Narrator: Raat ke 11 baje the aur baarish ruk nahi rahi thi.&#10;Meera (sad): Kya tum sach mein ja rahe ho, Aarav?&#10;Aarav (tender): Agar main ruk gaya toh kabhi ja nahi paunga."></textarea>
+            <span>Paste JSON Story Code (Full or Part) OR Normal Script</span>
+            <textarea id="inpScriptPaste" rows="7" placeholder='Paste JSON here like { "title": "...", "characters": [...], "scenes": [...] }&#10;OR paste normal lines like:&#10;Meera (sad): Kya tum sach mein ja rahe ho?'></textarea>
           </label>
           <div class="row-gap wrap mt-xs">
-            <button id="btnLoadFullScript" class="btn btn-accent">✅ Load as New Script (Clear Old)</button>
-            <button id="btnJoinPart" class="btn btn-outline">➕ Join as Next Part</button>
-            <button id="btnCopyAiPrompt" class="btn btn-sm btn-ghost">✨ Copy AI Prompt</button>
+            <button id="btnLoadFullScript" class="btn btn-accent">🚀 Build New Video (Clear Old)</button>
+            <button id="btnJoinPart" class="btn btn-outline">➕ Join Next Part (JSON / Script)</button>
           </div>
           <div class="row-gap wrap mt-xs">
-            <span class="hint">Quick Templates:</span>
-            <button class="btn btn-sm btn-ghost tpl-btn" data-tpl="love">❤️ Love</button>
-            <button class="btn btn-sm btn-ghost tpl-btn" data-tpl="sad">🌧️ Sad</button>
-            <button class="btn btn-sm btn-ghost tpl-btn" data-tpl="thriller">🔪 Thriller</button>
+            <span class="hint">2.5D Demo Templates:</span>
+            <button class="btn btn-sm btn-ghost tpl-btn" data-tpl="thriller">🔦 Cave Thriller</button>
+            <button class="btn btn-sm btn-ghost tpl-btn" data-tpl="love">❤️ Romantic Rain</button>
+            <button class="btn btn-sm btn-ghost tpl-btn" data-tpl="sad">🌧️ Heartbreak</button>
             <button class="btn btn-sm btn-ghost tpl-btn" data-tpl="comedy">😂 Comedy</button>
           </div>
         </div>
@@ -140,7 +142,7 @@
 
       <div class="card">
         <div class="card-head">
-          <h2>Detected Characters & Voices</h2>
+          <h2>Full-Body Anime Characters (Customize Rig & Voice)</h2>
           <button id="btnAddChar" class="btn btn-sm btn-outline">+ Add Character</button>
         </div>
         <div id="charactersList" class="stack"></div>
@@ -148,30 +150,37 @@
 
       <div class="card">
         <div class="card-head">
-          <h2>Scenes & Dialogue Lines (<span id="lblLineSummary">0 lines</span>)</h2>
+          <h2>Scenes & 2.5D Shots (<span id="lblLineSummary">0 shots</span>)</h2>
           <div class="row-gap">
             <button id="btnAddScene" class="btn btn-sm btn-outline">+ Add Scene</button>
-            <button id="btnClearScenes" class="btn btn-sm btn-danger">Clear All Lines</button>
+            <button id="btnClearScenes" class="btn btn-sm btn-danger">Clear All</button>
           </div>
         </div>
         <div id="scenesList" class="stack"></div>
         <div class="step-footer mt-sm">
           <button class="btn btn-ghost btn-next" data-goto="format">← Format</button>
-          <button class="btn btn-accent btn-lg btn-next" data-goto="images">Next: Images Upload Koro →</button>
+          <button class="btn btn-accent btn-lg btn-next" data-goto="images">Next: Background Images →</button>
         </div>
       </div>
     </section>
 
-    <!-- STEP 3: IMAGES -->
+    <!-- STEP 3: BACKGROUNDS (Character photos optional) -->
     <section id="step-images" class="step-panel">
       <div class="card">
         <div class="card-head">
-          <h2>Step 3: Character & Background Images Upload Koro</h2>
-          <span class="badge">Auto White-BG Removal</span>
+          <h2>Step 3: Scene Background Images (Prompt Copy & Upload)</h2>
+          <span class="badge">2.5D Parallax Ready</span>
         </div>
         <p class="hint">
-          White background anime image upload korle Nexora automatic background remove kore debe. Image na thakle anime vector character automatic animate hobe.
+          Protita scene-er jonno ready-made AI Background Prompt ache. Prompt copy kore background image baniye upload koro — tomar full-body anime characters automatic tar samne 2.5D animation korbe!
         </p>
+        <div id="sceneBgSlots" class="stack mt-sm"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Optional: Custom Character Photo Override (Dorkar nei — Built-in Rig auto cholbe)</h2>
+        </div>
         <div class="grid-2 mt-xs">
           <label class="field">
             <span>White Chroma-Key Threshold (<span id="lblChroma">235</span>)</span>
@@ -182,18 +191,9 @@
             <input id="rngFeather" type="range" min="5" max="50" value="22" />
           </label>
         </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head"><h2>Character Images</h2></div>
-        <div id="charImageSlots" class="stack"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-head"><h2>Scene Backgrounds</h2></div>
-        <div id="sceneBgSlots" class="stack"></div>
+        <div id="charImageSlots" class="stack mt-xs"></div>
         <div class="step-footer mt-sm">
-          <button class="btn btn-ghost btn-next" data-goto="script">← Script</button>
+          <button class="btn btn-ghost btn-next" data-goto="script">← JSON / Script</button>
           <button class="btn btn-accent btn-lg btn-next" data-goto="review">Next: Review & Full Edit →</button>
         </div>
       </div>
@@ -220,21 +220,18 @@
         </div>
 
         <div class="card">
-          <div class="card-head">
-            <h2>Full Controls (Speed, Pitch, SFX, Captions)</h2>
-          </div>
-
+          <div class="card-head"><h2>Full Controls (Speed, Pitch, SFX, Captions)</h2></div>
           <div class="grid-2">
             <label class="field">
-              <span>Video Playback Speed (<span id="lblVideoSpeed">1.00x</span>)</span>
+              <span>Video Speed (<span id="lblVideoSpeed">1.00x</span>)</span>
               <input id="rngVideoSpeed" type="range" min="0.7" max="1.5" step="0.05" value="1.0" />
             </label>
             <label class="field">
-              <span>Global Voice Speed (<span id="lblVoiceSpeed">0%</span>)</span>
+              <span>Voice Speed (<span id="lblVoiceSpeed">0%</span>)</span>
               <input id="rngVoiceSpeed" type="range" min="-30" max="30" step="2" value="0" />
             </label>
             <label class="field">
-              <span>Global Voice Pitch (<span id="lblVoicePitch">0 Hz</span>)</span>
+              <span>Voice Pitch (<span id="lblVoicePitch">0 Hz</span>)</span>
               <input id="rngVoicePitch" type="range" min="-12" max="12" step="1" value="0" />
             </label>
             <label class="field">
@@ -252,7 +249,7 @@
               <input id="rngMusicVol" type="range" min="0" max="100" value="32" />
             </label>
             <label class="field">
-              <span>Sound Effects (SFX) Volume (<span id="lblSfxVol">85%</span>)</span>
+              <span>SFX Volume (<span id="lblSfxVol">85%</span>)</span>
               <input id="rngSfxVol" type="range" min="0" max="150" value="85" />
             </label>
             <label class="field">
@@ -260,7 +257,7 @@
               <input id="rngAmbVol" type="range" min="0" max="150" value="100" />
             </label>
             <label class="field">
-              <span>Voice Room Reverb (<span id="lblReverb">15%</span>)</span>
+              <span>Room Reverb (<span id="lblReverb">15%</span>)</span>
               <input id="rngReverb" type="range" min="0" max="60" value="15" />
             </label>
           </div>
@@ -282,11 +279,11 @@
               <input id="rngCapSize" type="range" min="65" max="145" value="100" />
             </label>
             <label class="field">
-              <span>Caption Vertical Position (<span id="lblCapY">78%</span>)</span>
+              <span>Caption Position (<span id="lblCapY">78%</span>)</span>
               <input id="rngCapY" type="range" min="55" max="90" value="78" />
             </label>
             <label class="field">
-              <span>Watermark Text</span>
+              <span>Watermark</span>
               <input id="inpWatermark" type="text" placeholder="@NexoraStories" />
             </label>
           </div>
@@ -322,19 +319,18 @@
 
       <div class="card">
         <div class="card-head">
-          <h2>Shot Timeline (Tap any shot to jump)</h2>
+          <h2>Shot Timeline</h2>
           <span id="lblShotCount" class="badge">0 shots</span>
         </div>
         <div id="timelineStrip" class="timeline-strip"></div>
-
         <div class="step-footer mt-sm">
-          <button class="btn btn-ghost btn-next" data-goto="images">← Images</button>
+          <button class="btn btn-ghost btn-next" data-goto="images">← Backgrounds</button>
           <button class="btn btn-accent btn-lg btn-next" data-goto="render">✅ Confirm & Go to Render →</button>
         </div>
       </div>
     </section>
 
-    <!-- STEP 5: RENDER + 100% COMPLETE PUBLISH KIT -->
+    <!-- STEP 5: RENDER & PUBLISH KIT -->
     <section id="step-render" class="step-panel">
       <div class="card">
         <div class="card-head">
@@ -376,7 +372,6 @@
         <div id="exportResultBox" class="mt-sm"></div>
       </div>
 
-      <!-- AUTO PUBLISH KIT (Shows prominently on 100% Render, also previewable) -->
       <div id="publishKitCard" class="card">
         <div class="card-head">
           <h2>🎁 Complete Publish Kit (Thumbnail + Title + Description + Tags)</h2>
@@ -403,7 +398,7 @@
               </label>
             </div>
             <label class="field mt-xs">
-              <span>Short Punchy Headline (2–5 words best)</span>
+              <span>Short Punchy Headline</span>
               <input id="inpThumbTitle" type="text" />
             </label>
             <label class="field mt-xs">
@@ -418,9 +413,9 @@
               <label class="field">
                 <span>Expression</span>
                 <select id="selThumbMood">
-                  <option value="sad">Sad</option>
                   <option value="surprised">Surprised</option>
                   <option value="angry">Angry</option>
+                  <option value="sad">Sad</option>
                   <option value="love">Love</option>
                   <option value="happy">Happy</option>
                   <option value="shy">Shy</option>
@@ -465,7 +460,6 @@
     </section>
   </main>
 
-  <!-- PROJECTS MODAL -->
   <div id="projectsModal" class="modal hidden">
     <div class="modal-card">
       <div class="modal-head">
@@ -474,9 +468,9 @@
       </div>
       <div class="row-gap wrap mt-xs">
         <button id="btnNewProject" class="btn btn-sm btn-accent">+ New Project</button>
-        <button id="btnExportJson" class="btn btn-sm btn-outline">⬇ Export JSON</button>
+        <button id="btnExportJson" class="btn btn-sm btn-outline">⬇ Export Project JSON</button>
         <label class="btn btn-sm btn-outline">
-          ⬆ Import JSON
+          ⬆ Import JSON File
           <input id="inpImportJson" type="file" accept=".json" hidden />
         </label>
       </div>
@@ -485,6 +479,7 @@
   </div>
 
   <script src="/static/audio.js"></script>
+  <script src="/static/rig.js"></script>
   <script src="/static/render.js"></script>
   <script src="/static/export.js"></script>
   <script src="/static/app.js"></script>
