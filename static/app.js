@@ -1,17 +1,24 @@
 (() => {
   const MOODS = ["happy", "shy", "sad", "angry", "surprised", "love"];
   const EMOTIONS = ["neutral", "tender", "whisper", "crying", "angry", "laughing", "surprised"];
-  const ACTIONS = ["idle", "talk", "walk", "run", "point", "cry", "angry", "shy", "shock", "fight", "sit", "phone", "hug"];
-  const HAIR_STYLES = ["spiky", "long", "bob", "ponytail", "messy", "slick"];
-  const OUTFITS = ["jacket", "hoodie", "school", "suit", "kurta", "saree", "casual"];
-  const ACCESSORIES = ["none", "glasses", "scarf", "headband", "aura"];
-  const SFX_LIST = ["none", "heartbeat", "impact", "whoosh", "door", "footsteps", "phone", "chime", "thunder", "riser"];
+  const SFX_LIST = ["none", "impact", "dramatic_hit", "whoosh", "heartbeat", "thunder", "riser", "sword_slash", "door", "footsteps", "phone", "chime", "notification"];
   const AMBIENCE_LIST = ["none", "rain", "waves", "wind", "crickets"];
-  const WEATHER_LIST = ["none", "rain", "petals", "snow", "fireflies"];
-  const TRANSITIONS = ["dissolve", "fade", "whip", "match", "impact"];
+  const WEATHER_LIST = ["none", "rain", "petals", "snow", "fireflies", "fog"];
+  const TRANSITIONS = ["dissolve", "fade", "whip", "impact"];
   const CAMERAS = ["medium", "wide", "closeup", "extreme", "dutch"];
-  const CAM_MOTIONS = ["orbit_25d", "dolly_in", "zoom_in", "zoom_out", "pan_left", "pan_right", "shake", "static"];
-  const VOICE_FILTERS = ["normal", "cave", "phone", "thought"];
+  const VOICE_FILTERS = ["normal", "phone", "thought", "cave"];
+
+  // 1-CLICK VOICE VARIETY PRESETS
+  const VOICE_PRESETS = {
+    deep_male:   { label: "Deep Male",     gender: "male",   voiceId: "en-IN-PrabhatNeural", pitch: -14, rate: -6 },
+    adult_male:  { label: "Adult Male",    gender: "male",   voiceId: "en-IN-PrabhatNeural", pitch: -2,  rate: 0  },
+    young_boy:   { label: "Young Boy",     gender: "male",   voiceId: "en-IN-PrabhatNeural", pitch: 12,  rate: 6  },
+    child:       { label: "Child / Kid",   gender: "female", voiceId: "en-IN-NeerjaNeural",  pitch: 22,  rate: 8  },
+    sweet_fem:   { label: "Sweet Female",  gender: "female", voiceId: "en-IN-NeerjaNeural",  pitch: 6,   rate: 0  },
+    adult_fem:   { label: "Adult Female",  gender: "female", voiceId: "en-IN-NeerjaNeural",  pitch: -3,  rate: -2 },
+    narrator:    { label: "Narrator",      gender: "male",   voiceId: "en-IN-PrabhatNeural", pitch: -8,  rate: -4 },
+    villain:     { label: "Dark Villain",  gender: "male",   voiceId: "en-IN-PrabhatNeural", pitch: -20, rate: -10 },
+  };
 
   const uid = () => Math.random().toString(36).slice(2, 10);
   const $ = (id) => document.getElementById(id);
@@ -55,150 +62,89 @@
     tx.oncomplete = () => res();
   });
 
-  function createBlankProject(format = "9:16") {
+  function createBlankProject(format = "16:9") {
     return {
       id: uid(),
       updatedAt: Date.now(),
       title: "",
       language: "hinglish",
       format,
-      episode: "Part 1",
+      episode: "Episode 1",
       hookText: "",
-      endCard: "Part 2 ke liye Follow karo!",
+      endCard: "Next Episode ke liye Subscribe karo!",
       style: "thriller",
-      audio: { musicMood: "suspense", musicVol: 32, sfxVol: 85, ambienceVol: 100, reverb: 15, videoSpeed: 1.0, voiceSpeed: 0, voicePitch: 0 },
-      visuals: { subStyle: "karaoke", captionSize: 100, captionY: format === "16:9" ? 84 : 78, chromaThreshold: 235, chromaFeather: 22, letterbox: true, grain: true, beatCut: false },
+      audio: { musicMood: "suspense", musicVol: 26, sfxVol: 90, ambienceVol: 80, reverb: 0, videoSpeed: 1.0, voiceSpeed: 0, voicePitch: 0 },
+      visuals: {
+        subStyle: "karaoke", captionSize: 100, captionY: format === "16:9" ? 84 : 78,
+        keyMode: "white", chromaThreshold: 234, chromaFeather: 24,
+        twoCharStage: true, letterbox: true, grain: true, beatCut: false,
+      },
       brand: { primary: "#ff4d79", accent: "#ffe066", watermark: "@NexoraStories" },
       characters: [],
       scenes: [{ id: uid(), title: "Scene 1", bgPrompt: "", ambience: "none", weather: "none", style: "thriller", lines: [] }],
     };
   }
 
-  function makeTemplate(type, format = "9:16") {
+  function makeTemplate(type, format = "16:9") {
+    const p = createBlankProject(format);
+    const c1 = uid(), c2 = uid(), s1 = uid();
+    p.characters = [
+      { id: c1, name: "Riya", preset: "sweet_fem", gender: "female", voiceId: "en-IN-NeerjaNeural", pitch: 6, rate: 0 },
+      { id: c2, name: "Arjun", preset: "deep_male", gender: "male", voiceId: "en-IN-PrabhatNeural", pitch: -14, rate: -6 },
+    ];
     if (type === "thriller") {
-      return importStoryJSON({
-        title: "Gufa Ka Aathwa Insaan",
-        format,
-        language: "hinglish",
-        style: "thriller",
-        music: "suspense",
-        hook: "Hum 7 nahi... is gufa mein 8 log hain!",
-        endCard: "Woh aathwa kaun tha? Part 2 Tomorrow!",
-        characters: [
-          { id: "arjun", name: "Arjun", gender: "male", hairStyle: "spiky", outfit: "jacket", hairColor: "#141824", outfitColor: "#e63946", eyeColor: "#00d4ff", accessory: "scarf" },
-          { id: "riya", name: "Riya", gender: "female", hairStyle: "long", outfit: "hoodie", hairColor: "#24172b", outfitColor: "#7c5cff", eyeColor: "#ff4d79", accessory: "none" },
+      p.title = "Gufa Ka Aathwa Insaan";
+      p.hookText = "Hum 7 nahi... is gufa mein 8 log hain!";
+      p.style = "thriller"; p.audio.musicMood = "suspense";
+      p.scenes = [{
+        id: s1, title: "Dark Haunted Cave", ambience: "wind", weather: "fog", style: "thriller",
+        bgPrompt: "cinematic dark anime cave tunnel, glowing blue mist, moody shadows, Makoto Shinkai style, 16:9 widescreen, no characters, no text",
+        lines: [
+          { id: uid(), characterId: "", text: "Raat ke do baje, saat dost ek purani gufa ke andar phans gaye the.", mood: "surprised", emotion: "neutral", sfx: "thunder", transition: "fade", camera: "wide", voiceFilter: "normal" },
+          { id: uid(), characterId: c2, text: "Riya ruko! Apni torch peeche maaro... koi humein dekh raha hai!", mood: "angry", emotion: "angry", sfx: "heartbeat", transition: "dissolve", camera: "closeup", voiceFilter: "normal" },
+          { id: uid(), characterId: c1, text: "Arjun... maine abhi gina. Hum saat nahi, is gufa mein aath log hain!", mood: "surprised", emotion: "crying", sfx: "dramatic_hit", transition: "impact", camera: "dutch", voiceFilter: "normal" },
         ],
-        scenes: [
-          {
-            id: "cave_1",
-            title: "Dark Haunted Cave",
-            bgPrompt: "cinematic dark anime cave interior, glowing cyan crystal mist, rocky tunnel, eerie shadows, Makoto Shinkai style, no characters, no text",
-            ambience: "wind",
-            weather: "fireflies",
-            style: "thriller",
-            shots: [
-              {
-                speaker: "narrator",
-                text: "Raat ke do baje, saat dost ek band gufa ke andar phans gaye the.",
-                emotion: "whisper",
-                voiceFilter: "cave",
-                sfx: "thunder",
-                camera: "wide",
-                cameraMotion: "dolly_in",
-                transition: "fade",
-                actors: [
-                  { id: "arjun", x: 0.35, z: 0.96, facing: "right", mood: "surprised", action: "walk", toX: 0.42 },
-                  { id: "riya", x: 0.68, z: 0.92, facing: "left", mood: "sad", action: "idle" },
-                ],
-                props: [{ type: "lamp", x: 0.52, y: 0.88, z: 0.94, scale: 1.0, glow: true }],
-              },
-              {
-                speaker: "arjun",
-                text: "Riya ruko! Apni torch peeche maaro... koi humein dekh raha hai!",
-                emotion: "angry",
-                voiceFilter: "cave",
-                sfx: "heartbeat",
-                camera: "closeup",
-                cameraMotion: "orbit_25d",
-                transition: "dissolve",
-                actors: [
-                  { id: "arjun", x: 0.44, z: 1.08, facing: "right", mood: "angry", action: "point" },
-                  { id: "riya", x: 0.74, z: 0.92, facing: "left", mood: "surprised", action: "shock" },
-                ],
-                props: [{ type: "ghost", x: 0.85, y: 0.72, z: 0.78, scale: 0.9, glow: true }],
-              },
-              {
-                speaker: "riya",
-                text: "Arjun... maine abhi gina. Hum saat nahi, is gufa mein aath log hain!",
-                emotion: "crying",
-                voiceFilter: "cave",
-                sfx: "impact",
-                camera: "dutch",
-                cameraMotion: "shake",
-                transition: "impact",
-                actors: [
-                  { id: "arjun", x: 0.30, z: 0.90, facing: "right", mood: "surprised", action: "shock" },
-                  { id: "riya", x: 0.58, z: 1.12, facing: "left", mood: "surprised", action: "cry" },
-                ],
-                props: [{ type: "ghost", x: 0.16, y: 0.78, z: 0.84, scale: 1.1, glow: true }],
-              },
-            ],
-          },
+      }];
+    } else if (type === "sad") {
+      p.title = "Baarish Ki Aakhiri Train";
+      p.hookText = "Us raat usne alvida bhi nahi kaha...";
+      p.style = "sad"; p.audio.musicMood = "sad";
+      p.scenes = [{
+        id: s1, title: "Rainy Railway Station", ambience: "rain", weather: "rain", style: "sad", bgPrompt: "",
+        lines: [
+          { id: uid(), characterId: "", text: "Raat ke gyarah baje the, aur baarish rukne ka naam nahi le rahi thi.", mood: "sad", emotion: "tender", sfx: "thunder", transition: "fade", camera: "wide", voiceFilter: "normal" },
+          { id: uid(), characterId: c1, text: "Arjun, ek baar peeche toh mud kar dekho!", mood: "sad", emotion: "crying", sfx: "heartbeat", transition: "dissolve", camera: "closeup", voiceFilter: "normal" },
+          { id: uid(), characterId: c2, text: "Agar main ruk gaya Riya, toh kabhi ja nahi paunga.", mood: "sad", emotion: "whisper", sfx: "none", transition: "dissolve", camera: "extreme", voiceFilter: "normal" },
         ],
-      }, false, true);
+      }];
+    } else if (type === "comedy") {
+      p.title = "Chai Aur Exam Tension";
+      p.hookText = "Exam se pehle galat subject padh liya!";
+      p.style = "comedy"; p.audio.musicMood = "happy";
+      p.scenes = [{
+        id: s1, title: "College Canteen", ambience: "none", weather: "petals", style: "comedy", bgPrompt: "",
+        lines: [
+          { id: uid(), characterId: c2, text: "Bhai aaj Maths ka paper hai na? Maine poori raat formula ratta maara hai!", mood: "happy", emotion: "laughing", sfx: "chime", transition: "fade", camera: "medium", voiceFilter: "normal" },
+          { id: uid(), characterId: c1, text: "Arjun... aaj Physics ka exam hai. Date sheet dekhi thi tune?", mood: "surprised", emotion: "surprised", sfx: "impact", transition: "impact", camera: "closeup", voiceFilter: "normal" },
+        ],
+      }];
+    } else {
+      p.title = "College Terrace Ki Shaam";
+      p.hookText = "3 saal chhupaya, aaj kehna hi padega!";
+      p.style = "romantic"; p.audio.musicMood = "romantic";
+      p.scenes = [{
+        id: s1, title: "Sunset Rooftop", ambience: "wind", weather: "petals", style: "romantic", bgPrompt: "",
+        lines: [
+          { id: uid(), characterId: "", text: "College ka aakhiri din tha, aur aasmaan gulabi ho chuka tha.", mood: "love", emotion: "tender", sfx: "chime", transition: "fade", camera: "wide", voiceFilter: "normal" },
+          { id: uid(), characterId: c2, text: "Riya, main teen saal se tumse ek baat kehna chahta tha.", mood: "shy", emotion: "tender", sfx: "heartbeat", transition: "dissolve", camera: "closeup", voiceFilter: "normal" },
+          { id: uid(), characterId: c1, text: "Mujhe laga tum kabhi bologe hi nahi, Arjun.", mood: "love", emotion: "whisper", sfx: "none", transition: "dissolve", camera: "closeup", voiceFilter: "normal" },
+        ],
+      }];
     }
-
-    return importStoryJSON({
-      title: type === "sad" ? "Baarish Ki Aakhiri Train" : type === "comedy" ? "Chai Aur Exam Tension" : "College Terrace Ki Shaam",
-      format,
-      language: "hinglish",
-      style: type === "sad" ? "sad" : type === "comedy" ? "comedy" : "romantic",
-      music: type === "sad" ? "sad" : type === "comedy" ? "happy" : "romantic",
-      hook: type === "sad" ? "Us raat usne alvida bhi nahi kaha..." : type === "comedy" ? "Exam se pehle galat subject padh liya!" : "3 saal chhupaya, aaj kehna hi padega!",
-      endCard: "Part 2 ke liye Follow karo!",
-      characters: [
-        { id: "meera", name: "Meera", gender: "female", hairStyle: "long", outfit: "school", hairColor: "#1b1e34", outfitColor: "#ff4d79", eyeColor: "#4f8cff" },
-        { id: "aarav", name: "Aarav", gender: "male", hairStyle: "messy", outfit: "jacket", hairColor: "#2c221e", outfitColor: "#3867d6", eyeColor: "#20bf6b" },
-      ],
-      scenes: [{
-        id: "sc_1",
-        title: type === "sad" ? "Rainy Railway Station" : type === "comedy" ? "College Canteen" : "Sunset College Rooftop",
-        ambience: type === "sad" ? "rain" : "wind",
-        weather: type === "sad" ? "rain" : "petals",
-        style: type === "sad" ? "sad" : type === "comedy" ? "comedy" : "romantic",
-        shots: [
-          {
-            speaker: "aarav",
-            text: type === "sad" ? "Agar main ruk gaya Meera, toh kabhi ja nahi paunga." : type === "comedy" ? "Bhai aaj Maths ka paper hai na? Maine poori raat formula ratta maara!" : "Meera, main teen saal se tumse ek baat kehna chahta tha.",
-            emotion: type === "sad" ? "whisper" : type === "comedy" ? "laughing" : "tender",
-            sfx: "heartbeat",
-            camera: "medium",
-            cameraMotion: "dolly_in",
-            actors: [
-              { id: "aarav", x: 0.36, z: 1.04, facing: "right", mood: type === "sad" ? "sad" : "shy", action: "talk" },
-              { id: "meera", x: 0.66, z: 0.96, facing: "left", mood: type === "sad" ? "sad" : "love", action: "idle" },
-            ],
-            props: type === "sad" ? [{ type: "umbrella", x: 0.66, y: 0.85, z: 1.02, scale: 1.1, color: "#4f8cff" }] : [],
-          },
-          {
-            speaker: "meera",
-            text: type === "sad" ? "Aarav, ek baar peeche toh mud kar dekho!" : type === "comedy" ? "Aarav... aaj Physics ka exam hai! Date sheet dekhi thi?" : "Mujhe laga tum kabhi bologe hi nahi, Aarav.",
-            emotion: type === "sad" ? "crying" : type === "comedy" ? "surprised" : "whisper",
-            sfx: type === "comedy" ? "impact" : "chime",
-            camera: "closeup",
-            cameraMotion: "orbit_25d",
-            actors: [
-              { id: "aarav", x: 0.32, z: 0.92, facing: "right", mood: type === "comedy" ? "surprised" : "love", action: type === "comedy" ? "shock" : "idle" },
-              { id: "meera", x: 0.60, z: 1.08, facing: "left", mood: type === "sad" ? "sad" : type === "comedy" ? "angry" : "love", action: type === "sad" ? "cry" : "talk" },
-            ],
-            props: [],
-          },
-        ],
-      }],
-    }, false, true);
+    return p;
   }
 
-  let project = createBlankProject("9:16");
+  let project = createBlankProject("16:9");
   let historyUndo = [];
   let historyRedo = [];
   let serverVoices = { elevenlabs: [], edge_tts: [], gtts: [] };
@@ -233,7 +179,7 @@
   function scheduleAutosave() {
     project.updatedAt = Date.now();
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => { if (db) idbPut("projects", project).catch(() => {}); }, 300);
+    saveTimer = setTimeout(() => { if (db) idbPut("projects", project).catch(() => {}); }, 350);
   }
 
   function goToStep(stepName) {
@@ -269,117 +215,78 @@
     try {
       const h = await (await apiFetch("/api/health", {}, 4)).json();
       if (h.ok) {
-        showServerBanner(h.elevenlabs_enabled ? "Server Online • ElevenLabs + Free Neural TTS" : "Server Online • 2.5D Rig + Free TTS Ready", "ok");
+        showServerBanner(h.elevenlabs_enabled ? "Server Online • ElevenLabs + Free Neural TTS" : "Server Online • Cutout Cinema Pro Ready", "ok");
         setTimeout(() => $("serverBanner").classList.add("hidden"), 3500);
       }
       const vData = await (await apiFetch("/api/voices", {}, 2)).json();
       if (vData.ok) { serverVoices = vData.voices; renderCharactersUI(); }
     } catch (_) {
-      showServerBanner("Server waking up. Tap 'Voice Test' in a few seconds.", "warn");
+      showServerBanner("Server waking up. Tap 'Voice Test' in a moment.", "warn");
     }
   }
 
-  // ---------------- MASTER JSON IMPORTER & PART-BY-PART MERGER ----------------
-  function importStoryJSON(data, appendMode = false, returnOnly = false) {
-    const target = returnOnly ? createBlankProject(data.format || project.format) : (appendMode ? project : createBlankProject(data.format || project.format));
-    if (!appendMode && !returnOnly) {
-      voiceBuffers.clear();
-      voiceEnvelopes.clear();
-      voiceWordsMap.clear();
-      currentTimeSec = 0;
-    }
-
+  // ---------------- FULL EPISODE / PART-BY-PART PARSER (JSON OR SCRIPT) ----------------
+  function importDataObj(data, appendMode = false) {
+    const target = appendMode ? project : createBlankProject(data.format || project.format);
     if (!appendMode) {
+      voiceBuffers.clear(); voiceEnvelopes.clear(); voiceWordsMap.clear();
+      currentTimeSec = 0;
       if (data.title) target.title = String(data.title);
-      if (data.format === "9:16" || data.format === "16:9") target.format = data.format;
+      if (data.format === "16:9" || data.format === "9:16") target.format = data.format;
       if (data.language) target.language = String(data.language).toLowerCase();
       if (data.style) target.style = String(data.style).toLowerCase();
       if (data.hook || data.hookText) target.hookText = String(data.hook || data.hookText);
-      if (data.episode) target.episode = String(data.episode);
       if (data.music) target.audio.musicMood = String(data.music).toLowerCase();
       target.scenes = [];
       target.characters = [];
     }
     if (data.endCard) target.endCard = String(data.endCard);
 
-    const palette = ["#ff4d79", "#3867d6", "#20bf6b", "#f7b731", "#8854d0", "#00b4d8"];
-
-    // Merge characters without duplicating
-    const charIdLookup = new Map();
+    const charLookup = new Map();
     target.characters.forEach((c) => {
-      charIdLookup.set(c.id.toLowerCase(), c.id);
-      charIdLookup.set(c.name.toLowerCase(), c.id);
+      charLookup.set(c.id.toLowerCase(), c.id);
+      charLookup.set(c.name.toLowerCase(), c.id);
     });
 
     const ensureChar = (raw) => {
       if (!raw) return "";
       const key = String(raw.id || raw.name || raw).toLowerCase();
-      if (key === "narrator" || key === "voiceover" || key === "") return "";
-      if (charIdLookup.has(key)) return charIdLookup.get(key);
-      const idx = target.characters.length;
+      if (!key || key === "narrator" || key === "voiceover") return "";
+      if (charLookup.has(key)) return charLookup.get(key);
       const isObj = typeof raw === "object";
-      const gender = (isObj && raw.gender) ? String(raw.gender).toLowerCase() : (idx % 2 === 0 ? "female" : "male");
+      const presetKey = (isObj && VOICE_PRESETS[raw.preset]) ? raw.preset : (target.characters.length % 2 === 0 ? "adult_male" : "sweet_fem");
+      const pr = VOICE_PRESETS[presetKey];
       const newC = {
         id: (isObj && raw.id) ? String(raw.id) : uid(),
         name: (isObj && raw.name) ? String(raw.name) : String(raw),
-        gender,
-        voiceId: (isObj && raw.voiceId) ? raw.voiceId : "",
-        pitch: isObj && raw.pitch !== undefined ? Number(raw.pitch) : 0,
-        rate: isObj && raw.rate !== undefined ? Number(raw.rate) : 0,
-        hairStyle: (isObj && raw.hairStyle) || (gender === "female" ? "long" : "spiky"),
-        outfit: (isObj && raw.outfit) || (gender === "female" ? "hoodie" : "jacket"),
-        accessory: (isObj && raw.accessory) || "none",
-        hairColor: (isObj && raw.hairColor) || "#1c1f33",
-        outfitColor: (isObj && raw.outfitColor) || palette[idx % palette.length],
-        accentColor: (isObj && raw.accentColor) || "#ffe066",
-        pantsColor: (isObj && raw.pantsColor) || "#1e2438",
-        eyeColor: (isObj && raw.eyeColor) || "#4f8cff",
-        skinColor: (isObj && raw.skinColor) || "#fde0cf",
+        preset: presetKey,
+        gender: (isObj && raw.gender) ? String(raw.gender).toLowerCase() : pr.gender,
+        voiceId: (isObj && raw.voiceId) ? raw.voiceId : pr.voiceId,
+        pitch: (isObj && raw.pitch !== undefined) ? Number(raw.pitch) : pr.pitch,
+        rate: (isObj && raw.rate !== undefined) ? Number(raw.rate) : pr.rate,
       };
       target.characters.push(newC);
-      charIdLookup.set(newC.id.toLowerCase(), newC.id);
-      charIdLookup.set(newC.name.toLowerCase(), newC.id);
+      charLookup.set(newC.id.toLowerCase(), newC.id);
+      charLookup.set(newC.name.toLowerCase(), newC.id);
       return newC.id;
     };
 
-    if (Array.isArray(data.characters)) {
-      data.characters.forEach((c) => ensureChar(c));
-    }
+    if (Array.isArray(data.characters)) data.characters.forEach((c) => ensureChar(c));
 
-    // Parse scenes & shots (unlimited)
     const rawScenes = Array.isArray(data.scenes) ? data.scenes : (Array.isArray(data.shots) ? [{ title: `Part ${target.scenes.length + 1}`, shots: data.shots }] : []);
-    rawScenes.forEach((sc, idx) => {
+    rawScenes.forEach((sc) => {
       const linesRaw = Array.isArray(sc.shots) ? sc.shots : (Array.isArray(sc.lines) ? sc.lines : []);
-      const parsedLines = linesRaw.map((sh) => {
-        const spkId = ensureChar(sh.speaker || sh.characterId || "");
-        const actors = Array.isArray(sh.actors)
-          ? sh.actors.map((ac) => ({
-              id: ensureChar(ac.id || ac.name || ""),
-              x: ac.x !== undefined ? Number(ac.x) : 0.5,
-              toX: ac.toX !== undefined ? Number(ac.toX) : undefined,
-              z: ac.z !== undefined ? Number(ac.z) : 1.0,
-              facing: ac.facing || "right",
-              mood: MOODS.includes(ac.mood) ? ac.mood : (sh.mood || "happy"),
-              action: ACTIONS.includes(ac.action) ? ac.action : "idle",
-            })).filter((a) => a.id)
-          : undefined;
-
-        return {
-          id: uid(),
-          characterId: spkId,
-          text: String(sh.text || sh.dialogue || "").trim(),
-          mood: MOODS.includes(sh.mood) ? sh.mood : "happy",
-          emotion: EMOTIONS.includes(sh.emotion) ? sh.emotion : "neutral",
-          action: ACTIONS.includes(sh.action) ? sh.action : "talk",
-          sfx: SFX_LIST.includes(sh.sfx) ? sh.sfx : "none",
-          transition: TRANSITIONS.includes(sh.transition) ? sh.transition : "dissolve",
-          camera: CAMERAS.includes(sh.camera) ? sh.camera : "medium",
-          cameraMotion: CAM_MOTIONS.includes(sh.cameraMotion) ? sh.cameraMotion : "orbit_25d",
-          voiceFilter: VOICE_FILTERS.includes(sh.voiceFilter) ? sh.voiceFilter : "normal",
-          actors,
-          props: Array.isArray(sh.props) ? sh.props : [],
-        };
-      });
+      const parsedLines = linesRaw.map((sh) => ({
+        id: uid(),
+        characterId: ensureChar(sh.speaker || sh.characterId || ""),
+        text: String(sh.text || sh.dialogue || "").trim(),
+        mood: MOODS.includes(sh.mood) ? sh.mood : "happy",
+        emotion: EMOTIONS.includes(sh.emotion) ? sh.emotion : "neutral",
+        sfx: SFX_LIST.includes(sh.sfx) ? sh.sfx : "none",
+        transition: TRANSITIONS.includes(sh.transition) ? sh.transition : "dissolve",
+        camera: CAMERAS.includes(sh.camera) ? sh.camera : "medium",
+        voiceFilter: VOICE_FILTERS.includes(sh.voiceFilter) ? sh.voiceFilter : "normal",
+      })).filter((l) => l.text);
 
       target.scenes.push({
         id: sc.id ? `${sc.id}_${appendMode ? target.scenes.length : "0"}` : uid(),
@@ -392,81 +299,82 @@
       });
     });
 
-    if (!target.scenes.length) {
-      target.scenes.push({ id: uid(), title: "Scene 1", bgPrompt: "", ambience: "none", weather: "none", style: target.style, lines: [] });
+    if (!target.scenes.length) target.scenes.push({ id: uid(), title: "Scene 1", bgPrompt: "", ambience: "none", weather: "none", style: target.style, lines: [] });
+    if (!appendMode && !target.title && target.scenes[0]?.lines[0]) {
+      target.title = target.scenes[0].lines[0].text.split(/\s+/).slice(0, 6).join(" ");
     }
-    if (returnOnly) return target;
     project = target;
     scheduleAutosave();
     renderAll();
-    return target;
   }
 
   function parseAndApplyInput(rawText, appendMode = false) {
     const trimmed = rawText.trim();
-    if (!trimmed) return toast("JSON ba Script box khali ache!", "err");
-
-    // Strip markdown ```json fences if user copied straight from an AI
+    if (!trimmed) return toast("Script / JSON box khali ache!", "err");
     const cleaned = trimmed.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
 
     if (cleaned.startsWith("{") || cleaned.startsWith("[")) {
       try {
         const parsed = JSON.parse(cleaned);
         pushUndo();
-        const obj = Array.isArray(parsed) ? { scenes: [{ title: `Part ${project.scenes.length + 1}`, shots: parsed }] } : parsed;
-        importStoryJSON(obj, appendMode, false);
+        importDataObj(Array.isArray(parsed) ? { scenes: [{ title: `Part ${project.scenes.length + 1}`, shots: parsed }] } : parsed, appendMode);
         $("inpScriptPaste").value = "";
-        toast(appendMode ? "JSON Part jure dewa hoyeche! (Characters + Props + 2.5D Ready)" : "JSON Video Build Complete! Title, Characters, Props sob auto-loaded.", "ok");
+        toast(appendMode ? "Next JSON Part jure dewa hoyeche!" : "Full Episode JSON loaded!", "ok");
         return;
       } catch (err) {
-        return toast(`JSON Syntax Error: ${err.message}`, "err");
+        return toast(`JSON Error: ${err.message}`, "err");
       }
     }
 
-    // Fallback: plain Hinglish dialogue script parser
+    // Plain script parser (supports unlimited lines, Scene:, Title:, Hook:, EndCard:, Name (mood): Dialogue)
     const rows = trimmed.split("\n").map((l) => l.trim()).filter(Boolean);
-    const jsonObj = { scenes: [{ title: appendMode ? `Part ${project.scenes.length + 1}` : "Scene 1", shots: [] }] };
+    const obj = { scenes: [] };
+    const ensureSc = (t) => { const s = { title: t, shots: [] }; obj.scenes.push(s); return s; };
+
     rows.forEach((row) => {
-      const titleM = row.match(/^title\s*:\s*(.+)$/i);
-      if (titleM) { jsonObj.title = titleM[1].trim(); return; }
-      const hookM = row.match(/^hook\s*:\s*(.+)$/i);
-      if (hookM) { jsonObj.hook = hookM[1].trim(); return; }
-      const sceneM = row.match(/^(?:scene|part)\s*\d*\s*[:\-]\s*(.+)$/i);
-      if (sceneM) { jsonObj.scenes.push({ title: sceneM[1].trim(), shots: [] }); return; }
-      const curSc = jsonObj.scenes[jsonObj.scenes.length - 1];
-      const m = row.match(/^([^(:]{1,28})(?:\(([^)]+)\))?\s*:\s*(.+)$/);
+      const tM = row.match(/^title\s*:\s*(.+)$/i); if (tM) { obj.title = tM[1].trim(); return; }
+      const hM = row.match(/^hook\s*:\s*(.+)$/i); if (hM) { obj.hook = hM[1].trim(); return; }
+      const eM = row.match(/^end\s*card\s*:\s*(.+)$/i); if (eM) { obj.endCard = eM[1].trim(); return; }
+      const sM = row.match(/^(?:scene|part)\s*\d*\s*[:\-]\s*(.+)$/i);
+      if (sM) { ensureSc(sM[1].trim()); return; }
+
+      const curSc = obj.scenes.length ? obj.scenes[obj.scenes.length - 1] : ensureSc(appendMode ? `Part ${project.scenes.length + 1}` : "Scene 1");
+      const m = row.match(/^([^(:]{1,30})(?:\(([^)]+)\))?\s*:\s*(.+)$/);
       if (m) {
         const emo = (m[2] || "neutral").trim().toLowerCase();
-        curSc.shots.push({ speaker: m[1].trim(), mood: MOODS.includes(emo) ? emo : "happy", emotion: EMOTIONS.includes(emo) ? emo : "neutral", text: m[3].trim() });
+        curSc.shots.push({
+          speaker: m[1].trim(),
+          mood: MOODS.includes(emo) ? emo : "happy",
+          emotion: EMOTIONS.includes(emo) ? emo : "neutral",
+          text: m[3].trim(),
+        });
       } else {
         curSc.shots.push({ speaker: "narrator", text: row });
       }
     });
-    jsonObj.scenes = jsonObj.scenes.filter((s) => s.shots.length > 0);
+    obj.scenes = obj.scenes.filter((s) => s.shots.length > 0);
     pushUndo();
-    importStoryJSON(jsonObj, appendMode, false);
+    importDataObj(obj, appendMode);
     $("inpScriptPaste").value = "";
-    toast(appendMode ? "Next Part added!" : "Script loaded with 2.5D Anime Characters!", "ok");
+    toast(appendMode ? "Next Part automatically jure dewa hoyeche!" : "Full Episode Script loaded!", "ok");
   }
 
   function buildTimeline() {
     const shots = [];
     const sceneSpans = [];
     const vSpeed = Number(project.audio.videoSpeed || 1.0);
-    let cursor = 0;
-    let sideToggle = 0;
+    let cursor = 0, sideToggle = 0;
 
     project.scenes.forEach((sc) => {
       const scStart = cursor;
       sc.lines.forEach((ln) => {
         const char = project.characters.find((c) => c.id === ln.characterId);
         const vBuf = voiceBuffers.get(ln.id);
-        const wordCount = Math.max(1, (ln.text || "").trim().split(/\s+/).length);
-        const rawDur = vBuf ? Math.max(1.1, vBuf.duration + 0.30) : Math.max(2.0, wordCount * 0.42 + 0.35);
-        const dur = rawDur / vSpeed;
+        const wc = Math.max(1, (ln.text || "").trim().split(/\s+/).length);
+        const dur = (vBuf ? Math.max(1.1, vBuf.duration + 0.28) : Math.max(2.0, wc * 0.42 + 0.32)) / vSpeed;
         const camSide = char ? (sideToggle++ % 2 === 0 ? "left" : "right") : "center";
-        const rawWords = voiceWordsMap.get(ln.id);
-        const scaledWords = rawWords ? rawWords.map((w) => ({ word: w.word, start: w.start / vSpeed, end: w.end / vSpeed })) : null;
+        const rawW = voiceWordsMap.get(ln.id);
+        const scaledW = rawW ? rawW.map((w) => ({ word: w.word, start: w.start / vSpeed, end: w.end / vSpeed })) : null;
 
         shots.push({
           id: ln.id, sceneId: sc.id, sceneTitle: sc.title, sceneStyle: sc.style || project.style,
@@ -474,11 +382,9 @@
           speakerName: char ? char.name : "Narrator", text: ln.text,
           mood: ln.mood || "happy", emotion: ln.emotion || "neutral",
           sfx: ln.sfx || "none", transition: ln.transition || "dissolve",
-          camera: ln.camera || "medium", cameraMotion: ln.cameraMotion || "orbit_25d",
-          voiceFilter: ln.voiceFilter || "normal",
-          actors: ln.actors, props: ln.props || [],
+          camera: ln.camera || "medium", voiceFilter: ln.voiceFilter || "normal",
           cameraSide: camSide, start: cursor, duration: dur, end: cursor + dur,
-          words: scaledWords, isEndCard: false,
+          words: scaledW, isEndCard: false,
         });
         cursor += dur;
       });
@@ -486,11 +392,8 @@
     });
 
     if (project.endCard && project.endCard.trim() && shots.length) {
-      shots.push({
-        id: "end_card", sceneId: "end", sceneTitle: "End Card", text: project.endCard.trim(),
-        start: cursor, duration: 2.5 / vSpeed, end: cursor + 2.5 / vSpeed, isEndCard: true,
-      });
-      cursor += 2.5 / vSpeed;
+      shots.push({ id: "end_card", sceneId: "end", sceneTitle: "End Card", text: project.endCard.trim(), start: cursor, duration: 2.8 / vSpeed, end: cursor + 2.8 / vSpeed, isEndCard: true });
+      cursor += 2.8 / vSpeed;
     }
     return { shots, sceneSpans, totalDuration: Math.max(1, cursor) };
   }
@@ -500,9 +403,9 @@
     const char = project.characters.find((c) => c.id === shot.characterId);
     const voiceId = char ? char.voiceId : "";
     const gender = char ? char.gender : "narrator";
-    const pitch = (char ? Number(char.pitch || 0) : -2) + Number(project.audio.voicePitch || 0);
-    const rate = (char ? Number(char.rate || 0) : -2) + Number(project.audio.voiceSpeed || 0);
-    const cacheKey = `v2|${project.language}|${voiceId}|${gender}|${shot.emotion}|${pitch}|${rate}|${shot.text.trim()}`;
+    const pitch = (char ? Number(char.pitch || 0) : -6) + Number(project.audio.voicePitch || 0);
+    const rate = (char ? Number(char.rate || 0) : -3) + Number(project.audio.voiceSpeed || 0);
+    const cacheKey = `v3|${project.language}|${voiceId}|${gender}|${shot.emotion}|${pitch}|${rate}|${shot.text.trim()}`;
 
     if (!force) {
       const cached = await idbGet("audioCache", cacheKey);
@@ -533,12 +436,15 @@
   async function preloadAllVoices(onStep, force = false) {
     const tl = buildTimeline();
     const speakShots = tl.shots.filter((s) => !s.isEndCard && s.text.trim());
-    if (!speakShots.length) throw new Error("Kono shot nei! Step 2-e JSON ba Script paste koro.");
+    if (!speakShots.length) throw new Error("Kono line nei! Step 2-e script paste koro.");
     let done = 0, lastEngine = "";
     $("voiceStatusPill").textContent = `Voices: 0/${speakShots.length}`;
-    for (const sh of speakShots) {
-      lastEngine = await synthesizeLine(sh, force);
-      done++;
+    // Batch concurrency = 3 for faster 5-10 min episode preloading
+    for (let i = 0; i < speakShots.length; i += 3) {
+      const batch = speakShots.slice(i, i + 3);
+      const results = await Promise.all(batch.map((sh) => synthesizeLine(sh, force)));
+      lastEngine = results[results.length - 1] || lastEngine;
+      done += batch.length;
       $("voiceStatusPill").textContent = `Voices: ${done}/${speakShots.length} (${lastEngine})`;
       if (onStep) onStep(done, speakShots.length, lastEngine);
     }
@@ -573,9 +479,9 @@
   }
 
   function syncAllInputs() {
-    $("projectSubtitle").textContent = `${project.title || "New Story"} • ${project.format}`;
-    $("pickShort").classList.toggle("active", project.format === "9:16");
+    $("projectSubtitle").textContent = `${project.title || "Long Episode"} • ${project.format}`;
     $("pickLong").classList.toggle("active", project.format === "16:9");
+    $("pickShort").classList.toggle("active", project.format === "9:16");
     $("selLanguage").value = project.language || "hinglish";
     $("selStyle").value = project.style || "thriller";
     $("inpTitle").value = project.title || "";
@@ -588,26 +494,28 @@
     $("rngVoicePitch").value = project.audio.voicePitch ?? 0;
     $("lblVoicePitch").textContent = `${project.audio.voicePitch ?? 0} Hz`;
     $("selMusicMood").value = project.audio.musicMood || "suspense";
-    $("rngMusicVol").value = project.audio.musicVol ?? 32;
-    $("lblMusicVol").textContent = `${project.audio.musicVol ?? 32}%`;
-    $("rngSfxVol").value = project.audio.sfxVol ?? 85;
-    $("lblSfxVol").textContent = `${project.audio.sfxVol ?? 85}%`;
-    $("rngAmbVol").value = project.audio.ambienceVol ?? 100;
-    $("lblAmbVol").textContent = `${project.audio.ambienceVol ?? 100}%`;
-    $("rngReverb").value = project.audio.reverb ?? 15;
-    $("lblReverb").textContent = `${project.audio.reverb ?? 15}%`;
+    $("rngMusicVol").value = project.audio.musicVol ?? 26;
+    $("lblMusicVol").textContent = `${project.audio.musicVol ?? 26}%`;
+    $("rngSfxVol").value = project.audio.sfxVol ?? 90;
+    $("lblSfxVol").textContent = `${project.audio.sfxVol ?? 90}%`;
+    $("rngAmbVol").value = project.audio.ambienceVol ?? 80;
+    $("lblAmbVol").textContent = `${project.audio.ambienceVol ?? 80}%`;
+    $("rngReverb").value = project.audio.reverb ?? 0;
+    $("lblReverb").textContent = `${project.audio.reverb ?? 0}%`;
     $("selSubStyle").value = project.visuals.subStyle || "karaoke";
     $("rngCapSize").value = project.visuals.captionSize ?? 100;
     $("lblCapSize").textContent = `${project.visuals.captionSize ?? 100}%`;
-    $("rngCapY").value = project.visuals.captionY ?? 78;
-    $("lblCapY").textContent = `${project.visuals.captionY ?? 78}%`;
-    $("rngChroma").value = project.visuals.chromaThreshold ?? 235;
-    $("lblChroma").textContent = project.visuals.chromaThreshold ?? 235;
-    $("rngFeather").value = project.visuals.chromaFeather ?? 22;
-    $("lblFeather").textContent = project.visuals.chromaFeather ?? 22;
+    $("rngCapY").value = project.visuals.captionY ?? 84;
+    $("lblCapY").textContent = `${project.visuals.captionY ?? 84}%`;
+    $("selKeyMode").value = project.visuals.keyMode || "white";
+    $("rngChroma").value = project.visuals.chromaThreshold ?? 234;
+    $("lblChroma").textContent = project.visuals.chromaThreshold ?? 234;
+    $("rngFeather").value = project.visuals.chromaFeather ?? 24;
+    $("lblFeather").textContent = project.visuals.chromaFeather ?? 24;
     $("inpBrandPrimary").value = project.brand.primary || "#ff4d79";
     $("inpBrandAccent").value = project.brand.accent || "#ffe066";
     $("inpWatermark").value = project.brand.watermark || "";
+    $("chkTwoChar").checked = project.visuals.twoCharStage !== false;
     $("chkLetterbox").checked = !!project.visuals.letterbox;
     $("chkGrain").checked = !!project.visuals.grain;
     $("chkBeatCut").checked = !!project.visuals.beatCut;
@@ -632,48 +540,73 @@
 
   function renderCharactersUI() {
     const wrap = $("charactersList");
-    wrap.innerHTML = project.characters.length ? "" : `<p class="hint">JSON ba Script paste korle full-body anime characters ekhane chole ashbe.</p>`;
+    wrap.innerHTML = project.characters.length ? "" : `<p class="hint">Script paste korle characters automatic ekhane chole ashbe.</p>`;
     project.characters.forEach((ch) => {
       const div = document.createElement("div");
       div.className = "subcard";
+      const presetBtns = Object.entries(VOICE_PRESETS).map(([k, p]) =>
+        `<button class="btn btn-sm ${ch.preset === k ? "btn-accent" : "btn-ghost"} preset-btn" data-pk="${k}">${p.label}</button>`
+      ).join("");
+
       div.innerHTML = `
         <div class="grid-3">
           <label class="field"><span>Name</span><input type="text" data-k="name" value="${ch.name}" /></label>
-          <label class="field"><span>Gender</span>
-            <select data-k="gender">
-              <option value="female" ${ch.gender === "female" ? "selected" : ""}>Female</option>
-              <option value="male" ${ch.gender === "male" ? "selected" : ""}>Male</option>
-            </select>
-          </label>
-          <label class="field"><span>Voice</span><select data-k="voiceId">${buildVoiceOptionsHTML(ch.voiceId)}</select></label>
-        </div>
-        <div class="grid-3 mt-xs">
-          <label class="field"><span>Hair Style</span>
-            <select data-k="hairStyle">${HAIR_STYLES.map((h) => `<option value="${h}" ${(ch.hairStyle || "spiky") === h ? "selected" : ""}>${h}</option>`).join("")}</select>
-          </label>
-          <label class="field"><span>Outfit</span>
-            <select data-k="outfit">${OUTFITS.map((o) => `<option value="${o}" ${(ch.outfit || "jacket") === o ? "selected" : ""}>${o}</option>`).join("")}</select>
-          </label>
-          <label class="field"><span>Accessory</span>
-            <select data-k="accessory">${ACCESSORIES.map((a) => `<option value="${a}" ${(ch.accessory || "none") === a ? "selected" : ""}>${a}</option>`).join("")}</select>
+          <label class="field"><span>Voice Model</span><select data-k="voiceId">${buildVoiceOptionsHTML(ch.voiceId)}</select></label>
+          <label class="field"><span>Pitch (${ch.pitch || 0} Hz) / Speed (${ch.rate || 0}%)</span>
+            <div class="row-gap">
+              <input type="range" min="-24" max="28" data-k="pitch" value="${ch.pitch || 0}" title="Pitch Hz" />
+              <input type="range" min="-25" max="25" data-k="rate" value="${ch.rate || 0}" title="Speed %" />
+            </div>
           </label>
         </div>
-        <div class="row-gap wrap mt-xs" style="justify-content:space-between;">
-          <div class="row-gap">
-            <label class="field"><span>Hair</span><input type="color" data-k="hairColor" value="${ch.hairColor || "#1c1f33"}" style="width:44px;height:32px;" /></label>
-            <label class="field"><span>Outfit</span><input type="color" data-k="outfitColor" value="${ch.outfitColor || "#ff4d79"}" style="width:44px;height:32px;" /></label>
-            <label class="field"><span>Eyes</span><input type="color" data-k="eyeColor" value="${ch.eyeColor || "#4f8cff"}" style="width:44px;height:32px;" /></label>
-          </div>
+        <div class="row-gap wrap mt-xs">${presetBtns}</div>
+        <div class="row-gap wrap mt-xs" style="justify-content:flex-end;">
+          <button class="btn btn-sm btn-outline btn-prev-v">▶ Test ${ch.name} Voice</button>
           <button class="btn btn-sm btn-danger btn-del-char">Delete</button>
         </div>
       `;
+
+      div.querySelectorAll(".preset-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          pushUndo();
+          const pr = VOICE_PRESETS[b.dataset.pk];
+          ch.preset = b.dataset.pk;
+          ch.gender = pr.gender;
+          ch.voiceId = pr.voiceId;
+          ch.pitch = pr.pitch;
+          ch.rate = pr.rate;
+          voiceBuffers.clear();
+          scheduleAutosave();
+          renderCharactersUI();
+          toast(`${ch.name} → ${pr.label} set!`, "ok");
+        });
+      });
+
       div.querySelectorAll("[data-k]").forEach((inp) => {
         inp.addEventListener("change", () => {
           pushUndo();
           ch[inp.dataset.k] = inp.type === "range" ? Number(inp.value) : inp.value;
-          scheduleAutosave(); renderScenesUI(); updateCanvasSizeAndFrame();
+          voiceBuffers.clear();
+          scheduleAutosave();
+          renderCharactersUI();
+          renderScenesUI();
         });
       });
+
+      div.querySelector(".btn-prev-v").addEventListener("click", async () => {
+        toast(`Testing ${ch.name}...`);
+        try {
+          const fake = { id: "t_" + ch.id, characterId: ch.id, text: `Namaste, main ${ch.name} bol raha hoon.`, emotion: "neutral", isEndCard: false };
+          const eng = await synthesizeLine(fake, true);
+          const buf = voiceBuffers.get(fake.id);
+          if (buf) {
+            const ctx = window.NexoraAudio.ensureLiveCtx();
+            const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start();
+            toast(`Played via ${eng} (${ch.pitch}Hz)`, "ok");
+          }
+        } catch (err) { toast(err.message, "err"); }
+      });
+
       div.querySelector(".btn-del-char").addEventListener("click", () => {
         pushUndo(); project.characters = project.characters.filter((c) => c.id !== ch.id); scheduleAutosave(); renderAll();
       });
@@ -701,7 +634,7 @@
             </select>
           </div>
           <div class="row-gap">
-            <button class="btn btn-sm btn-accent btn-add-line">+ Shot</button>
+            <button class="btn btn-sm btn-accent btn-add-line">+ Line</button>
             <button class="btn btn-sm btn-danger btn-del-sc">✕</button>
           </div>
         </div>
@@ -712,7 +645,7 @@
       box.querySelector(".sc-weather").addEventListener("change", (e) => { sc.weather = e.target.value; scheduleAutosave(); });
       box.querySelector(".btn-add-line").addEventListener("click", () => {
         pushUndo();
-        sc.lines.push({ id: uid(), characterId: project.characters[0]?.id || "", text: "", mood: "happy", emotion: "neutral", sfx: "none", transition: "dissolve", camera: "medium", cameraMotion: "orbit_25d", voiceFilter: "normal", props: [] });
+        sc.lines.push({ id: uid(), characterId: project.characters[0]?.id || "", text: "", mood: "happy", emotion: "neutral", sfx: "none", transition: "dissolve", camera: "medium", voiceFilter: "normal" });
         scheduleAutosave(); renderScenesUI();
       });
       box.querySelector(".btn-del-sc").addEventListener("click", () => {
@@ -722,8 +655,6 @@
 
       const lc = box.querySelector(".lines-container");
       sc.lines.forEach((ln, lIdx) => {
-        const actorInfo = ln.actors && ln.actors.length ? `<span class="badge">${ln.actors.length} Actors</span>` : "";
-        const propInfo = ln.props && ln.props.length ? `<span class="badge">${ln.props.length} Props</span>` : "";
         const card = document.createElement("div");
         card.className = "line-card";
         card.innerHTML = `
@@ -737,21 +668,20 @@
                 ${MOODS.map((m) => `<option value="${m}" ${ln.mood === m ? "selected" : ""}>Mood: ${m}</option>`).join("")}
               </select>
               <select class="ln-emo" style="background:#131724; color:#fff; border:1px solid #29324b; padding:5px; border-radius:7px;">
-                ${EMOTIONS.map((e) => `<option value="${e}" ${ln.emotion === e ? "selected" : ""}>Voice: ${e}</option>`).join("")}
+                ${EMOTIONS.map((e) => `<option value="${e}" ${ln.emotion === e ? "selected" : ""}>Tone: ${e}</option>`).join("")}
               </select>
               <select class="ln-cam" style="background:#131724; color:#ffe066; border:1px solid #29324b; padding:5px; border-radius:7px;">
                 ${CAMERAS.map((c) => `<option value="${c}" ${(ln.camera || "medium") === c ? "selected" : ""}>Cam: ${c}</option>`).join("")}
               </select>
-              <select class="ln-cmot" style="background:#131724; color:#00e5ff; border:1px solid #29324b; padding:5px; border-radius:7px;">
-                ${CAM_MOTIONS.map((m) => `<option value="${m}" ${(ln.cameraMotion || "orbit_25d") === m ? "selected" : ""}>Move: ${m}</option>`).join("")}
-              </select>
               <select class="ln-vfilt" style="background:#131724; color:#7ef7c5; border:1px solid #29324b; padding:5px; border-radius:7px;">
-                ${VOICE_FILTERS.map((f) => `<option value="${f}" ${(ln.voiceFilter || "normal") === f ? "selected" : ""}>Filter: ${f}</option>`).join("")}
+                ${VOICE_FILTERS.map((f) => `<option value="${f}" ${(ln.voiceFilter || "normal") === f ? "selected" : ""}>FX: ${f}</option>`).join("")}
               </select>
               <select class="ln-sfx" style="background:#131724; color:#fff; border:1px solid #29324b; padding:5px; border-radius:7px;">
                 ${SFX_LIST.map((x) => `<option value="${x}" ${ln.sfx === x ? "selected" : ""}>SFX: ${x}</option>`).join("")}
               </select>
-              ${actorInfo} ${propInfo}
+              <select class="ln-tr" style="background:#131724; color:#fff; border:1px solid #29324b; padding:5px; border-radius:7px;">
+                ${TRANSITIONS.map((tr) => `<option value="${tr}" ${ln.transition === tr ? "selected" : ""}>Cut: ${tr}</option>`).join("")}
+              </select>
             </div>
             <div class="row-gap">
               <button class="icon-btn btn-up">↑</button>
@@ -765,9 +695,9 @@
         card.querySelector(".ln-mood").addEventListener("change", (e) => { ln.mood = e.target.value; scheduleAutosave(); });
         card.querySelector(".ln-emo").addEventListener("change", (e) => { ln.emotion = e.target.value; scheduleAutosave(); });
         card.querySelector(".ln-cam").addEventListener("change", (e) => { ln.camera = e.target.value; scheduleAutosave(); });
-        card.querySelector(".ln-cmot").addEventListener("change", (e) => { ln.cameraMotion = e.target.value; scheduleAutosave(); });
         card.querySelector(".ln-vfilt").addEventListener("change", (e) => { ln.voiceFilter = e.target.value; scheduleAutosave(); });
         card.querySelector(".ln-sfx").addEventListener("change", (e) => { ln.sfx = e.target.value; scheduleAutosave(); });
+        card.querySelector(".ln-tr").addEventListener("change", (e) => { ln.transition = e.target.value; scheduleAutosave(); });
         card.querySelector(".ln-text").addEventListener("input", (e) => { ln.text = e.target.value; voiceBuffers.delete(ln.id); scheduleAutosave(); });
         card.querySelector(".btn-up").addEventListener("click", () => { if (lIdx > 0) { [sc.lines[lIdx - 1], sc.lines[lIdx]] = [sc.lines[lIdx], sc.lines[lIdx - 1]]; scheduleAutosave(); renderScenesUI(); } });
         card.querySelector(".btn-dn").addEventListener("click", () => { if (lIdx < sc.lines.length - 1) { [sc.lines[lIdx + 1], sc.lines[lIdx]] = [sc.lines[lIdx], sc.lines[lIdx + 1]]; scheduleAutosave(); renderScenesUI(); } });
@@ -776,74 +706,88 @@
       });
       wrap.appendChild(box);
     });
-    $("lblLineSummary").textContent = `${totalLines} shots`;
+    const estMin = (buildTimeline().totalDuration / 60).toFixed(1);
+    $("lblLineSummary").textContent = `${totalLines} lines (~${estMin} min)`;
   }
 
   function renderImageSlotsUI() {
+    const cWrap = $("charImageSlots");
+    cWrap.innerHTML = project.characters.length ? "" : `<p class="hint">Step 2-e script paste korle character cutout slots ekhane dekhabe.</p>`;
+    const slots = [...MOODS, "eyes_closed", "mouth_open"];
+
+    project.characters.forEach((ch) => {
+      const box = document.createElement("div");
+      box.className = "subcard";
+      box.innerHTML = `<strong>${ch.name}</strong> <span class="hint">(Upload plain white-BG anime portrait — Smart Flood-Fill keeps white clothes solid!)</span><div class="slot-grid"></div>`;
+      const grid = box.querySelector(".slot-grid");
+      slots.forEach((sl) => {
+        const key = `char_${ch.id}_${sl}`;
+        const existing = assetsMap.get(key);
+        const card = document.createElement("div");
+        card.className = "slot-card";
+        card.innerHTML = `
+          <div class="slot-title">${sl.replace("_", " ")}</div>
+          <div class="slot-thumb">${existing ? `<img src="${existing.src}" />` : "No Image"}</div>
+          <div class="row-gap">
+            <label class="btn btn-sm btn-accent" style="flex:1; text-align:center;">Upload<input type="file" accept="image/*" hidden /></label>
+            <button class="btn btn-sm btn-outline btn-copy-p">Prompt</button>
+          </div>
+          ${existing ? `<button class="btn btn-sm btn-ghost btn-clear-img">Remove</button>` : ""}
+        `;
+        card.querySelector("input[type=file]").addEventListener("change", async (e) => {
+          if (!e.target.files[0]) return;
+          await saveUploadedImage(key, e.target.files[0]);
+          toast(`Saved ${ch.name} (${sl})`, "ok");
+          renderImageSlotsUI();
+        });
+        card.querySelector(".btn-copy-p").addEventListener("click", () => {
+          navigator.clipboard.writeText(`high-detail modern anime character portrait of ${ch.name}, ${ch.gender}, ${sl.replace("_", " ")} expression, Makoto Shinkai cel-shaded style, waist-up framing, isolated on solid pure white background (#FFFFFF), clean sharp outlines, no text, no shadows on background`);
+          toast("Character Prompt copied!", "ok");
+        });
+        const clr = card.querySelector(".btn-clear-img");
+        if (clr) clr.addEventListener("click", async () => { await idbDelete("images", key); assetsMap.delete(key); renderImageSlotsUI(); });
+        grid.appendChild(card);
+      });
+      cWrap.appendChild(box);
+    });
+
     const bWrap = $("sceneBgSlots");
     bWrap.innerHTML = `<div class="slot-grid"></div>`;
     const bGrid = bWrap.querySelector(".slot-grid");
     project.scenes.forEach((sc) => {
       const key = `bg_${sc.id}`;
       const existing = assetsMap.get(key);
-      const promptTxt = sc.bgPrompt || `cinematic anime background art of ${sc.title}, ${sc.style || project.style} lighting, Makoto Shinkai aesthetic, atmospheric depth, no people, no characters, no text, ${project.format}`;
+      const bgPrompt = sc.bgPrompt || `cinematic anime background art of ${sc.title}, ${sc.style || project.style} atmosphere, Makoto Shinkai detailed lighting, 16:9 widescreen, no characters, no people, no text`;
       const card = document.createElement("div");
       card.className = "slot-card";
       card.innerHTML = `
         <div class="slot-title">${sc.title}</div>
-        <div class="slot-thumb">${existing ? `<img src="${existing.src}" />` : "Procedural Anime BG"}</div>
+        <div class="slot-thumb">${existing ? `<img src="${existing.src}" />` : "Procedural BG"}</div>
         <div class="row-gap">
           <label class="btn btn-sm btn-accent" style="flex:1; text-align:center;">Upload BG<input type="file" accept="image/*" hidden /></label>
-          <button class="btn btn-sm btn-outline btn-copy-p">Copy Prompt</button>
+          <button class="btn btn-sm btn-outline btn-copy-p">Prompt</button>
         </div>
         ${existing ? `<button class="btn btn-sm btn-ghost btn-clear-img">Remove</button>` : ""}
       `;
       card.querySelector("input[type=file]").addEventListener("change", async (e) => {
         if (!e.target.files[0]) return;
         await saveUploadedImage(key, e.target.files[0]);
-        toast(`Background saved for ${sc.title}`, "ok");
+        toast(`Saved BG for ${sc.title}`, "ok");
         renderImageSlotsUI();
       });
       card.querySelector(".btn-copy-p").addEventListener("click", () => {
-        navigator.clipboard.writeText(promptTxt);
-        toast("Background Prompt copied! Paste in any AI Image Generator.", "ok");
+        navigator.clipboard.writeText(bgPrompt);
+        toast("Background Prompt copied!", "ok");
       });
       const clr = card.querySelector(".btn-clear-img");
       if (clr) clr.addEventListener("click", async () => { await idbDelete("images", key); assetsMap.delete(key); renderImageSlotsUI(); });
       bGrid.appendChild(card);
     });
-
-    const cWrap = $("charImageSlots");
-    cWrap.innerHTML = project.characters.length
-      ? `<p class="hint">Built-in Full-Body 2.5D Anime Rig automatic cholche. Sudhu custom photo use korte chaile niche upload koro.</p>`
-      : "";
-    project.characters.forEach((ch) => {
-      const key = `char_${ch.id}_happy`;
-      const existing = assetsMap.get(key);
-      const row = document.createElement("div");
-      row.className = "subcard row-gap";
-      row.style.justifyContent = "space-between";
-      row.innerHTML = `
-        <div><strong>${ch.name}</strong> <span class="hint">(${existing ? "Custom Photo Active" : "Built-in Full-Body 2.5D Rig Active"})</span></div>
-        <div class="row-gap">
-          <label class="btn btn-sm btn-outline">Optional Photo<input type="file" accept="image/*" hidden /></label>
-          ${existing ? `<button class="btn btn-sm btn-danger btn-clr">Use 2.5D Rig</button>` : ""}
-        </div>
-      `;
-      row.querySelector("input[type=file]").addEventListener("change", async (e) => {
-        if (!e.target.files[0]) return;
-        await saveUploadedImage(key, e.target.files[0]);
-        renderImageSlotsUI();
-      });
-      const clr = row.querySelector(".btn-clr");
-      if (clr) clr.addEventListener("click", async () => { await idbDelete("images", key); assetsMap.delete(key); renderImageSlotsUI(); });
-      cWrap.appendChild(row);
-    });
   }
 
   function renderTimelineStrip() {
     const tl = buildTimeline();
-    $("lblShotCount").textContent = `${tl.shots.length} shots • ${Math.round(tl.totalDuration)}s`;
+    $("lblShotCount").textContent = `${tl.shots.length} shots • ${formatMMSS(tl.totalDuration)}`;
     $("rngTimeline").max = tl.totalDuration.toFixed(2);
     const strip = $("timelineStrip");
     strip.innerHTML = "";
@@ -885,7 +829,8 @@
     if (missing) {
       $("previewOverlayStatus").textContent = "Generating voices...";
       $("previewOverlayStatus").classList.remove("hidden");
-      try { await preloadAllVoices(); } catch (err) { toast(err.message, "err"); }
+      try { await preloadAllVoices((d, tot) => { $("previewOverlayStatus").textContent = `Voices ${d}/${tot}...`; }); }
+      catch (err) { toast(err.message, "err"); }
       $("previewOverlayStatus").classList.add("hidden");
     }
     const freshTl = buildTimeline();
@@ -910,11 +855,11 @@
     $("selThumbRatio").value = project.format;
     $("selThumbChar").innerHTML = project.characters.map((c) => `<option value="${c.id}">${c.name}</option>`).join("") || `<option value="">Default</option>`;
     $("inpThumbTitle").value = (project.hookText || project.title || "ANIME STORY").trim().split(/\s+/).slice(0, 5).join(" ").toUpperCase();
-    $("inpThumbSub").value = `${(project.episode || "PART 1").toUpperCase()} • ANIME STORY`;
+    $("inpThumbSub").value = `${(project.episode || "EPISODE 1").toUpperCase()} • ANIME STORY`;
     const cleanTitle = project.title || "Emotional Anime Story";
-    $("outMetaTitle").value = `${cleanTitle} | ${project.hookText || "Must Watch"} ${project.format === "9:16" ? "#shorts" : "| Full Anime Story"}`;
-    $("outMetaDesc").value = `${project.hookText || cleanTitle}\n\n${project.endCard || "Part 2 ke liye Follow karo!"}\n\nCreated with Nexora 2.5D Anime Studio.`;
-    $("outMetaTags").value = `#anime #hinglishstory #animestory #${project.style}story ${project.format === "9:16" ? "#shorts #reels" : "#youtubeanime"} #nexorastudio`;
+    $("outMetaTitle").value = `${cleanTitle} | ${project.hookText || "Full Hinglish Anime Story"} ${project.format === "9:16" ? "#shorts" : "| Full Episode"}`;
+    $("outMetaDesc").value = `${project.hookText || cleanTitle}\n\nWatch till the end! ${project.endCard || ""}\n\nCreated with Nexora Cinema Pro.`;
+    $("outMetaTags").value = `#anime #hinglishstory #animestory #${project.style}story ${project.format === "9:16" ? "#shorts #reels" : "#hindianime #youtubeanime #fullepisode"}`;
     if (afterRender) {
       $("publishStatusBadge").textContent = "✅ 100% Render Complete — Ready to Upload!";
       $("publishStatusBadge").style.background = "rgba(46, 229, 157, 0.22)";
@@ -944,11 +889,9 @@
   }
 
   function bindEvents() {
-    document.querySelectorAll(".step-tab, .btn-next").forEach((b) => {
-      b.addEventListener("click", () => goToStep(b.dataset.step || b.dataset.goto));
-    });
+    document.querySelectorAll(".step-tab, .btn-next").forEach((b) => b.addEventListener("click", () => goToStep(b.dataset.step || b.dataset.goto)));
 
-    [$("pickShort"), $("pickLong")].forEach((btn) => {
+    [$("pickLong"), $("pickShort")].forEach((btn) => {
       btn.addEventListener("click", () => {
         project.format = btn.dataset.fmt;
         project.visuals.captionY = project.format === "16:9" ? 84 : 78;
@@ -961,7 +904,7 @@
       project = createBlankProject(project.format);
       voiceBuffers.clear(); voiceEnvelopes.clear(); voiceWordsMap.clear();
       scheduleAutosave(); renderAll(); goToStep("script");
-      toast("Fresh blank project ready!", "ok");
+      toast("Fresh blank 16:9 project ready!", "ok");
     });
 
     $("btnLoadFullScript").addEventListener("click", () => parseAndApplyInput($("inpScriptPaste").value, false));
@@ -969,87 +912,80 @@
     $("btnClearScenes").addEventListener("click", () => {
       pushUndo();
       project.scenes = [{ id: uid(), title: "Scene 1", bgPrompt: "", ambience: "none", weather: "none", style: project.style, lines: [] }];
-      voiceBuffers.clear(); scheduleAutosave(); renderAll(); toast("All scenes cleared.");
+      voiceBuffers.clear(); scheduleAutosave(); renderAll(); toast("All lines cleared.");
     });
 
-    // MASTER JSON PROMPT GENERATOR FOR ANY AI
-    $("btnCopyMasterJsonPrompt").addEventListener("click", () => {
-      const prompt = `Output ONLY valid JSON (no explanation) for "Nexora 2.5D Anime Studio" in Hinglish (Hindi in Roman English letters).
-Write a dramatic, cinematic anime story based on my idea below. Use multi-character staging, props, 2.5D camera motion, and voice filters.
+    // MASTER 5-10 MINUTE LONG EPISODE PROMPT
+    $("btnCopyLongPrompt").addEventListener("click", () => {
+      const prompt = `Output ONLY valid JSON (no extra text) for "Nexora Cinema Pro" — a full 5 to 8 minute cinematic Hinglish (Hindi written in Roman English) anime episode.
+Write a gripping, emotional, fast-paced story with 5 to 7 distinct scenes and 55 to 75 punchy dialogue/narration lines (each line 5–7 seconds spoken so total runtime is ~5–8 minutes).
 
 Allowed values:
 - format: "${project.format}"
-- style: "romantic" | "sad" | "thriller" | "comedy" | "flashback"
-- music: "romantic" | "sad" | "suspense" | "happy" | "none"
-- hairStyle: "spiky" | "long" | "bob" | "ponytail" | "messy" | "slick"
-- outfit: "jacket" | "hoodie" | "school" | "suit" | "kurta" | "saree" | "casual"
-- accessory: "none" | "glasses" | "scarf" | "headband" | "aura"
+- style: "thriller" | "romantic" | "sad" | "comedy" | "flashback"
+- music: "suspense" | "cinematic" | "romantic" | "sad" | "happy"
+- preset (voice variety): "deep_male" | "adult_male" | "young_boy" | "child" | "sweet_fem" | "adult_fem" | "narrator" | "villain"
 - mood: "happy" | "shy" | "sad" | "angry" | "surprised" | "love"
 - emotion: "neutral" | "tender" | "whisper" | "crying" | "angry" | "laughing" | "surprised"
-- action: "idle" | "talk" | "walk" | "run" | "point" | "cry" | "angry" | "shy" | "shock" | "fight" | "sit" | "phone" | "hug"
 - camera: "wide" | "medium" | "closeup" | "extreme" | "dutch"
-- cameraMotion: "orbit_25d" | "dolly_in" | "zoom_in" | "zoom_out" | "pan_left" | "pan_right" | "shake" | "static"
-- voiceFilter: "normal" | "cave" | "phone" | "thought"
-- sfx: "none" | "heartbeat" | "impact" | "whoosh" | "door" | "footsteps" | "phone" | "chime" | "thunder" | "riser"
-- prop type: "car" | "lamp" | "campfire" | "sword" | "umbrella" | "chair" | "table" | "tree" | "moon" | "ghost" | "door" | "phone" | "letter" | "bag"
+- voiceFilter: "normal" | "phone" | "thought" | "cave" (use "normal" for 95% of lines so audio stays studio-clean)
+- sfx: "none" | "impact" | "dramatic_hit" | "whoosh" | "heartbeat" | "thunder" | "riser" | "sword_slash" | "door" | "footsteps" | "phone" | "chime" | "notification"
+- weather: "none" | "rain" | "petals" | "snow" | "fireflies" | "fog"
+- ambience: "none" | "rain" | "waves" | "wind" | "crickets"
 
-JSON Structure:
+JSON Schema:
 {
-  "title": "Short Catchy Title",
+  "title": "Catchy Episode Title",
   "format": "${project.format}",
   "language": "${project.language}",
   "style": "thriller",
   "music": "suspense",
-  "hook": "5-8 word curiosity hook",
-  "endCard": "Cliffhanger Part 2 CTA",
+  "hook": "6-9 word high-curiosity hook for first 3 seconds",
+  "endCard": "Dramatic cliffhanger CTA for next episode",
   "characters": [
-    { "id": "arjun", "name": "Arjun", "gender": "male", "hairStyle": "spiky", "outfit": "jacket", "hairColor": "#141824", "outfitColor": "#e63946", "eyeColor": "#00d4ff", "accessory": "scarf" }
+    { "id": "arjun", "name": "Arjun", "preset": "deep_male" },
+    { "id": "riya", "name": "Riya", "preset": "sweet_fem" },
+    { "id": "chotu", "name": "Aarav", "preset": "child" }
   ],
   "scenes": [
     {
       "id": "sc1",
-      "title": "Scene Location",
-      "bgPrompt": "Detailed Makoto Shinkai anime background prompt with no characters",
+      "title": "Scene Location Name",
+      "bgPrompt": "Detailed Makoto Shinkai anime background prompt, 16:9 widescreen, no characters, no text",
       "ambience": "wind",
-      "weather": "rain",
+      "weather": "fog",
       "style": "thriller",
       "shots": [
         {
-          "speaker": "arjun",
-          "text": "Short punchy Hinglish dialogue (5-7s)",
-          "emotion": "whisper",
-          "voiceFilter": "cave",
-          "sfx": "heartbeat",
-          "camera": "closeup",
-          "cameraMotion": "dolly_in",
-          "transition": "fade",
-          "actors": [
-            { "id": "arjun", "x": 0.38, "toX": 0.44, "z": 1.05, "facing": "right", "mood": "angry", "action": "point" }
-          ],
-          "props": [
-            { "type": "lamp", "x": 0.72, "y": 0.88, "z": 0.92, "scale": 1.0, "glow": true }
-          ]
+          "speaker": "narrator",
+          "text": "Punchy Hinglish line here...",
+          "mood": "surprised",
+          "emotion": "neutral",
+          "camera": "wide",
+          "voiceFilter": "normal",
+          "sfx": "thunder",
+          "transition": "fade"
         }
       ]
     }
   ]
 }
 
-MY STORY IDEA: [Write your idea here]`;
+MY 5-10 MINUTE STORY IDEA: [Write your story idea here]`;
       navigator.clipboard.writeText(prompt);
-      toast("Master JSON Prompt copied! Jekono AI-te paste kore JSON banau.", "ok");
+      toast("5–10 Min Master AI Prompt copied! Paste in any AI, then paste full JSON here.", "ok");
     });
 
     document.querySelectorAll(".tpl-btn").forEach((b) => {
       b.addEventListener("click", () => {
         pushUndo(); project = makeTemplate(b.dataset.tpl, project.format);
         voiceBuffers.clear(); scheduleAutosave(); renderAll();
-        toast(`Loaded 2.5D ${b.dataset.tpl} demo!`, "ok");
+        toast(`Loaded ${b.dataset.tpl} template!`, "ok");
       });
     });
 
     $("btnAddChar").addEventListener("click", () => {
-      project.characters.push({ id: uid(), name: `Hero ${project.characters.length + 1}`, gender: "male", voiceId: "", pitch: 0, rate: 0, hairStyle: "spiky", outfit: "jacket", accessory: "none", hairColor: "#1c1f33", outfitColor: "#7c5cff", eyeColor: "#00d4ff", skinColor: "#fde0cf" });
+      project.characters.push({ id: uid(), name: `Char ${project.characters.length + 1}`, preset: "adult_male", gender: "male", voiceId: "en-IN-PrabhatNeural", pitch: -2, rate: 0 });
       scheduleAutosave(); renderAll();
     });
     $("btnAddScene").addEventListener("click", () => {
@@ -1061,9 +997,9 @@ MY STORY IDEA: [Write your idea here]`;
       const tl = buildTimeline();
       const hw = (project.hookText || "").trim().split(/\s+/).filter(Boolean).length;
       const items = [
-        hw >= 3 && hw <= 10 ? `<div class="doctor-item doctor-ok">• Hook (${hw} words) sharp & fast for first 3 seconds.</div>` : `<div class="doctor-item doctor-warn">• Keep hook 4–10 words (currently ${hw}).</div>`,
-        `<div class="doctor-item doctor-ok">• Runtime: ~${Math.round(tl.totalDuration)}s across ${tl.shots.length} animated 2.5D shots.</div>`,
-        project.endCard ? `<div class="doctor-item doctor-ok">• Cliffhanger / Part 2 End Card ready.</div>` : `<div class="doctor-item doctor-err">• Add an End Card for Part 2 retention.</div>`,
+        hw >= 3 && hw <= 10 ? `<div class="doctor-item doctor-ok">• Hook (${hw} words) sharp for first 3 seconds.</div>` : `<div class="doctor-item doctor-warn">• Trim hook to 4–10 words (currently ${hw}).</div>`,
+        `<div class="doctor-item doctor-ok">• Estimated runtime: ${formatMMSS(tl.totalDuration)} across ${tl.shots.length} shots.</div>`,
+        project.endCard ? `<div class="doctor-item doctor-ok">• End Card / Cliffhanger ready.</div>` : `<div class="doctor-item doctor-err">• Add an End Card for next episode retention.</div>`,
       ];
       $("hookDoctorBox").innerHTML = `<strong>🩺 Hook Doctor</strong>` + items.join("");
       $("hookDoctorBox").classList.remove("hidden");
@@ -1074,10 +1010,7 @@ MY STORY IDEA: [Write your idea here]`;
       box.innerHTML = "Testing server voice engines...";
       box.classList.remove("hidden");
       try {
-        const data = await (await apiFetch("/api/tts/test", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ language: project.language }),
-        }, 2)).json();
+        const data = await (await apiFetch("/api/tts/test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ language: project.language }) }, 2)).json();
         box.innerHTML = `<strong>🔊 Active Voice Engine: ${data.active_engine || "None"}</strong>` +
           (data.report || []).map((r) => `<div class="doctor-item ${r.ok ? "doctor-ok" : "doctor-warn"}">• <b>${r.engine}</b>: ${r.ok ? `OK (${r.ms}ms)` : r.error}</div>`).join("");
         if (data.sample_audio_base64) {
@@ -1085,15 +1018,13 @@ MY STORY IDEA: [Write your idea here]`;
           const ctx = window.NexoraAudio.ensureLiveCtx();
           const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start();
         }
-      } catch (err) {
-        box.innerHTML = `<div class="doctor-err">Voice test failed: ${err.message}</div>`;
-      }
+      } catch (err) { box.innerHTML = `<div class="doctor-err">Voice test failed: ${err.message}</div>`; }
     });
 
     const bind = (id, fn) => $(id).addEventListener("input", () => { fn($(id)); scheduleAutosave(); });
     bind("selLanguage", (el) => { project.language = el.value; voiceBuffers.clear(); });
     bind("selStyle", (el) => { project.style = el.value; updateCanvasSizeAndFrame(); });
-    bind("inpTitle", (el) => { project.title = el.value; $("projectSubtitle").textContent = `${project.title || "New Story"} • ${project.format}`; });
+    bind("inpTitle", (el) => { project.title = el.value; $("projectSubtitle").textContent = `${project.title || "Long Episode"} • ${project.format}`; });
     bind("inpHookText", (el) => { project.hookText = el.value; });
     bind("inpEndCard", (el) => { project.endCard = el.value; });
     bind("rngVideoSpeed", (el) => { project.audio.videoSpeed = Number(el.value); $("lblVideoSpeed").textContent = `${Number(el.value).toFixed(2)}x`; renderTimelineStrip(); updateCanvasSizeAndFrame(); });
@@ -1107,11 +1038,13 @@ MY STORY IDEA: [Write your idea here]`;
     bind("selSubStyle", (el) => { project.visuals.subStyle = el.value; updateCanvasSizeAndFrame(); });
     bind("rngCapSize", (el) => { project.visuals.captionSize = Number(el.value); $("lblCapSize").textContent = `${el.value}%`; updateCanvasSizeAndFrame(); });
     bind("rngCapY", (el) => { project.visuals.captionY = Number(el.value); $("lblCapY").textContent = `${el.value}%`; updateCanvasSizeAndFrame(); });
+    bind("selKeyMode", (el) => { project.visuals.keyMode = el.value; window.NexoraRender.clearChromaCache(); updateCanvasSizeAndFrame(); });
     bind("rngChroma", (el) => { project.visuals.chromaThreshold = Number(el.value); $("lblChroma").textContent = el.value; window.NexoraRender.clearChromaCache(); });
     bind("rngFeather", (el) => { project.visuals.chromaFeather = Number(el.value); $("lblFeather").textContent = el.value; window.NexoraRender.clearChromaCache(); });
     bind("inpBrandPrimary", (el) => { project.brand.primary = el.value; updateCanvasSizeAndFrame(); });
     bind("inpBrandAccent", (el) => { project.brand.accent = el.value; updateCanvasSizeAndFrame(); });
     bind("inpWatermark", (el) => { project.brand.watermark = el.value; updateCanvasSizeAndFrame(); });
+    $("chkTwoChar").addEventListener("change", (e) => { project.visuals.twoCharStage = e.target.checked; scheduleAutosave(); updateCanvasSizeAndFrame(); });
     $("chkLetterbox").addEventListener("change", (e) => { project.visuals.letterbox = e.target.checked; scheduleAutosave(); updateCanvasSizeAndFrame(); });
     $("chkGrain").addEventListener("change", (e) => { project.visuals.grain = e.target.checked; scheduleAutosave(); updateCanvasSizeAndFrame(); });
     $("chkBeatCut").addEventListener("change", (e) => { project.visuals.beatCut = e.target.checked; scheduleAutosave(); });
@@ -1126,7 +1059,7 @@ MY STORY IDEA: [Write your idea here]`;
     $("btnPlayPause").addEventListener("click", () => isPlaying ? stopPreview() : startPreview());
     $("btnStop").addEventListener("click", () => { stopPreview(); currentTimeSec = 0; updateCanvasSizeAndFrame(); });
     $("rngTimeline").addEventListener("input", (e) => { stopPreview(); currentTimeSec = Number(e.target.value); updateCanvasSizeAndFrame(); });
-    $("btnPreloadVoices").addEventListener("click", () => preloadAllVoices(null, true).then((eng) => toast(`Voices updated (${eng})!`, "ok")).catch((err) => toast(err.message, "err")));
+    $("btnPreloadVoices").addEventListener("click", () => preloadAllVoices(null, true).then((eng) => toast(`All voices ready (${eng})!`, "ok")).catch((err) => toast(err.message, "err")));
 
     $("exportEngineBadge").textContent = window.NexoraExport.supportsWebCodecs() ? "WebCodecs Fast MP4 Ready" : "MediaRecorder Fallback";
 
@@ -1148,7 +1081,7 @@ MY STORY IDEA: [Write your idea here]`;
 
       try {
         setProg("Synthesizing voices...", 2, "Please wait");
-        await preloadAllVoices((d, tot) => setProg(`Voice ${d}/${tot}...`, Math.round((d / tot) * 10), "Fetching TTS"));
+        await preloadAllVoices((d, tot) => setProg(`Voice ${d}/${tot}...`, Math.round((d / tot) * 12), "Fetching TTS"));
         const tl = buildTimeline();
         const opts = { width: w, height: h, fps: 30, timeline: tl, project, assets: assetsMap, voiceBuffers, voiceEnvelopes, customMusicBuffer, onProgress: setProg };
         const result = (mode === "webcodecs" && window.NexoraExport.supportsWebCodecs())
@@ -1157,12 +1090,12 @@ MY STORY IDEA: [Write your idea here]`;
 
         lastExportBlob = result.blob;
         const url = URL.createObjectURL(result.blob);
-        const fname = `${(project.title || "nexora-25d").replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.${result.ext}`;
+        const fname = `${(project.title || "nexora-episode").replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.${result.ext}`;
         $("exportResultBox").innerHTML = `<a class="btn btn-accent btn-lg" href="${url}" download="${fname}">⬇ Download ${fname} (${(result.blob.size / 1048576).toFixed(2)} MB)</a>`;
         if (result.ext === "webm") $("btnServerConvert").classList.remove("hidden");
         populatePublishKit(true);
         $("publishKitCard").scrollIntoView({ behavior: "smooth" });
-        toast("100% Render Complete! Thumbnail & Tags niche ready ache.", "ok");
+        toast("100% Render Complete! Thumbnail, Title & Tags niche ready ache.", "ok");
       } catch (err) {
         toast(`Render failed: ${err.message}`, "err");
         $("exportPhaseText").textContent = `Error: ${err.message}`;
@@ -1179,7 +1112,7 @@ MY STORY IDEA: [Write your idea here]`;
       try {
         const res = await apiFetch("/api/convert", { method: "POST", body: fd }, 1);
         if (!res.ok) throw new Error("Server convert failed");
-        const a = document.createElement("a"); a.href = URL.createObjectURL(await res.blob()); a.download = "nexora-story.mp4"; a.click();
+        const a = document.createElement("a"); a.href = URL.createObjectURL(await res.blob()); a.download = "nexora-episode.mp4"; a.click();
       } catch (err) { toast(err.message, "err"); }
     });
 
@@ -1214,7 +1147,7 @@ MY STORY IDEA: [Write your idea here]`;
     });
 
     $("btnNewProject").addEventListener("click", () => {
-      project = createBlankProject("9:16"); voiceBuffers.clear(); scheduleAutosave(); renderAll();
+      project = createBlankProject("16:9"); voiceBuffers.clear(); scheduleAutosave(); renderAll();
       $("projectsModal").classList.add("hidden"); goToStep("format");
     });
     $("btnExportJson").addEventListener("click", () => {
@@ -1224,7 +1157,7 @@ MY STORY IDEA: [Write your idea here]`;
     });
     $("inpImportJson").addEventListener("change", async (e) => {
       const f = e.target.files[0]; if (!f) return;
-      try { importStoryJSON(JSON.parse(await f.text()), false, false); $("projectsModal").classList.add("hidden"); toast("JSON Imported!", "ok"); }
+      try { importDataObj(JSON.parse(await f.text()), false); $("projectsModal").classList.add("hidden"); toast("JSON Imported!", "ok"); }
       catch (_) { toast("Invalid JSON file.", "err"); }
     });
     document.querySelectorAll(".modal-close").forEach((b) => b.addEventListener("click", () => $(b.dataset.close).classList.add("hidden")));
@@ -1239,10 +1172,10 @@ MY STORY IDEA: [Write your idea here]`;
     if (saved.length) {
       saved.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
       project = saved[0];
-      project.audio = { musicMood: "suspense", musicVol: 32, sfxVol: 85, ambienceVol: 100, reverb: 15, videoSpeed: 1.0, voiceSpeed: 0, voicePitch: 0, ...(project.audio || {}) };
-      project.visuals = { subStyle: "karaoke", captionSize: 100, captionY: 78, chromaThreshold: 235, chromaFeather: 22, letterbox: true, grain: true, beatCut: false, ...(project.visuals || {}) };
+      project.audio = { musicMood: "suspense", musicVol: 26, sfxVol: 90, ambienceVol: 80, reverb: 0, videoSpeed: 1.0, voiceSpeed: 0, voicePitch: 0, ...(project.audio || {}) };
+      project.visuals = { subStyle: "karaoke", captionSize: 100, captionY: 84, keyMode: "white", chromaThreshold: 234, chromaFeather: 24, twoCharStage: true, letterbox: true, grain: true, beatCut: false, ...(project.visuals || {}) };
     } else {
-      project = makeTemplate("thriller", "9:16");
+      project = makeTemplate("thriller", "16:9");
       await idbPut("projects", project);
     }
     bindEvents();
