@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b0d14" />
-  <title>Nexora Anime Story Studio — 2.5D Rig & JSON Engine</title>
+  <title>Nexora Anime Story Studio — Cutout Cinema Pro</title>
   <link rel="stylesheet" href="/static/styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js" defer></script>
 </head>
@@ -16,8 +16,8 @@
     <div class="brand-wrap">
       <span class="brand-dot"></span>
       <div>
-        <h1 class="brand-title">Nexora 2.5D Studio</h1>
-        <div id="projectSubtitle" class="brand-sub">New Story • 9:16</div>
+        <h1 class="brand-title">Nexora Cinema Pro</h1>
+        <div id="projectSubtitle" class="brand-sub">Long Episode • 16:9</div>
       </div>
     </div>
     <div class="topbar-actions">
@@ -29,32 +29,32 @@
 
   <nav class="stepper" role="tablist">
     <button class="step-tab active" data-step="format"><span>1</span>Format</button>
-    <button class="step-tab" data-step="script"><span>2</span>JSON / Script</button>
-    <button class="step-tab" data-step="images"><span>3</span>Backgrounds</button>
+    <button class="step-tab" data-step="script"><span>2</span>Script</button>
+    <button class="step-tab" data-step="images"><span>3</span>Cutouts</button>
     <button class="step-tab" data-step="review"><span>4</span>Review</button>
     <button class="step-tab" data-step="render"><span>5</span>Render</button>
   </nav>
 
   <main class="main-wrap">
-    <!-- STEP 1: FORMAT -->
+    <!-- STEP 1: FORMAT (16:9 DEFAULT) -->
     <section id="step-format" class="step-panel active">
       <div class="card">
         <div class="card-head">
           <h2>Step 1: Video Format Select Koro</h2>
           <button id="btnVoiceTest" class="btn btn-sm btn-outline">🔊 Voice Test</button>
         </div>
-        <p class="hint">Full-Body 2D/2.5D Anime Characters + Props + Camera Motion built-in! Shudhu format select kore JSON ba Script dao.</p>
+        <p class="hint">Default <b>16:9 Long Episode (5–10 min)</b> set kora ache — chaile 9:16 Short-o select korte paro.</p>
 
         <div class="format-picker mt-sm">
-          <button id="pickShort" class="format-card active" data-fmt="9:16">
+          <button id="pickLong" class="format-card active" data-fmt="16:9">
+            <div class="fmt-icon fmt-169">16:9</div>
+            <strong>Long Video (YouTube 5–10 Min — Default)</strong>
+            <span>Widescreen • Two-Character Stage • Full Episode</span>
+          </button>
+          <button id="pickShort" class="format-card" data-fmt="9:16">
             <div class="fmt-icon fmt-916">9:16</div>
             <strong>Short Video (Reels / Shorts)</strong>
-            <span>Vertical • 2.5D Camera • Karaoke Captions</span>
-          </button>
-          <button id="pickLong" class="format-card" data-fmt="16:9">
-            <div class="fmt-icon fmt-169">16:9</div>
-            <strong>Long Video (YouTube Widescreen)</strong>
-            <span>Horizontal • Multi-Character Stage • Full Episode</span>
+            <span>Vertical • Shot/Reverse-Shot • Karaoke</span>
           </button>
         </div>
 
@@ -69,11 +69,11 @@
             </select>
           </label>
           <label class="field">
-            <span>Anime Visual Style</span>
+            <span>Visual Color Grade</span>
             <select id="selStyle">
+              <option value="thriller">Neon Midnight Thriller</option>
               <option value="romantic">Warm Romantic Anime</option>
               <option value="sad">Cold Rainy Melancholy</option>
-              <option value="thriller">Neon Midnight Thriller</option>
               <option value="comedy">Bright Sunset Slice-of-Life</option>
               <option value="flashback">Sepia Flashback</option>
             </select>
@@ -84,54 +84,54 @@
 
         <div class="step-footer mt-sm">
           <button id="btnStartFresh" class="btn btn-outline">🆕 Blank Fresh Project</button>
-          <button class="btn btn-accent btn-lg btn-next" data-goto="script">Next: JSON / Script Dao →</button>
+          <button class="btn btn-accent btn-lg btn-next" data-goto="script">Next: Long Script / JSON Dao →</button>
         </div>
       </div>
     </section>
 
-    <!-- STEP 2: JSON / SCRIPT -->
+    <!-- STEP 2: LONG SCRIPT / JSON + 1-CLICK VOICE VARIETY -->
     <section id="step-script" class="step-panel">
       <div class="card">
         <div class="card-head">
-          <h2>Step 2: Direct JSON Code ba Script Paste Koro</h2>
+          <h2>Step 2: 5–10 Min Full Script / JSON Dao (Ekbar-e ba Part-by-Part)</h2>
           <div class="row-gap">
-            <button id="btnCopyMasterJsonPrompt" class="btn btn-sm btn-accent">🤖 Copy Master JSON Prompt</button>
+            <button id="btnCopyLongPrompt" class="btn btn-sm btn-accent">🤖 Copy 5–10 Min AI Prompt</button>
             <button id="btnHookDoctor" class="btn btn-sm btn-outline">🩺 Hook Doctor</button>
           </div>
         </div>
         <p class="hint">
-          <b>Master JSON Prompt</b> copy kore jekono AI-te tomar story idea dao — AI jeta JSON debe seta ekhane paste korlei title, full-body characters, props (bostu), 2.5D camera, ar animation sob automatic ready hoye jabe!
-          Part-by-part JSON dile <b>"+ Join JSON Part"</b> tap korle automatic jure jabe.
+          <b>Copy 5–10 Min AI Prompt</b> tap kore jekono AI theke puro 5–10 minute-er story ekbar-ei baniye ekhane paste koro.
+          Full JSON ba normal dialogue script — dutoi ekbar-e support korbe! Chaile part-by-part-o <b>"+ Join Next Part"</b> diye jurte paro.
         </p>
 
         <div class="grid-3 mt-sm">
           <label class="field">
-            <span>Story Title</span>
-            <input id="inpTitle" type="text" placeholder="Auto-filled from JSON or type here" />
+            <span>Episode / Video Title</span>
+            <input id="inpTitle" type="text" placeholder="Auto-detected from script or type here" />
           </label>
           <label class="field">
-            <span>First 3s Hook Text</span>
-            <input id="inpHookText" type="text" placeholder="e.g., Hum 7 nahi... 8 log the!" />
+            <span>First 3s Hook Banner</span>
+            <input id="inpHookText" type="text" placeholder="e.g., Us raat gufa mein 8wa insaan kaun tha?" />
           </label>
           <label class="field">
-            <span>End Card / Part 2 Text</span>
-            <input id="inpEndCard" type="text" placeholder="e.g., Part 2 ke liye Follow karo! 🔥" />
+            <span>End Card / Cliffhanger</span>
+            <input id="inpEndCard" type="text" placeholder="e.g., Next Episode ke liye Subscribe karo! 🔥" />
           </label>
         </div>
 
         <div class="mt-sm">
           <label class="field">
-            <span>Paste JSON Story Code (Full or Part) OR Normal Script</span>
-            <textarea id="inpScriptPaste" rows="7" placeholder='Paste JSON here like { "title": "...", "characters": [...], "scenes": [...] }&#10;OR paste normal lines like:&#10;Meera (sad): Kya tum sach mein ja rahe ho?'></textarea>
+            <span>Paste Full 5–10 Min Script OR JSON (Unlimited Lines & Scenes)</span>
+            <textarea id="inpScriptPaste" rows="7" placeholder="Paste full JSON OR Hinglish script like:&#10;Title: Gufa Ka Raaz&#10;Hook: Hum 7 nahi... 8 log the!&#10;Scene: Dark Cave Entrance&#10;Narrator: Raat ke 2 baje the...&#10;Arjun (angry): Riya ruko! Peeche dekho!&#10;Riya (sad): Arjun, mujhe bahut darr lag raha hai..."></textarea>
           </label>
           <div class="row-gap wrap mt-xs">
-            <button id="btnLoadFullScript" class="btn btn-accent">🚀 Build New Video (Clear Old)</button>
-            <button id="btnJoinPart" class="btn btn-outline">➕ Join Next Part (JSON / Script)</button>
+            <button id="btnLoadFullScript" class="btn btn-accent">🚀 Load Full Episode (Clear Old)</button>
+            <button id="btnJoinPart" class="btn btn-outline">➕ Join as Next Part</button>
           </div>
           <div class="row-gap wrap mt-xs">
-            <span class="hint">2.5D Demo Templates:</span>
+            <span class="hint">Quick Templates:</span>
             <button class="btn btn-sm btn-ghost tpl-btn" data-tpl="thriller">🔦 Cave Thriller</button>
-            <button class="btn btn-sm btn-ghost tpl-btn" data-tpl="love">❤️ Romantic Rain</button>
+            <button class="btn btn-sm btn-ghost tpl-btn" data-tpl="love">❤️ Romantic</button>
             <button class="btn btn-sm btn-ghost tpl-btn" data-tpl="sad">🌧️ Heartbreak</button>
             <button class="btn btn-sm btn-ghost tpl-btn" data-tpl="comedy">😂 Comedy</button>
           </div>
@@ -140,17 +140,19 @@
         <div id="hookDoctorBox" class="doctor-box hidden"></div>
       </div>
 
+      <!-- 1-CLICK VOICE VARIETY -->
       <div class="card">
         <div class="card-head">
-          <h2>Full-Body Anime Characters (Customize Rig & Voice)</h2>
+          <h2>Characters & 1-Click Voice Presets (Deep Male, Female, Child, Adult, Villain)</h2>
           <button id="btnAddChar" class="btn btn-sm btn-outline">+ Add Character</button>
         </div>
-        <div id="charactersList" class="stack"></div>
+        <p class="hint">Protita character-er jonno 1 click-ei voice preset choose koro, tarpor preview sune dekho.</p>
+        <div id="charactersList" class="stack mt-xs"></div>
       </div>
 
       <div class="card">
         <div class="card-head">
-          <h2>Scenes & 2.5D Shots (<span id="lblLineSummary">0 shots</span>)</h2>
+          <h2>Scenes & Dialogue Shots (<span id="lblLineSummary">0 lines</span>)</h2>
           <div class="row-gap">
             <button id="btnAddScene" class="btn btn-sm btn-outline">+ Add Scene</button>
             <button id="btnClearScenes" class="btn btn-sm btn-danger">Clear All</button>
@@ -159,41 +161,52 @@
         <div id="scenesList" class="stack"></div>
         <div class="step-footer mt-sm">
           <button class="btn btn-ghost btn-next" data-goto="format">← Format</button>
-          <button class="btn btn-accent btn-lg btn-next" data-goto="images">Next: Background Images →</button>
+          <button class="btn btn-accent btn-lg btn-next" data-goto="images">Next: Cutout Images & Backgrounds →</button>
         </div>
       </div>
     </section>
 
-    <!-- STEP 3: BACKGROUNDS (Character photos optional) -->
+    <!-- STEP 3: CUTOUT IMAGES & BACKGROUNDS -->
     <section id="step-images" class="step-panel">
       <div class="card">
         <div class="card-head">
-          <h2>Step 3: Scene Background Images (Prompt Copy & Upload)</h2>
-          <span class="badge">2.5D Parallax Ready</span>
+          <h2>Step 3: Smart Chroma-Key & Cutout Settings</h2>
+          <span class="badge">Flood-Fill • White Shirt Safe</span>
         </div>
         <p class="hint">
-          Protita scene-er jonno ready-made AI Background Prompt ache. Prompt copy kore background image baniye upload koro — tomar full-body anime characters automatic tar samne 2.5D animation korbe!
+          Smart Flood-Fill shudhu baire-r background kete debe — character-er sada jama ba chokh ar kokhono transparent hobe na!
+          Plain white background, green screen, ba transparent PNG — shob support kore.
         </p>
-        <div id="sceneBgSlots" class="stack mt-sm"></div>
+        <div class="grid-3 mt-xs">
+          <label class="field">
+            <span>Cutout Mode</span>
+            <select id="selKeyMode">
+              <option value="white">Smart White-BG Remove (Default)</option>
+              <option value="green">Green Screen Chroma-Key</option>
+              <option value="none">Already Transparent PNG (No Key)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Key Sensitivity (<span id="lblChroma">234</span>)</span>
+            <input id="rngChroma" type="range" min="175" max="252" value="234" />
+          </label>
+          <label class="field">
+            <span>Edge Smooth / Feather (<span id="lblFeather">24</span>)</span>
+            <input id="rngFeather" type="range" min="5" max="55" value="24" />
+          </label>
+        </div>
       </div>
 
       <div class="card">
-        <div class="card-head">
-          <h2>Optional: Custom Character Photo Override (Dorkar nei — Built-in Rig auto cholbe)</h2>
-        </div>
-        <div class="grid-2 mt-xs">
-          <label class="field">
-            <span>White Chroma-Key Threshold (<span id="lblChroma">235</span>)</span>
-            <input id="rngChroma" type="range" min="180" max="252" value="235" />
-          </label>
-          <label class="field">
-            <span>Edge Feathering (<span id="lblFeather">22</span>)</span>
-            <input id="rngFeather" type="range" min="5" max="50" value="22" />
-          </label>
-        </div>
-        <div id="charImageSlots" class="stack mt-xs"></div>
+        <div class="card-head"><h2>Character Mood Cutouts (Copy Prompt & Upload)</h2></div>
+        <div id="charImageSlots" class="stack"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Scene Backgrounds (16:9 Anime Art)</h2></div>
+        <div id="sceneBgSlots" class="stack"></div>
         <div class="step-footer mt-sm">
-          <button class="btn btn-ghost btn-next" data-goto="script">← JSON / Script</button>
+          <button class="btn btn-ghost btn-next" data-goto="script">← Script</button>
           <button class="btn btn-accent btn-lg btn-next" data-goto="review">Next: Review & Full Edit →</button>
         </div>
       </div>
@@ -204,7 +217,7 @@
       <div class="preview-layout">
         <div class="card stage-card">
           <div class="stage-wrap">
-            <canvas id="previewCanvas" width="720" height="1280"></canvas>
+            <canvas id="previewCanvas" width="1280" height="720"></canvas>
             <div id="previewOverlayStatus" class="stage-status hidden"></div>
           </div>
           <div class="transport">
@@ -214,51 +227,52 @@
             <span id="lblTime" class="time-readout">00:00 / 00:00</span>
           </div>
           <div class="row-gap wrap mt-xs">
-            <button id="btnPreloadVoices" class="btn btn-sm btn-outline">⚡ Generate / Refresh Voices</button>
+            <button id="btnPreloadVoices" class="btn btn-sm btn-outline">⚡ Generate / Refresh All Voices</button>
             <span id="voiceStatusPill" class="pill">Voices: Ready</span>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-head"><h2>Full Controls (Speed, Pitch, SFX, Captions)</h2></div>
+          <div class="card-head"><h2>Studio Sound, Speed & Caption Controls</h2></div>
           <div class="grid-2">
             <label class="field">
               <span>Video Speed (<span id="lblVideoSpeed">1.00x</span>)</span>
               <input id="rngVideoSpeed" type="range" min="0.7" max="1.5" step="0.05" value="1.0" />
             </label>
             <label class="field">
-              <span>Voice Speed (<span id="lblVoiceSpeed">0%</span>)</span>
+              <span>Global Voice Speed (<span id="lblVoiceSpeed">0%</span>)</span>
               <input id="rngVoiceSpeed" type="range" min="-30" max="30" step="2" value="0" />
             </label>
             <label class="field">
-              <span>Voice Pitch (<span id="lblVoicePitch">0 Hz</span>)</span>
-              <input id="rngVoicePitch" type="range" min="-12" max="12" step="1" value="0" />
+              <span>Global Voice Pitch (<span id="lblVoicePitch">0 Hz</span>)</span>
+              <input id="rngVoicePitch" type="range" min="-15" max="15" step="1" value="0" />
             </label>
             <label class="field">
-              <span>Music Mood</span>
+              <span>Background Music</span>
               <select id="selMusicMood">
-                <option value="romantic">Romantic Anime Piano</option>
-                <option value="sad">Sad Melancholy Strings</option>
                 <option value="suspense">Suspense Thriller Pulse</option>
-                <option value="happy">Happy Bright Plucks</option>
+                <option value="cinematic">Cinematic Epic Anime</option>
+                <option value="romantic">Warm Romantic Piano</option>
+                <option value="sad">Sad Melancholy Strings</option>
+                <option value="happy">Happy Slice-of-Life</option>
                 <option value="none">No Music</option>
               </select>
             </label>
             <label class="field">
-              <span>Music Volume (<span id="lblMusicVol">32%</span>)</span>
-              <input id="rngMusicVol" type="range" min="0" max="100" value="32" />
+              <span>Music Volume (<span id="lblMusicVol">26%</span>)</span>
+              <input id="rngMusicVol" type="range" min="0" max="100" value="26" />
             </label>
             <label class="field">
-              <span>SFX Volume (<span id="lblSfxVol">85%</span>)</span>
-              <input id="rngSfxVol" type="range" min="0" max="150" value="85" />
+              <span>SFX Volume (<span id="lblSfxVol">90%</span>)</span>
+              <input id="rngSfxVol" type="range" min="0" max="150" value="90" />
             </label>
             <label class="field">
-              <span>Ambience Volume (<span id="lblAmbVol">100%</span>)</span>
-              <input id="rngAmbVol" type="range" min="0" max="150" value="100" />
+              <span>Ambience Volume (<span id="lblAmbVol">80%</span>)</span>
+              <input id="rngAmbVol" type="range" min="0" max="150" value="80" />
             </label>
             <label class="field">
-              <span>Room Reverb (<span id="lblReverb">15%</span>)</span>
-              <input id="rngReverb" type="range" min="0" max="60" value="15" />
+              <span>Room Echo / Reverb (<span id="lblReverb">0%</span> — 0% Clean Studio)</span>
+              <input id="rngReverb" type="range" min="0" max="50" value="0" />
             </label>
           </div>
 
@@ -268,8 +282,8 @@
             <label class="field">
               <span>Caption Style</span>
               <select id="selSubStyle">
-                <option value="karaoke">Shorts Karaoke (Word Pop)</option>
-                <option value="cinematic">Cinematic Anime Box</option>
+                <option value="karaoke">Karaoke Pop (Word Highlight)</option>
+                <option value="cinematic">Cinematic Anime Subtitle Box</option>
                 <option value="neon">Neon Glow Box</option>
                 <option value="none">Hide Captions</option>
               </select>
@@ -279,8 +293,8 @@
               <input id="rngCapSize" type="range" min="65" max="145" value="100" />
             </label>
             <label class="field">
-              <span>Caption Position (<span id="lblCapY">78%</span>)</span>
-              <input id="rngCapY" type="range" min="55" max="90" value="78" />
+              <span>Caption Position (<span id="lblCapY">84%</span>)</span>
+              <input id="rngCapY" type="range" min="55" max="92" value="84" />
             </label>
             <label class="field">
               <span>Watermark</span>
@@ -310,8 +324,9 @@
           </div>
 
           <div class="checkbox-row mt-sm">
-            <label><input type="checkbox" id="chkLetterbox" checked /> Letterbox</label>
-            <label><input type="checkbox" id="chkGrain" checked /> Vignette & Glow</label>
+            <label><input type="checkbox" id="chkTwoChar" checked /> 2-Character Stage (Speaker + Listener)</label>
+            <label><input type="checkbox" id="chkLetterbox" checked /> Cinema Letterbox</label>
+            <label><input type="checkbox" id="chkGrain" checked /> Vignette & Rim Glow</label>
             <label><input type="checkbox" id="chkBeatCut" /> Beat Pulse</label>
           </div>
         </div>
@@ -319,12 +334,12 @@
 
       <div class="card">
         <div class="card-head">
-          <h2>Shot Timeline</h2>
+          <h2>Episode Timeline (Tap any shot to jump)</h2>
           <span id="lblShotCount" class="badge">0 shots</span>
         </div>
         <div id="timelineStrip" class="timeline-strip"></div>
         <div class="step-footer mt-sm">
-          <button class="btn btn-ghost btn-next" data-goto="images">← Backgrounds</button>
+          <button class="btn btn-ghost btn-next" data-goto="images">← Cutouts</button>
           <button class="btn btn-accent btn-lg btn-next" data-goto="render">✅ Confirm & Go to Render →</button>
         </div>
       </div>
@@ -334,17 +349,18 @@
     <section id="step-render" class="step-panel">
       <div class="card">
         <div class="card-head">
-          <h2>Step 5: Render Video (MP4)</h2>
+          <h2>Step 5: Render Episode (MP4)</h2>
           <span id="exportEngineBadge" class="badge">Checking WebCodecs...</span>
         </div>
-        <div class="grid-2">
+        <p class="hint">5–10 minute video-r jonno <b>1280 × 720 (Fast HD)</b> select korle Android phone-e fast ar memory-safe render hobe.</p>
+        <div class="grid-2 mt-xs">
           <label class="field">
             <span>Export Resolution (30 FPS)</span>
             <select id="selExportPreset">
-              <option value="720x1280">720 × 1280 (Shorts Fast HD)</option>
-              <option value="1080x1920">1080 × 1920 (Shorts Full HD)</option>
-              <option value="1280x720">1280 × 720 (YouTube Fast HD)</option>
-              <option value="1920x1080">1920 × 1080 (YouTube Full HD)</option>
+              <option value="1280x720">1280 × 720 (16:9 YouTube Fast HD — Best for 5–10 min)</option>
+              <option value="1920x1080">1920 × 1080 (16:9 YouTube Full HD)</option>
+              <option value="720x1280">720 × 1280 (9:16 Shorts Fast HD)</option>
+              <option value="1080x1920">1080 × 1920 (9:16 Shorts Full HD)</option>
             </select>
           </label>
           <label class="field">
@@ -384,8 +400,8 @@
               <label class="field">
                 <span>Thumbnail Layout</span>
                 <select id="selThumbLayout">
+                  <option value="split">Split Drama (Face Left, Bold Text Right)</option>
                   <option value="closeup">Close-Up Face + Bold Bottom Text</option>
-                  <option value="split">Split Drama (Face Left, Text Right)</option>
                   <option value="poster">Cinematic Poster (Top Text)</option>
                 </select>
               </label>
@@ -398,7 +414,7 @@
               </label>
             </div>
             <label class="field mt-xs">
-              <span>Short Punchy Headline</span>
+              <span>Short Punchy Headline (2–5 words)</span>
               <input id="inpThumbTitle" type="text" />
             </label>
             <label class="field mt-xs">
@@ -435,7 +451,7 @@
 
         <div class="grid-2">
           <label class="field">
-            <span>Viral Title</span>
+            <span>YouTube / Reels Title</span>
             <div class="row-gap">
               <input id="outMetaTitle" type="text" />
               <button class="btn btn-sm btn-outline copy-btn" data-copy="outMetaTitle">Copy</button>
@@ -479,7 +495,6 @@
   </div>
 
   <script src="/static/audio.js"></script>
-  <script src="/static/rig.js"></script>
   <script src="/static/render.js"></script>
   <script src="/static/export.js"></script>
   <script src="/static/app.js"></script>
