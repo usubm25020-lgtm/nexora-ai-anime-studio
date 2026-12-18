@@ -27,7 +27,11 @@ window.NexoraRender = (() => {
     return hex;
   }
 
-  function getRimColor(style) {
+  function getRimColor(style, mood) {
+    if (mood === "angry") return "rgba(255, 50, 75, 0.90)";
+    if (mood === "sad") return "rgba(80, 165, 255, 0.85)";
+    if (mood === "love" || mood === "shy") return "rgba(255, 110, 175, 0.85)";
+    if (mood === "surprised") return "rgba(255, 224, 90, 0.88)";
     const map = {
       romantic: "rgba(255, 148, 120, 0.78)",
       sad: "rgba(105, 180, 255, 0.75)",
@@ -156,31 +160,6 @@ window.NexoraRender = (() => {
     ctx.restore();
   }
 
-  function drawCleanSilhouetteFallback(ctx, char, x, bottomY, h, rimCol) {
-    ctx.save();
-    ctx.translate(x, bottomY);
-    const sc = h / 720;
-    ctx.scale(sc, sc);
-    ctx.fillStyle = "rgba(18, 22, 36, 0.85)";
-    ctx.strokeStyle = rimCol;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(0, -340, 56, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(-125, 0); ctx.quadraticCurveTo(-115, -240, -45, -270);
-    ctx.lineTo(45, -270); ctx.quadraticCurveTo(115, -240, 125, 0); ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "700 20px system-ui, sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(char.name.toUpperCase(), 0, -140);
-    ctx.fillStyle = "rgba(255,255,255,0.65)";
-    ctx.font = "500 14px system-ui, sans-serif";
-    ctx.fillText("(Upload Cutout in Step 3)", 0, -114);
-    ctx.restore();
-  }
-
   function drawMangaSpeedLines(ctx, w, h, t) {
     ctx.save();
     ctx.translate(w / 2, h / 2);
@@ -194,6 +173,70 @@ window.NexoraRender = (() => {
       ctx.moveTo(Math.cos(ang) * inner, Math.sin(ang) * inner);
       ctx.lineTo(Math.cos(ang) * maxR, Math.sin(ang) * maxR);
       ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // AUTO MOOD VFX ICONS (Draws near character head for 1-image expressiveness)
+  function drawMoodReactionVfx(ctx, x, headY, scale, mood, t, localT) {
+    ctx.save();
+    ctx.translate(x, headY);
+    const pop = easeOutCubic(Math.min(1, localT / 0.22));
+    ctx.scale(scale * pop, scale * pop);
+
+    if (mood === "angry") {
+      // Anime anger vein symbol (💢)
+      const pulse = 1 + Math.sin(t * 14) * 0.12;
+      ctx.save();
+      ctx.translate(78, -28);
+      ctx.scale(pulse, pulse);
+      ctx.strokeStyle = "#ff2e55";
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
+      ctx.shadowColor = "#ff2e55";
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.moveTo(-12, -12); ctx.quadraticCurveTo(-2, -2, -12, 8);
+      ctx.moveTo(12, -12); ctx.quadraticCurveTo(2, -2, 12, 8);
+      ctx.moveTo(-8, -16); ctx.quadraticCurveTo(0, -4, 8, -16);
+      ctx.moveTo(-8, 12); ctx.quadraticCurveTo(0, 0, 8, 12);
+      ctx.stroke();
+      ctx.restore();
+    } else if (mood === "surprised") {
+      // Shock exclamation mark (!)
+      const bounce = Math.sin(t * 18) * 4;
+      ctx.fillStyle = "#ffe066";
+      ctx.strokeStyle = "#0b0d14";
+      ctx.lineWidth = 5;
+      ctx.font = "900 54px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.shadowColor = "#ffe066";
+      ctx.shadowBlur = 14;
+      ctx.strokeText("!", 82, -16 + bounce);
+      ctx.fillText("!", 82, -16 + bounce);
+    } else if (mood === "love" || mood === "shy") {
+      // Floating anime hearts / sparkles
+      ctx.fillStyle = "#ff5c93";
+      ctx.shadowColor = "#ff5c93";
+      ctx.shadowBlur = 12;
+      for (let i = 0; i < 3; i++) {
+        const hy = -10 - (((t * 36) + i * 26) % 78);
+        const hx = 68 + Math.sin(t * 3 + i * 2) * 18 + (i === 1 ? -140 : 0);
+        const alpha = 1 - Math.abs(hy + 10) / 78;
+        ctx.globalAlpha = Math.max(0, alpha);
+        ctx.font = `900 ${24 + (i % 2) * 8}px system-ui, sans-serif`;
+        ctx.fillText(mood === "shy" && i % 2 === 1 ? "✦" : "♥", hx, hy);
+      }
+    } else if (mood === "sad") {
+      // Falling translucent tear / gloom drop beside face
+      const dy = ((t * 42) % 64);
+      ctx.globalAlpha = Math.max(0, 1 - dy / 64);
+      ctx.fillStyle = "#7cc6ff";
+      ctx.beginPath();
+      ctx.moveTo(72, -18 + dy);
+      ctx.quadraticCurveTo(82, -2 + dy, 72, 6 + dy);
+      ctx.quadraticCurveTo(62, -2 + dy, 72, -18 + dy);
+      ctx.fill();
     }
     ctx.restore();
   }
@@ -360,26 +403,34 @@ window.NexoraRender = (() => {
     ctx.restore();
   }
 
+  function getCharacterImage(charId, mood, assets) {
+    return assets.get(`char_${charId}_${mood}`) ||
+           assets.get(`char_${charId}_happy`) ||
+           assets.get(`char_${charId}_angry`) ||
+           assets.get(`char_${charId}_sad`) ||
+           assets.get(`char_${charId}_surprised`) ||
+           null;
+  }
+
   function drawCutoutActor(ctx, w, h, char, opts, project, assets) {
-    const { mood, x, bottomY, scaleBoost, flipX, t, localT, amp, isSpeaker, dim, rimCol } = opts;
+    const { mood, x, bottomY, scaleBoost, flipX, t, localT, amp, isSpeaker, dim, sceneStyle } = opts;
     const isTalking = isSpeaker && amp > 0.15;
     const isBlinking = ((t + (isSpeaker ? 0 : 1.4)) % 3.9) > 3.76;
 
-    const moodImg = assets.get(`char_${char.id}_${mood}`) || assets.get(`char_${char.id}_happy`);
+    const moodImg = getCharacterImage(char.id, mood, assets);
+    // Clean Full-Scene Mode: if no image uploaded for this character, draw nothing (no ugly placeholder!)
+    if (!moodImg) return;
+
     const blinkImg = assets.get(`char_${char.id}_eyes_closed`);
     const mouthImg = assets.get(`char_${char.id}_mouth_open`);
     let activeImg = moodImg;
-    if (isBlinking && blinkImg) activeImg = blinkImg;
-    else if (isTalking && mouthImg) activeImg = mouthImg;
-
-    if (!activeImg) {
-      drawCleanSilhouetteFallback(ctx, char, x, bottomY, h * (w < h ? 0.85 : 1.0), rimCol);
-      return;
-    }
+    let slotTag = mood;
+    if (isBlinking && blinkImg) { activeImg = blinkImg; slotTag = "eyes_closed"; }
+    else if (isTalking && mouthImg) { activeImg = mouthImg; slotTag = "mouth_open"; }
 
     const keyed = processCutout(
       activeImg,
-      `${char.id}_${mood}_${isBlinking}_${isTalking}`,
+      `${char.id}_${slotTag}_${activeImg.src.length}`,
       project.visuals.keyMode || "white",
       project.visuals.chromaThreshold ?? 234,
       project.visuals.chromaFeather ?? 24
@@ -390,26 +441,57 @@ window.NexoraRender = (() => {
     const slideOffset = isSpeaker ? (1 - enterP) * (flipX ? 28 : -28) : 0;
     const breathScale = 1 + Math.sin(t * 2.2) * 0.009;
     const voicePop = isSpeaker ? amp * 0.022 : 0;
-    const swayRot = Math.sin(t * 1.1) * 0.012;
+    let swayRot = Math.sin(t * 1.1) * 0.012;
+    let moodShakeX = 0;
+    let moodDropY = 0;
+    let moodZoom = 1.0;
 
-    const targetH = h * (w < h ? 0.72 : 0.88) * scaleBoost * (breathScale + voicePop);
+    // Auto Mood Motion for active speaker
+    if (isSpeaker) {
+      if (mood === "angry") {
+        moodShakeX = Math.sin(t * 58) * (localT < 0.8 ? 4.5 : 1.6);
+        moodZoom = 1.05;
+      } else if (mood === "sad") {
+        moodDropY = 16;
+        swayRot = -0.025 + Math.sin(t * 0.9) * 0.008;
+      } else if (mood === "surprised" && localT < 0.5) {
+        moodZoom = 1.08 * (1 - (localT / 0.5) * 0.04);
+        moodShakeX = Math.sin(t * 70) * (1 - localT / 0.5) * 5;
+      } else if (mood === "shy") {
+        swayRot = 0.028 + Math.sin(t * 1.6) * 0.014;
+      }
+    }
+
+    const targetH = h * (w < h ? 0.72 : 0.88) * scaleBoost * moodZoom * (breathScale + voicePop);
     const sc = targetH / Math.max(1, keyed.height);
     const dw = keyed.width * sc;
     const dh = keyed.height * sc;
+    const rimCol = getRimColor(sceneStyle, isSpeaker ? mood : "neutral");
 
     ctx.save();
-    ctx.translate(x + slideOffset, bottomY + Math.sin(t * 2.2) * 3);
+    ctx.translate(x + slideOffset + moodShakeX, bottomY + moodDropY + Math.sin(t * 2.2) * 3);
     ctx.rotate(swayRot);
     if (flipX) ctx.scale(-1, 1);
 
     if (dim) {
-      ctx.filter = "brightness(0.62) saturate(0.85)";
-    } else if (project.visuals.grain) {
-      ctx.shadowColor = rimCol;
-      ctx.shadowBlur = 20;
+      ctx.filter = "brightness(0.60) saturate(0.80)";
+    } else {
+      if (mood === "sad" && isSpeaker) ctx.filter = "saturate(0.72) brightness(0.90) hue-rotate(8deg)";
+      else if (mood === "angry" && isSpeaker) ctx.filter = "contrast(1.10) saturate(1.15)";
+      if (project.visuals.grain) {
+        ctx.shadowColor = rimCol;
+        ctx.shadowBlur = (mood === "angry" || mood === "surprised") && isSpeaker ? 28 : 20;
+      }
     }
     ctx.drawImage(keyed, -dw / 2, -dh, dw, dh);
     ctx.restore();
+
+    // Draw anime reaction icon beside head for active speaker
+    if (isSpeaker && !dim && (mood === "angry" || mood === "surprised" || mood === "love" || mood === "shy" || mood === "sad")) {
+      const headY = bottomY + moodDropY - dh * 0.82;
+      const vfxScale = (h / 720) * (w < h ? 0.78 : 1.0);
+      drawMoodReactionVfx(ctx, x + slideOffset, headY, vfxScale, mood, t, localT);
+    }
   }
 
   function renderFrame(ctx, w, h, t, timeline, project, assets, voiceEnvelopes) {
@@ -446,8 +528,8 @@ window.NexoraRender = (() => {
     if (cam === "dutch") {
       ctx.translate(w / 2, h / 2); ctx.rotate(-0.06); ctx.scale(1.12, 1.12); ctx.translate(-w / 2, -h / 2);
     }
-    if ((shot.sfx === "impact" || shot.sfx === "dramatic_hit" || shot.sfx === "thunder" || shot.transition === "impact") && localT < 0.42) {
-      const mag = (1 - localT / 0.42) * 14;
+    if ((shot.sfx === "impact" || shot.sfx === "dramatic_hit" || shot.sfx === "thunder" || shot.transition === "impact" || shot.mood === "surprised") && localT < 0.42) {
+      const mag = (1 - localT / 0.42) * (shot.mood === "surprised" && shot.transition !== "impact" ? 6 : 14);
       ctx.translate(Math.sin(t * 95) * mag, Math.cos(t * 82) * mag);
     }
     if (shot.transition === "whip" && localT < 0.22) {
@@ -455,6 +537,9 @@ window.NexoraRender = (() => {
     }
 
     // 1. Background Layer (2.5D Ken Burns + Parallax + Close-Up Depth Blur)
+    const activeChar = project.characters.find((c) => c.id === shot.characterId);
+    const hasActiveCutout = activeChar ? !!getCharacterImage(activeChar.id, shot.mood, assets) : false;
+
     const bgImg = assets.get(`bg_${shot.sceneId}`);
     const bgZoom = (cam === "closeup" ? 1.14 : cam === "extreme" ? 1.24 : 1.05) + progress * 0.08 + (project.visuals.beatCut ? Math.sin(t * 6.28) * 0.008 : 0);
     const panX = (shot.cameraSide === "left" ? -16 : shot.cameraSide === "right" ? 16 : 0) * (0.4 + progress * 0.6);
@@ -462,7 +547,8 @@ window.NexoraRender = (() => {
     ctx.save();
     ctx.translate(w / 2 + panX * 0.5, h / 2);
     ctx.scale(bgZoom, bgZoom);
-    if (cam === "closeup" || cam === "extreme") {
+    // Only blur background on close-ups when a character cutout is actually present in front of it
+    if (hasActiveCutout && (cam === "closeup" || cam === "extreme")) {
       ctx.filter = cam === "extreme" ? "blur(5px) brightness(0.84)" : "blur(2.5px) brightness(0.92)";
     }
     if (bgImg) {
@@ -478,20 +564,17 @@ window.NexoraRender = (() => {
     const env = voiceEnvelopes.get(shot.id) || [];
     const vSpeed = Number(project.audio.videoSpeed || 1.0);
     const amp = env[Math.floor(localT * vSpeed * 30)] ?? (localT < shot.duration * 0.85 ? Math.abs(Math.sin(t * 14)) * 0.45 : 0);
-    const rimCol = getRimColor(shot.sceneStyle || project.style);
     const letterboxOff = project.visuals.letterbox ? Math.round(h * 0.055) : 0;
     const camScale = cam === "wide" ? 0.86 : cam === "closeup" ? 1.22 : cam === "extreme" ? 1.45 : 1.0;
     const camDropY = cam === "closeup" ? h * 0.14 : cam === "extreme" ? h * 0.28 : 0;
     const bottomEdge = h - letterboxOff + 14 + camDropY;
 
-    const activeChar = project.characters.find((c) => c.id === shot.characterId);
     let listenerChar = null;
-    if (project.visuals.twoCharStage && w > h && activeChar && cam !== "extreme") {
-      // Find the most recent different speaking character in this scene as listener
+    if (project.visuals.twoCharStage && w > h && activeChar && hasActiveCutout && cam !== "extreme") {
       for (let i = shotIdx - 1; i >= 0; i--) {
         const prev = timeline.shots[i];
         if (prev.sceneId !== shot.sceneId) break;
-        if (prev.characterId && prev.characterId !== activeChar.id) {
+        if (prev.characterId && prev.characterId !== activeChar.id && getCharacterImage(prev.characterId, "happy", assets)) {
           listenerChar = project.characters.find((c) => c.id === prev.characterId) || null;
           break;
         }
@@ -502,26 +585,36 @@ window.NexoraRender = (() => {
       const lx = shot.cameraSide === "left" ? w * 0.72 : w * 0.28;
       drawCutoutActor(ctx, w, h, listenerChar, {
         mood: "happy", x: lx + panX, bottomY: bottomEdge, scaleBoost: camScale * 0.90,
-        flipX: shot.cameraSide === "left", t, localT: 1, amp: 0, isSpeaker: false, dim: true, rimCol,
+        flipX: shot.cameraSide === "left", t, localT: 1, amp: 0, isSpeaker: false, dim: true, sceneStyle: shot.sceneStyle || project.style,
       }, project, assets);
     }
 
-    if (activeChar) {
+    if (activeChar && hasActiveCutout) {
       const ax = listenerChar
         ? (shot.cameraSide === "left" ? w * 0.30 : w * 0.70)
         : (w < h ? w * 0.50 : (shot.cameraSide === "left" ? w * 0.38 : shot.cameraSide === "right" ? w * 0.62 : w * 0.50));
       drawCutoutActor(ctx, w, h, activeChar, {
         mood: shot.mood || "happy", x: ax + panX * 1.1, bottomY: bottomEdge, scaleBoost: camScale,
-        flipX: shot.cameraSide === "right" && !listenerChar && w < h, t, localT, amp, isSpeaker: true, dim: false, rimCol,
+        flipX: shot.cameraSide === "right" && !listenerChar && w < h, t, localT, amp, isSpeaker: true, dim: false, sceneStyle: shot.sceneStyle || project.style,
       }, project, assets);
     }
 
-    if (shot.transition === "impact" || shot.sfx === "impact" || shot.sfx === "dramatic_hit") {
-      if (localT < 0.7) drawMangaSpeedLines(ctx, w, h, t);
+    // Manga speed lines on impact or angry outbursts
+    if ((shot.transition === "impact" || shot.sfx === "impact" || shot.sfx === "dramatic_hit" || shot.mood === "angry") && localT < 0.75) {
+      drawMangaSpeedLines(ctx, w, h, t);
     }
 
     drawWeatherAndParticles(ctx, w, h, shot.weather || "none", t);
     drawColorGradeAndOverlays(ctx, w, h, shot.sceneStyle || project.style, project);
+
+    // Subtle full-screen mood flash for sad/angry/surprised
+    if (shot.mood === "sad") {
+      ctx.fillStyle = "rgba(20, 60, 140, 0.14)";
+      ctx.fillRect(0, 0, w, h);
+    } else if (shot.mood === "angry" && localT < 0.35) {
+      ctx.fillStyle = `rgba(255, 30, 60, ${(1 - localT / 0.35) * 0.18})`;
+      ctx.fillRect(0, 0, w, h);
+    }
 
     if (t < 3.0 && project.hookText) {
       ctx.save();
@@ -556,36 +649,35 @@ window.NexoraRender = (() => {
     const isVert = h > w;
 
     drawProceduralBackground(ctx, w, h, project.style, 1.5);
+    const char = project.characters.find((c) => c.id === opts.charId) || project.characters[0];
+    const charImg = char ? getCharacterImage(char.id, opts.mood, assets) : null;
+
     const firstBg = project.scenes[0] ? assets.get(`bg_${project.scenes[0].id}`) : null;
     if (firstBg) {
       const sc = Math.max(w / firstBg.width, h / firstBg.height);
       ctx.save();
-      ctx.filter = "blur(5px) brightness(0.68) contrast(1.15)";
+      ctx.filter = charImg ? "blur(5px) brightness(0.68) contrast(1.15)" : "brightness(0.86) contrast(1.12)";
       ctx.drawImage(firstBg, (w - firstBg.width * sc) / 2, (h - firstBg.height * sc) / 2, firstBg.width * sc, firstBg.height * sc);
       ctx.restore();
     }
 
-    const glowX = opts.layout === "split" && !isVert ? w * 0.28 : w * 0.50;
-    const radG = ctx.createRadialGradient(glowX, h * 0.42, 15, glowX, h * 0.42, Math.max(w, h) * 0.52);
-    radG.addColorStop(0, project.brand.primary || "#ff4d79");
-    radG.addColorStop(0.55, "rgba(124, 92, 255, 0.25)");
-    radG.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = radG; ctx.fillRect(0, 0, w, h);
+    const isSplit = opts.layout === "split" && !isVert && !!charImg;
 
-    const char = project.characters.find((c) => c.id === opts.charId) || project.characters[0];
-    if (char) {
-      const img = assets.get(`char_${char.id}_${opts.mood}`) || assets.get(`char_${char.id}_happy`);
-      const cx = opts.layout === "split" && !isVert ? w * 0.27 : w * 0.50;
-      if (img) {
-        const keyed = processCutout(img, `thumb_${char.id}_${opts.mood}`, project.visuals.keyMode || "white", project.visuals.chromaThreshold ?? 234, project.visuals.chromaFeather ?? 24);
-        const sc = (h * (isVert ? 0.85 : 1.18)) / Math.max(1, keyed.height);
-        ctx.save();
-        ctx.shadowColor = getRimColor(project.style); ctx.shadowBlur = 26;
-        ctx.drawImage(keyed, cx - (keyed.width * sc) / 2, opts.layout === "poster" ? h * 0.22 : h * 0.04, keyed.width * sc, keyed.height * sc);
-        ctx.restore();
-      } else {
-        drawCleanSilhouetteFallback(ctx, char, cx, h, h * 0.95, getRimColor(project.style));
-      }
+    if (charImg) {
+      const glowX = isSplit ? w * 0.28 : w * 0.50;
+      const radG = ctx.createRadialGradient(glowX, h * 0.42, 15, glowX, h * 0.42, Math.max(w, h) * 0.52);
+      radG.addColorStop(0, project.brand.primary || "#ff4d79");
+      radG.addColorStop(0.55, "rgba(124, 92, 255, 0.25)");
+      radG.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = radG; ctx.fillRect(0, 0, w, h);
+
+      const cx = isSplit ? w * 0.27 : w * 0.50;
+      const keyed = processCutout(charImg, `thumb_${char.id}_${opts.mood}_${charImg.src.length}`, project.visuals.keyMode || "white", project.visuals.chromaThreshold ?? 234, project.visuals.chromaFeather ?? 24);
+      const sc = (h * (isVert ? 0.85 : 1.18)) / Math.max(1, keyed.height);
+      ctx.save();
+      ctx.shadowColor = getRimColor(project.style, opts.mood); ctx.shadowBlur = 26;
+      ctx.drawImage(keyed, cx - (keyed.width * sc) / 2, opts.layout === "poster" ? h * 0.22 : h * 0.04, keyed.width * sc, keyed.height * sc);
+      ctx.restore();
     }
 
     const vig = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.28, w / 2, h / 2, Math.max(w, h) * 0.75);
@@ -599,7 +691,6 @@ window.NexoraRender = (() => {
     }
 
     ctx.save();
-    const isSplit = opts.layout === "split" && !isVert;
     const tx = isSplit ? w * 0.70 : w * 0.50;
     const safeW = isSplit ? w * 0.52 : w * 0.88;
     const safeH = isSplit ? h * 0.68 : h * 0.34;
