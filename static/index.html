@@ -89,7 +89,7 @@
       </div>
     </section>
 
-    <!-- STEP 2: LONG SCRIPT / JSON + 1-CLICK VOICE VARIETY -->
+    <!-- STEP 2: LONG SCRIPT / JSON + FULL SCREENPLAY EDITOR + 1-CLICK VOICE VARIETY -->
     <section id="step-script" class="step-panel">
       <div class="card">
         <div class="card-head">
@@ -122,7 +122,7 @@
         <div class="mt-sm">
           <label class="field">
             <span>Paste Full 5–10 Min Script OR JSON (Unlimited Lines & Scenes)</span>
-            <textarea id="inpScriptPaste" rows="7" placeholder="Paste full JSON OR Hinglish script like:&#10;Title: Gufa Ka Raaz&#10;Hook: Hum 7 nahi... 8 log the!&#10;Scene: Dark Cave Entrance&#10;Narrator: Raat ke 2 baje the...&#10;Arjun (angry): Riya ruko! Peeche dekho!&#10;Riya (sad): Arjun, mujhe bahut darr lag raha hai..."></textarea>
+            <textarea id="inpScriptPaste" rows="6" placeholder="Paste full JSON OR Hinglish script like:&#10;Title: Gufa Ka Raaz&#10;Hook: Hum 7 nahi... 8 log the!&#10;Scene: Dark Cave Entrance&#10;Narrator: Raat ke 2 baje the...&#10;Arjun (angry): Riya ruko! Peeche dekho!&#10;Riya (sad): Arjun, mujhe bahut darr lag raha hai..."></textarea>
           </label>
           <div class="row-gap wrap mt-xs">
             <button id="btnLoadFullScript" class="btn btn-accent">🚀 Load Full Episode (Clear Old)</button>
@@ -138,6 +138,27 @@
         </div>
 
         <div id="hookDoctorBox" class="doctor-box hidden"></div>
+      </div>
+
+      <!-- FULL SCRIPT SCREENPLAY EDITOR -->
+      <div class="card">
+        <div class="card-head">
+          <h2>📖 Full Script Screenplay Editor (Read & Edit All in One Place)</h2>
+          <span id="lblScreenplayStats" class="badge">0 scenes • 0 lines</span>
+        </div>
+        <p class="hint">
+          JSON load korlei puro story ekhane porishkar golper moto chole ashbe. Ekhanei line barate, komate, edit korte, ba notun scene add korte paro.
+          Format: <code>=== SCENE: Naam [weather: rain | ambience: wind] ===</code> ar <code>Arjun [angry | closeup | sfx: impact]: Dialogue</code>.
+          (Scene o character-er naam same rakhle upload kora image ar purono voice safe thakbe!)
+        </p>
+        <div class="mt-sm">
+          <textarea id="inpScreenplay" rows="15" spellcheck="false" style="width:100%; background:#0c101b; color:#eef2ff; border:1px solid #344163; border-radius:10px; padding:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13px; line-height:1.6; white-space:pre-wrap;"></textarea>
+        </div>
+        <div class="row-gap wrap mt-xs">
+          <button id="btnApplyScreenplay" class="btn btn-accent">✅ Apply Changes to Video</button>
+          <button id="btnRefreshScreenplay" class="btn btn-outline">🔄 Refresh from Current Video</button>
+          <button id="btnCopyScreenplay" class="btn btn-sm btn-ghost">📋 Copy Full Script</button>
+        </div>
       </div>
 
       <!-- 1-CLICK VOICE VARIETY -->
