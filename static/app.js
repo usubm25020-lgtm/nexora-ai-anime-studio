@@ -7,6 +7,7 @@
   const TRANSITIONS = ["dissolve", "fade", "whip", "impact"];
   const CAMERAS = ["medium", "wide", "closeup", "extreme", "dutch"];
   const VOICE_FILTERS = ["normal", "phone", "thought", "cave"];
+  const STYLES = ["thriller", "romantic", "sad", "comedy", "flashback"];
 
   // 1-CLICK VOICE VARIETY PRESETS
   const VOICE_PRESETS = {
@@ -225,6 +226,226 @@
     }
   }
 
+  // ---------------- FULL SCRIPT SCREENPLAY EDITOR (EXPORT & SMART SYNC) ----------------
+  function exportProjectToScreenplay() {
+    const out = [];
+    if (project.title) out.push(`TITLE: ${project.title}`);
+    if (project.hookText) out.push(`HOOK: ${project.hookText}`);
+    if (project.endCard) out.push(`ENDCARD: ${project.endCard}`);
+    out.push("");
+
+    let lineCount = 0;
+    project.scenes.forEach((sc, idx) => {
+      const scTags = [];
+      if (sc.weather && sc.weather !== "none") scTags.push(`weather: ${sc.weather}`);
+      if (sc.ambience && sc.ambience !== "none") scTags.push(`ambience: ${sc.ambience}`);
+      if (sc.style && sc.style !== project.style) scTags.push(`style: ${sc.style}`);
+      const tagStr = scTags.length ? ` [${scTags.join(" | ")}]` : "";
+      out.push(`=== SCENE: ${sc.title || `Scene ${idx + 1}`}${tagStr} ===`);
+
+      sc.lines.forEach((ln) => {
+        lineCount++;
+        const char = project.characters.find((c) => c.id === ln.characterId);
+        const spk = char ? char.name : "Narrator";
+        const tags = [];
+        if (ln.mood && ln.mood !== "happy") tags.push(ln.mood);
+        if (ln.camera && ln.camera !== "medium") tags.push(ln.camera);
+        if (ln.sfx && ln.sfx !== "none") tags.push(`sfx: ${ln.sfx}`);
+        if (ln.emotion && ln.emotion !== "neutral") tags.push(`tone: ${ln.emotion}`);
+        if (ln.voiceFilter && ln.voiceFilter !== "normal") tags.push(`fx: ${ln.voiceFilter}`);
+        if (ln.transition && ln.transition !== "dissolve") tags.push(`cut: ${ln.transition}`);
+        const lTag = tags.length ? ` [${tags.join(" | ")}]` : "";
+        out.push(`${spk}${lTag}: ${ln.text}`);
+      });
+      out.push("");
+    });
+
+    const statsEl = $("lblScreenplayStats");
+    if (statsEl) statsEl.textContent = `${project.scenes.length} scenes • ${lineCount} lines`;
+    return out.join("\n").trim();
+  }
+
+  function renderScreenplayUI(force = false) {
+    const box = $("inpScreenplay");
+    if (!box) return;
+    if (!force && document.activeElement === box) return;
+    box.value = exportProjectToScreenplay();
+  }
+
+  function applyScreenplayToProject(rawText) {
+    const rows = rawText.split("\n").map((l) => l.trim()).filter(Boolean);
+    if (!rows.length) return toast("Screenplay box khali ache!", "err");
+
+    pushUndo();
+
+    // Preserve existing characters (keeps IDs, voice settings & uploaded cutout images)
+    const charByName = new Map();
+    project.characters.forEach((c) => charByName.set(c.name.trim().toLowerCase(), c));
+
+    // Preserve existing scenes by title (keeps IDs, bgPrompt & uploaded background images)
+    const oldScenesByTitle = new Map();
+    project.scenes.forEach((sc) => {
+      const k = (sc.title || "").trim().toLowerCase();
+      if (!oldScenesByTitle.has(k)) oldScenesByTitle.set(k, []);
+      oldScenesByTitle.get(k).push(sc);
+    });
+
+    // Preserve existing line IDs for exact unchanged dialogues so cached audio stays instant
+    const oldLinesBySig = new Map();
+    project.scenes.forEach((sc) => {
+      sc.lines.forEach((ln) => {
+        const sig = `${ln.characterId}|${ln.emotion}|${ln.text.trim()}`;
+        if (!oldLinesBySig.has(sig)) oldLinesBySig.set(sig, []);
+        oldLinesBySig.get(sig).push(ln.id);
+      });
+    });
+
+    const ensureChar = (name) => {
+      const clean = name.trim();
+      const key = clean.toLowerCase();
+      if (!clean || key === "narrator" || key === "voiceover") return "";
+      if (charByName.has(key)) return charByName.get(key).id;
+      const presetKey = project.characters.length % 2 === 0 ? "adult_male" : "sweet_fem";
+      const pr = VOICE_PRESETS[presetKey];
+      const newC = { id: uid(), name: clean, preset: presetKey, gender: pr.gender, voiceId: pr.voiceId, pitch: pr.pitch, rate: pr.rate };
+      project.characters.push(newC);
+      charByName.set(key, newC);
+      return newC.id;
+    };
+
+    const newScenes = [];
+    let currentScene = null;
+
+    const openScene = (title, rawTags = "") => {
+      const cleanTitle = title.trim() || `Scene ${newScenes.length + 1}`;
+      const bucket = oldScenesByTitle.get(cleanTitle.toLowerCase());
+      const reused = bucket && bucket.length ? bucket.shift() : null;
+
+      let weather = reused ? reused.weather : "none";
+      let ambience = reused ? reused.ambience : "none";
+      let style = reused ? reused.style : project.style;
+
+      if (rawTags) {
+        rawTags.split(/[|,]/).map((t) => t.trim()).filter(Boolean).forEach((tok) => {
+          const kv = tok.split(":").map((x) => x.trim().toLowerCase());
+          if (kv.length === 2) {
+            if (kv[0] === "weather" && WEATHER_LIST.includes(kv[1])) weather = kv[1];
+            else if (kv[0] === "ambience" && AMBIENCE_LIST.includes(kv[1])) ambience = kv[1];
+            else if (kv[0] === "style" && STYLES.includes(kv[1])) style = kv[1];
+          } else {
+            const v = kv[0];
+            if (WEATHER_LIST.includes(v)) weather = v;
+            else if (AMBIENCE_LIST.includes(v)) ambience = v;
+            else if (STYLES.includes(v)) style = v;
+          }
+        });
+      }
+
+      const sc = {
+        id: reused ? reused.id : uid(),
+        title: cleanTitle,
+        bgPrompt: reused ? (reused.bgPrompt || "") : "",
+        ambience,
+        weather,
+        style,
+        lines: [],
+      };
+      newScenes.push(sc);
+      currentScene = sc;
+      return sc;
+    };
+
+    rows.forEach((row) => {
+      const tM = row.match(/^TITLE\s*:\s*(.+)$/i);
+      if (tM) { project.title = tM[1].trim(); return; }
+      const hM = row.match(/^HOOK\s*:\s*(.+)$/i);
+      if (hM) { project.hookText = hM[1].trim(); return; }
+      const eM = row.match(/^END\s*CARD\s*:\s*(.+)$/i);
+      if (eM) { project.endCard = eM[1].trim(); return; }
+
+      // Match === SCENE: Title [tags] === OR Scene: Title
+      const scM = row.match(/^=*\s*(?:SCENE|PART)\s*\d*\s*[:\-]\s*([^[\]=]+?)(?:\s*\[([^\]]*)\])?\s*=*$/i);
+      if (scM) {
+        openScene(scM[1], scM[2] || "");
+        return;
+      }
+
+      if (!currentScene) openScene("Scene 1");
+
+      // Match Speaker [tags]: Dialogue OR Speaker (mood): Dialogue OR Speaker: Dialogue
+      const lnM = row.match(/^([^:[(\n]{1,32}?)(?:\s*(?:\[([^\]]*)\]|\(([^)]*)\)))?\s*:\s*(.+)$/);
+      let speakerName = "Narrator";
+      let rawTags = "";
+      let dialogue = row;
+
+      if (lnM) {
+        speakerName = lnM[1].trim();
+        rawTags = (lnM[2] || lnM[3] || "").trim();
+        dialogue = lnM[4].trim();
+      }
+      if (!dialogue) return;
+
+      let mood = "happy";
+      let emotion = "neutral";
+      let camera = "medium";
+      let sfx = "none";
+      let voiceFilter = "normal";
+      let transition = "dissolve";
+
+      if (rawTags) {
+        rawTags.split(/[|,]/).map((t) => t.trim()).filter(Boolean).forEach((tok) => {
+          const kv = tok.split(":").map((x) => x.trim().toLowerCase());
+          if (kv.length === 2) {
+            const [k, v] = kv;
+            if (k === "mood" && MOODS.includes(v)) mood = v;
+            else if ((k === "tone" || k === "emotion" || k === "voice") && EMOTIONS.includes(v)) emotion = v;
+            else if ((k === "cam" || k === "camera") && CAMERAS.includes(v)) camera = v;
+            else if (k === "sfx" && SFX_LIST.includes(v)) sfx = v;
+            else if ((k === "fx" || k === "filter") && VOICE_FILTERS.includes(v)) voiceFilter = v;
+            else if ((k === "cut" || k === "transition") && TRANSITIONS.includes(v)) transition = v;
+          } else {
+            const v = kv[0];
+            if (MOODS.includes(v)) {
+              mood = v;
+              if (EMOTIONS.includes(v)) emotion = v;
+            } else if (EMOTIONS.includes(v)) emotion = v;
+            else if (CAMERAS.includes(v)) camera = v;
+            else if (SFX_LIST.includes(v)) sfx = v;
+            else if (VOICE_FILTERS.includes(v)) voiceFilter = v;
+            else if (TRANSITIONS.includes(v)) transition = v;
+          }
+        });
+      }
+
+      const charId = ensureChar(speakerName);
+      const sig = `${charId}|${emotion}|${dialogue}`;
+      const idBucket = oldLinesBySig.get(sig);
+      const lineId = idBucket && idBucket.length ? idBucket.shift() : uid();
+
+      currentScene.lines.push({
+        id: lineId,
+        characterId: charId,
+        text: dialogue,
+        mood,
+        emotion,
+        sfx,
+        transition,
+        camera,
+        voiceFilter,
+      });
+    });
+
+    if (!newScenes.length) {
+      newScenes.push({ id: uid(), title: "Scene 1", bgPrompt: "", ambience: "none", weather: "none", style: project.style, lines: [] });
+    }
+    project.scenes = newScenes;
+    currentTimeSec = 0;
+    scheduleAutosave();
+    renderAll();
+    renderScreenplayUI(true);
+    toast("Screenplay applied! Images ar unchanged voices safe ache.", "ok");
+  }
+
   // ---------------- FULL EPISODE / PART-BY-PART PARSER (JSON OR SCRIPT) ----------------
   function importDataObj(data, appendMode = false) {
     const target = appendMode ? project : createBlankProject(data.format || project.format);
@@ -319,7 +540,7 @@
         pushUndo();
         importDataObj(Array.isArray(parsed) ? { scenes: [{ title: `Part ${project.scenes.length + 1}`, shots: parsed }] } : parsed, appendMode);
         $("inpScriptPaste").value = "";
-        toast(appendMode ? "Next JSON Part jure dewa hoyeche!" : "Full Episode JSON loaded!", "ok");
+        toast(appendMode ? "Next JSON Part jure dewa hoyeche!" : "Full Episode JSON loaded! Niche Screenplay Editor-e review koro.", "ok");
         return;
       } catch (err) {
         return toast(`JSON Error: ${err.message}`, "err");
@@ -642,6 +863,7 @@
           scheduleAutosave();
           renderCharactersUI();
           renderScenesUI();
+          renderScreenplayUI();
         });
       });
 
@@ -692,15 +914,16 @@
         </div>
         <div class="lines-container"></div>
       `;
-      box.querySelector(".sc-title").addEventListener("input", (e) => { sc.title = e.target.value; scheduleAutosave(); });
-      box.querySelector(".sc-amb").addEventListener("change", (e) => { sc.ambience = e.target.value; scheduleAutosave(); });
-      box.querySelector(".sc-weather").addEventListener("change", (e) => { sc.weather = e.target.value; scheduleAutosave(); });
+      box.querySelector(".sc-title").addEventListener("input", (e) => { sc.title = e.target.value; scheduleAutosave(); renderScreenplayUI(); });
+      box.querySelector(".sc-amb").addEventListener("change", (e) => { sc.ambience = e.target.value; scheduleAutosave(); renderScreenplayUI(); });
+      box.querySelector(".sc-weather").addEventListener("change", (e) => { sc.weather = e.target.value; scheduleAutosave(); renderScreenplayUI(); });
       box.querySelector(".btn-add-line").addEventListener("click", () => {
         pushUndo();
         sc.lines.push({ id: uid(), characterId: project.characters[0]?.id || "", text: "", mood: "happy", emotion: "neutral", sfx: "none", transition: "dissolve", camera: "medium", voiceFilter: "normal" });
-        scheduleAutosave(); renderScenesUI();
+        scheduleAutosave(); renderScenesUI(); renderScreenplayUI();
       });
       box.querySelector(".btn-del-sc").addEventListener("click", () => {
+        pushUndo();
         if (project.scenes.length <= 1) sc.lines = []; else project.scenes.splice(sIdx, 1);
         scheduleAutosave(); renderAll();
       });
@@ -743,17 +966,17 @@
           </div>
           <textarea class="ln-text" rows="2" style="width:100%; background:#131724; color:#fff; border:1px solid #29324b; border-radius:8px; padding:8px; font-size:14px;">${ln.text}</textarea>
         `;
-        card.querySelector(".ln-char").addEventListener("change", (e) => { ln.characterId = e.target.value; scheduleAutosave(); });
-        card.querySelector(".ln-mood").addEventListener("change", (e) => { ln.mood = e.target.value; scheduleAutosave(); });
-        card.querySelector(".ln-emo").addEventListener("change", (e) => { ln.emotion = e.target.value; scheduleAutosave(); });
-        card.querySelector(".ln-cam").addEventListener("change", (e) => { ln.camera = e.target.value; scheduleAutosave(); });
-        card.querySelector(".ln-vfilt").addEventListener("change", (e) => { ln.voiceFilter = e.target.value; scheduleAutosave(); });
-        card.querySelector(".ln-sfx").addEventListener("change", (e) => { ln.sfx = e.target.value; scheduleAutosave(); });
-        card.querySelector(".ln-tr").addEventListener("change", (e) => { ln.transition = e.target.value; scheduleAutosave(); });
-        card.querySelector(".ln-text").addEventListener("input", (e) => { ln.text = e.target.value; voiceBuffers.delete(ln.id); scheduleAutosave(); });
-        card.querySelector(".btn-up").addEventListener("click", () => { if (lIdx > 0) { [sc.lines[lIdx - 1], sc.lines[lIdx]] = [sc.lines[lIdx], sc.lines[lIdx - 1]]; scheduleAutosave(); renderScenesUI(); } });
-        card.querySelector(".btn-dn").addEventListener("click", () => { if (lIdx < sc.lines.length - 1) { [sc.lines[lIdx + 1], sc.lines[lIdx]] = [sc.lines[lIdx], sc.lines[lIdx + 1]]; scheduleAutosave(); renderScenesUI(); } });
-        card.querySelector(".btn-del-ln").addEventListener("click", () => { sc.lines.splice(lIdx, 1); scheduleAutosave(); renderScenesUI(); });
+        card.querySelector(".ln-char").addEventListener("change", (e) => { ln.characterId = e.target.value; scheduleAutosave(); renderScreenplayUI(); });
+        card.querySelector(".ln-mood").addEventListener("change", (e) => { ln.mood = e.target.value; scheduleAutosave(); renderScreenplayUI(); });
+        card.querySelector(".ln-emo").addEventListener("change", (e) => { ln.emotion = e.target.value; scheduleAutosave(); renderScreenplayUI(); });
+        card.querySelector(".ln-cam").addEventListener("change", (e) => { ln.camera = e.target.value; scheduleAutosave(); renderScreenplayUI(); });
+        card.querySelector(".ln-vfilt").addEventListener("change", (e) => { ln.voiceFilter = e.target.value; scheduleAutosave(); renderScreenplayUI(); });
+        card.querySelector(".ln-sfx").addEventListener("change", (e) => { ln.sfx = e.target.value; scheduleAutosave(); renderScreenplayUI(); });
+        card.querySelector(".ln-tr").addEventListener("change", (e) => { ln.transition = e.target.value; scheduleAutosave(); renderScreenplayUI(); });
+        card.querySelector(".ln-text").addEventListener("input", (e) => { ln.text = e.target.value; voiceBuffers.delete(ln.id); scheduleAutosave(); renderScreenplayUI(); });
+        card.querySelector(".btn-up").addEventListener("click", () => { if (lIdx > 0) { pushUndo(); [sc.lines[lIdx - 1], sc.lines[lIdx]] = [sc.lines[lIdx], sc.lines[lIdx - 1]]; scheduleAutosave(); renderScenesUI(); renderScreenplayUI(); } });
+        card.querySelector(".btn-dn").addEventListener("click", () => { if (lIdx < sc.lines.length - 1) { pushUndo(); [sc.lines[lIdx + 1], sc.lines[lIdx]] = [sc.lines[lIdx], sc.lines[lIdx + 1]]; scheduleAutosave(); renderScenesUI(); renderScreenplayUI(); } });
+        card.querySelector(".btn-del-ln").addEventListener("click", () => { pushUndo(); sc.lines.splice(lIdx, 1); scheduleAutosave(); renderScenesUI(); renderScreenplayUI(); });
         lc.appendChild(card);
       });
       wrap.appendChild(box);
@@ -985,6 +1208,7 @@
 
   function renderAll() {
     syncAllInputs();
+    renderScreenplayUI();
     renderCharactersUI();
     renderScenesUI();
     renderImageSlotsUI();
@@ -1007,7 +1231,7 @@
     $("btnStartFresh").addEventListener("click", () => {
       project = createBlankProject(project.format);
       voiceBuffers.clear(); voiceEnvelopes.clear(); voiceWordsMap.clear();
-      scheduleAutosave(); renderAll(); goToStep("script");
+      scheduleAutosave(); renderAll(); renderScreenplayUI(true); goToStep("script");
       toast("Fresh blank 16:9 project ready!", "ok");
     });
 
@@ -1016,7 +1240,18 @@
     $("btnClearScenes").addEventListener("click", () => {
       pushUndo();
       project.scenes = [{ id: uid(), title: "Scene 1", bgPrompt: "", ambience: "none", weather: "none", style: project.style, lines: [] }];
-      voiceBuffers.clear(); scheduleAutosave(); renderAll(); toast("All lines cleared.");
+      voiceBuffers.clear(); scheduleAutosave(); renderAll(); renderScreenplayUI(true); toast("All lines cleared.");
+    });
+
+    // Screenplay Editor buttons
+    $("btnApplyScreenplay").addEventListener("click", () => applyScreenplayToProject($("inpScreenplay").value));
+    $("btnRefreshScreenplay").addEventListener("click", () => {
+      renderScreenplayUI(true);
+      toast("Screenplay refreshed from current video.", "ok");
+    });
+    $("btnCopyScreenplay").addEventListener("click", () => {
+      navigator.clipboard.writeText($("inpScreenplay").value);
+      toast("Full Screenplay copied!", "ok");
     });
 
     $("btnCopyLongPrompt").addEventListener("click", () => {
@@ -1082,16 +1317,18 @@ MY 5-10 MINUTE STORY IDEA: [Write your story idea here]`;
     document.querySelectorAll(".tpl-btn").forEach((b) => {
       b.addEventListener("click", () => {
         pushUndo(); project = makeTemplate(b.dataset.tpl, project.format);
-        voiceBuffers.clear(); scheduleAutosave(); renderAll();
+        voiceBuffers.clear(); scheduleAutosave(); renderAll(); renderScreenplayUI(true);
         toast(`Loaded ${b.dataset.tpl} template!`, "ok");
       });
     });
 
     $("btnAddChar").addEventListener("click", () => {
+      pushUndo();
       project.characters.push({ id: uid(), name: `Char ${project.characters.length + 1}`, preset: "adult_male", gender: "male", voiceId: "en-IN-PrabhatNeural", pitch: -2, rate: 0 });
       scheduleAutosave(); renderAll();
     });
     $("btnAddScene").addEventListener("click", () => {
+      pushUndo();
       project.scenes.push({ id: uid(), title: `Scene ${project.scenes.length + 1}`, bgPrompt: "", ambience: "none", weather: "none", style: project.style, lines: [] });
       scheduleAutosave(); renderAll();
     });
@@ -1126,10 +1363,10 @@ MY 5-10 MINUTE STORY IDEA: [Write your story idea here]`;
 
     const bind = (id, fn) => $(id).addEventListener("input", () => { fn($(id)); scheduleAutosave(); });
     bind("selLanguage", (el) => { project.language = el.value; voiceBuffers.clear(); });
-    bind("selStyle", (el) => { project.style = el.value; updateCanvasSizeAndFrame(); });
-    bind("inpTitle", (el) => { project.title = el.value; $("projectSubtitle").textContent = `${project.title || "Long Episode"} • ${project.format}`; });
-    bind("inpHookText", (el) => { project.hookText = el.value; });
-    bind("inpEndCard", (el) => { project.endCard = el.value; });
+    bind("selStyle", (el) => { project.style = el.value; updateCanvasSizeAndFrame(); renderScreenplayUI(); });
+    bind("inpTitle", (el) => { project.title = el.value; $("projectSubtitle").textContent = `${project.title || "Long Episode"} • ${project.format}`; renderScreenplayUI(); });
+    bind("inpHookText", (el) => { project.hookText = el.value; renderScreenplayUI(); });
+    bind("inpEndCard", (el) => { project.endCard = el.value; renderScreenplayUI(); });
     bind("rngVideoSpeed", (el) => { project.audio.videoSpeed = Number(el.value); $("lblVideoSpeed").textContent = `${Number(el.value).toFixed(2)}x`; renderTimelineStrip(); updateCanvasSizeAndFrame(); });
     bind("rngVoiceSpeed", (el) => { project.audio.voiceSpeed = Number(el.value); $("lblVoiceSpeed").textContent = `${el.value}%`; voiceBuffers.clear(); });
     bind("rngVoicePitch", (el) => { project.audio.voicePitch = Number(el.value); $("lblVoicePitch").textContent = `${el.value} Hz`; voiceBuffers.clear(); });
@@ -1241,7 +1478,7 @@ MY 5-10 MINUTE STORY IDEA: [Write your story idea here]`;
       `).join("") || `<p class="hint">No saved projects.</p>`;
       $("projectsList").querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", async () => {
         const loaded = await idbGet("projects", b.dataset.open);
-        if (loaded) { project = loaded; voiceBuffers.clear(); renderAll(); $("projectsModal").classList.add("hidden"); }
+        if (loaded) { project = loaded; voiceBuffers.clear(); renderAll(); renderScreenplayUI(true); $("projectsModal").classList.add("hidden"); }
       }));
       $("projectsList").querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", async () => {
         await idbDelete("projects", b.dataset.del); b.closest(".subcard").remove();
@@ -1250,7 +1487,7 @@ MY 5-10 MINUTE STORY IDEA: [Write your story idea here]`;
     });
 
     $("btnNewProject").addEventListener("click", () => {
-      project = createBlankProject("16:9"); voiceBuffers.clear(); scheduleAutosave(); renderAll();
+      project = createBlankProject("16:9"); voiceBuffers.clear(); scheduleAutosave(); renderAll(); renderScreenplayUI(true);
       $("projectsModal").classList.add("hidden"); goToStep("format");
     });
     $("btnExportJson").addEventListener("click", () => {
@@ -1264,8 +1501,8 @@ MY 5-10 MINUTE STORY IDEA: [Write your story idea here]`;
       catch (_) { toast("Invalid JSON file.", "err"); }
     });
     document.querySelectorAll(".modal-close").forEach((b) => b.addEventListener("click", () => $(b.dataset.close).classList.add("hidden")));
-    $("btnUndo").addEventListener("click", () => { if (!historyUndo.length) return; historyRedo.push(JSON.stringify(project)); project = JSON.parse(historyUndo.pop()); scheduleAutosave(); renderAll(); });
-    $("btnRedo").addEventListener("click", () => { if (!historyRedo.length) return; historyUndo.push(JSON.stringify(project)); project = JSON.parse(historyRedo.pop()); scheduleAutosave(); renderAll(); });
+    $("btnUndo").addEventListener("click", () => { if (!historyUndo.length) return; historyRedo.push(JSON.stringify(project)); project = JSON.parse(historyUndo.pop()); scheduleAutosave(); renderAll(); renderScreenplayUI(true); });
+    $("btnRedo").addEventListener("click", () => { if (!historyRedo.length) return; historyUndo.push(JSON.stringify(project)); project = JSON.parse(historyRedo.pop()); scheduleAutosave(); renderAll(); renderScreenplayUI(true); });
   }
 
   async function init() {
@@ -1283,6 +1520,7 @@ MY 5-10 MINUTE STORY IDEA: [Write your story idea here]`;
     }
     bindEvents();
     renderAll();
+    renderScreenplayUI(true);
     wakeServerAndLoadVoices();
   }
 
