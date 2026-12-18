@@ -326,7 +326,6 @@
       }
     }
 
-    // Plain script parser (supports unlimited lines, Scene:, Title:, Hook:, EndCard:, Name (mood): Dialogue)
     const rows = trimmed.split("\n").map((l) => l.trim()).filter(Boolean);
     const obj = { scenes: [] };
     const ensureSc = (t) => { const s = { title: t, shots: [] }; obj.scenes.push(s); return s; };
@@ -439,7 +438,6 @@
     if (!speakShots.length) throw new Error("Kono line nei! Step 2-e script paste koro.");
     let done = 0, lastEngine = "";
     $("voiceStatusPill").textContent = `Voices: 0/${speakShots.length}`;
-    // Batch concurrency = 3 for faster 5-10 min episode preloading
     for (let i = 0; i < speakShots.length; i += 3) {
       const batch = speakShots.slice(i, i + 3);
       const results = await Promise.all(batch.map((sh) => synthesizeLine(sh, force)));
@@ -476,6 +474,60 @@
       reader.onerror = () => reject(reader.error);
       reader.readAsDataURL(file);
     });
+  }
+
+  // 2x2 GRID AUTO-SLICE: splits 1 grid image into happy, angry, sad, surprised
+  function sliceAndSave2x2Grid(charId, file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const srcImg = new Image();
+        srcImg.onload = async () => {
+          const hw = Math.floor(srcImg.naturalWidth / 2);
+          const hh = Math.floor(srcImg.naturalHeight / 2);
+          const quadrants = [
+            { mood: "happy", sx: 0, sy: 0 },
+            { mood: "angry", sx: hw, sy: 0 },
+            { mood: "sad", sx: 0, sy: hh },
+            { mood: "surprised", sx: hw, sy: hh },
+          ];
+          const c = document.createElement("canvas");
+          c.width = hw;
+          c.height = hh;
+          const ctx = c.getContext("2d");
+
+          for (const q of quadrants) {
+            ctx.clearRect(0, 0, hw, hh);
+            ctx.drawImage(srcImg, q.sx, q.sy, hw, hh, 0, 0, hw, hh);
+            const dataUrl = c.toDataURL("image/png");
+            const key = `char_${charId}_${q.mood}`;
+            await idbPut("images", { key, dataUrl });
+            await new Promise((res) => {
+              const partImg = new Image();
+              partImg.onload = () => { assetsMap.set(key, partImg); res(); };
+              partImg.onerror = () => res();
+              partImg.src = dataUrl;
+            });
+          }
+          window.NexoraRender.clearChromaCache();
+          resolve();
+        };
+        srcImg.onerror = () => reject(new Error("Could not load 2x2 grid image."));
+        srcImg.src = reader.result;
+      };
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function clearCharacterImages(charId) {
+    const allSlots = [...MOODS, "eyes_closed", "mouth_open"];
+    for (const sl of allSlots) {
+      const key = `char_${charId}_${sl}`;
+      await idbDelete("images", key);
+      assetsMap.delete(key);
+    }
+    window.NexoraRender.clearChromaCache();
   }
 
   function syncAllInputs() {
@@ -710,46 +762,98 @@
     $("lblLineSummary").textContent = `${totalLines} lines (~${estMin} min)`;
   }
 
+  // SMART 1-IMAGE MODE + 2x2 GRID AUTO-SLICE
   function renderImageSlotsUI() {
     const cWrap = $("charImageSlots");
-    cWrap.innerHTML = project.characters.length ? "" : `<p class="hint">Step 2-e script paste korle character cutout slots ekhane dekhabe.</p>`;
-    const slots = [...MOODS, "eyes_closed", "mouth_open"];
+    if (!project.characters.length) {
+      cWrap.innerHTML = `<p class="hint">Step 2-e script paste korle character cutout slots ekhane dekhabe.</p>`;
+    } else {
+      cWrap.innerHTML = `
+        <p class="hint">
+          <b>Smart 1-Image Mode:</b> Protita character-er jonno shudhu <b>1-ta image</b> upload koro (Auto Mood VFX baki expression handle korbe).
+          Side character-er image na dile direct clean <b>Full-Scene background</b> cholbe. Main hero-der jonno 1-click <b>2×2 Grid Auto-Slice</b> use korte paro!
+        </p>
+        <div class="slot-grid mt-xs"></div>
+      `;
+      const grid = cWrap.querySelector(".slot-grid");
 
-    project.characters.forEach((ch) => {
-      const box = document.createElement("div");
-      box.className = "subcard";
-      box.innerHTML = `<strong>${ch.name}</strong> <span class="hint">(Upload plain white-BG anime portrait — Smart Flood-Fill keeps white clothes solid!)</span><div class="slot-grid"></div>`;
-      const grid = box.querySelector(".slot-grid");
-      slots.forEach((sl) => {
-        const key = `char_${ch.id}_${sl}`;
-        const existing = assetsMap.get(key);
+      project.characters.forEach((ch) => {
+        const happyImg = assetsMap.get(`char_${ch.id}_happy`);
+        const angryImg = assetsMap.get(`char_${ch.id}_angry`);
+        const sadImg = assetsMap.get(`char_${ch.id}_sad`);
+        const surpImg = assetsMap.get(`char_${ch.id}_surprised`);
+        const previewImg = happyImg || angryImg || sadImg || surpImg;
+        const moodCount = [happyImg, angryImg, sadImg, surpImg].filter(Boolean).length;
+
+        const statusLabel = moodCount >= 4
+          ? "4-Mood Grid Active"
+          : (moodCount >= 1 ? "1-Image + Auto VFX" : "Full-Scene Mode (Optional)");
+
         const card = document.createElement("div");
         card.className = "slot-card";
         card.innerHTML = `
-          <div class="slot-title">${sl.replace("_", " ")}</div>
-          <div class="slot-thumb">${existing ? `<img src="${existing.src}" />` : "No Image"}</div>
+          <div class="slot-title">${ch.name}</div>
+          <div class="hint" style="font-size:10.5px;">${statusLabel}</div>
+          <div class="slot-thumb">${previewImg ? `<img src="${previewImg.src}" />` : "No Image (Full-Scene)"}</div>
           <div class="row-gap">
-            <label class="btn btn-sm btn-accent" style="flex:1; text-align:center;">Upload<input type="file" accept="image/*" hidden /></label>
-            <button class="btn btn-sm btn-outline btn-copy-p">Prompt</button>
+            <label class="btn btn-sm btn-accent" style="flex:1; text-align:center;">
+              1 Image
+              <input type="file" class="inp-one" accept="image/*" hidden />
+            </label>
+            <button class="btn btn-sm btn-outline btn-p-one" title="Copy Single Image Prompt">Prompt</button>
           </div>
-          ${existing ? `<button class="btn btn-sm btn-ghost btn-clear-img">Remove</button>` : ""}
+          <div class="row-gap">
+            <label class="btn btn-sm btn-ghost" style="flex:1; text-align:center; border:1px solid #29324b;">
+              2×2 Grid
+              <input type="file" class="inp-grid" accept="image/*" hidden />
+            </label>
+            <button class="btn btn-sm btn-ghost btn-p-grid" style="border:1px solid #29324b;" title="Copy 2x2 Grid Prompt">Grid P.</button>
+          </div>
+          ${previewImg ? `<button class="btn btn-sm btn-danger btn-clear-char">Remove</button>` : ""}
         `;
-        card.querySelector("input[type=file]").addEventListener("change", async (e) => {
+
+        card.querySelector(".inp-one").addEventListener("change", async (e) => {
           if (!e.target.files[0]) return;
-          await saveUploadedImage(key, e.target.files[0]);
-          toast(`Saved ${ch.name} (${sl})`, "ok");
+          await clearCharacterImages(ch.id);
+          await saveUploadedImage(`char_${ch.id}_happy`, e.target.files[0]);
+          toast(`Saved 1-image portrait for ${ch.name} (Auto Mood VFX ready)!`, "ok");
           renderImageSlotsUI();
         });
-        card.querySelector(".btn-copy-p").addEventListener("click", () => {
-          navigator.clipboard.writeText(`high-detail modern anime character portrait of ${ch.name}, ${ch.gender}, ${sl.replace("_", " ")} expression, Makoto Shinkai cel-shaded style, waist-up framing, isolated on solid pure white background (#FFFFFF), clean sharp outlines, no text, no shadows on background`);
-          toast("Character Prompt copied!", "ok");
+
+        card.querySelector(".btn-p-one").addEventListener("click", () => {
+          navigator.clipboard.writeText(`high-detail modern anime character portrait of ${ch.name}, ${ch.gender}, natural calm expressive face, Makoto Shinkai cel-shaded style, waist-up framing, isolated on solid pure white background (#FFFFFF), clean sharp outlines, no text, no shadows on background`);
+          toast(`${ch.name} 1-Image Prompt copied!`, "ok");
         });
-        const clr = card.querySelector(".btn-clear-img");
-        if (clr) clr.addEventListener("click", async () => { await idbDelete("images", key); assetsMap.delete(key); renderImageSlotsUI(); });
+
+        card.querySelector(".inp-grid").addEventListener("change", async (e) => {
+          if (!e.target.files[0]) return;
+          toast(`Slicing 2×2 grid for ${ch.name}...`);
+          try {
+            await sliceAndSave2x2Grid(ch.id, e.target.files[0]);
+            toast(`${ch.name}: 4 moods (happy, angry, sad, surprised) auto-sliced!`, "ok");
+            renderImageSlotsUI();
+          } catch (err) {
+            toast(err.message, "err");
+          }
+        });
+
+        card.querySelector(".btn-p-grid").addEventListener("click", () => {
+          navigator.clipboard.writeText(`exact 2x2 grid character expression sheet of the exact same anime character ${ch.name}, ${ch.gender}, consistent face and outfit, Makoto Shinkai cel-shaded style, waist-up framing, plain solid pure white background (#FFFFFF), no borders, no grid lines, no text. Top-left: happy smiling. Top-right: angry shouting. Bottom-left: sad crying. Bottom-right: surprised shocked.`);
+          toast(`${ch.name} 2×2 Grid Prompt copied!`, "ok");
+        });
+
+        const clr = card.querySelector(".btn-clear-char");
+        if (clr) {
+          clr.addEventListener("click", async () => {
+            await clearCharacterImages(ch.id);
+            toast(`Removed ${ch.name}'s images (Full-Scene Mode active).`);
+            renderImageSlotsUI();
+          });
+        }
+
         grid.appendChild(card);
       });
-      cWrap.appendChild(box);
-    });
+    }
 
     const bWrap = $("sceneBgSlots");
     bWrap.innerHTML = `<div class="slot-grid"></div>`;
@@ -757,7 +861,7 @@
     project.scenes.forEach((sc) => {
       const key = `bg_${sc.id}`;
       const existing = assetsMap.get(key);
-      const bgPrompt = sc.bgPrompt || `cinematic anime background art of ${sc.title}, ${sc.style || project.style} atmosphere, Makoto Shinkai detailed lighting, 16:9 widescreen, no characters, no people, no text`;
+      const bgPrompt = sc.bgPrompt || `cinematic anime background art of ${sc.title}, ${sc.style || project.style} atmosphere, Makoto Shinkai detailed lighting, 16:9 widescreen, no text`;
       const card = document.createElement("div");
       card.className = "slot-card";
       card.innerHTML = `
@@ -915,7 +1019,6 @@
       voiceBuffers.clear(); scheduleAutosave(); renderAll(); toast("All lines cleared.");
     });
 
-    // MASTER 5-10 MINUTE LONG EPISODE PROMPT
     $("btnCopyLongPrompt").addEventListener("click", () => {
       const prompt = `Output ONLY valid JSON (no extra text) for "Nexora Cinema Pro" — a full 5 to 8 minute cinematic Hinglish (Hindi written in Roman English) anime episode.
 Write a gripping, emotional, fast-paced story with 5 to 7 distinct scenes and 55 to 75 punchy dialogue/narration lines (each line 5–7 seconds spoken so total runtime is ~5–8 minutes).
@@ -951,7 +1054,7 @@ JSON Schema:
     {
       "id": "sc1",
       "title": "Scene Location Name",
-      "bgPrompt": "Detailed Makoto Shinkai anime background prompt, 16:9 widescreen, no characters, no text",
+      "bgPrompt": "Detailed Makoto Shinkai anime background prompt, 16:9 widescreen, no text",
       "ambience": "wind",
       "weather": "fog",
       "style": "thriller",
