@@ -14,7 +14,7 @@ from flask import Flask, jsonify, request, send_file, send_from_directory
 from gtts import gTTS
 
 app = Flask(__name__, static_folder="static", static_url_path="/static")
-app.config["MAX_CONTENT_LENGTH"] = 50 * 1024 * 1024
+app.config["MAX_CONTENT_LENGTH"] = 100 * 1024 * 1024  # 100 MB for long episode mux
 
 ELEVENLABS_API_KEY = os.environ.get("ELEVENLABS_API_KEY", "").strip()
 ELEVENLABS_MODEL_ID = os.environ.get("ELEVENLABS_MODEL_ID", "eleven_multilingual_v2").strip()
@@ -194,7 +194,6 @@ async def _tts_edge_async(text: str, voice: str, rate_pct: int, pitch_hz: int) -
 def _tts_edge(text: str, voice: str, emotion: str, pitch_offset: int, rate_offset: int) -> Tuple[bytes, List[Dict[str, Any]]]:
     emo = EMOTION_PROSODY.get(emotion, EMOTION_PROSODY["neutral"])
     total_rate = max(-40, min(40, emo["rate"] + rate_offset))
-    # Wide pitch range (-25Hz to +30Hz) enables Deep Male, Adult, Young Boy, and Child presets
     total_pitch = max(-25, min(30, emo["pitch"] + pitch_offset))
     return asyncio.run(asyncio.wait_for(_tts_edge_async(text, voice, total_rate, total_pitch), timeout=25))
 
@@ -226,7 +225,7 @@ def index():
 def health():
     return jsonify({
         "ok": True,
-        "service": "Nexora Anime Story Studio (Cutout Pro)",
+        "service": "Nexora Anime Story Studio (Cutout Pro + iOS Mux)",
         "elevenlabs_enabled": bool(ELEVENLABS_API_KEY),
         "timestamp": int(time.time()),
     })
@@ -346,6 +345,71 @@ def test_tts():
         report.append({"engine": "gtts", "ok": False, "error": str(exc)})
 
     return jsonify({"ok": active is not None, "active_engine": active, "report": report, "sample_audio_base64": sample_b64, "mime": "audio/mpeg"})
+
+
+@app.route("/api/mux", methods=["POST"])
+def mux_video_audio():
+    """Fast iOS-safe audio+video muxer: combines browser video + offline WAV into Apple-compatible H.264 + AAC MP4."""
+    if "video" not in request.files or "audio" not in request.files:
+        return jsonify({"ok": False, "error": "Both video and audio files are required."}), 400
+
+    v_file = request.files["video"]
+    a_file = request.files["audio"]
+    v_name = (v_file.filename or "video.mp4").lower()
+    v_ext = ".webm" if v_name.endswith(".webm") else ".mp4"
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        v_path = os.path.join(tmpdir, f"in_video{v_ext}")
+        a_path = os.path.join(tmpdir, "in_audio.wav")
+        out_path = os.path.join(tmpdir, "final.mp4")
+        v_file.save(v_path)
+        a_file.save(a_path)
+
+        # Fast path: copy H.264 video stream directly (takes ~1-3s even on Render free CPU)
+        fast_cmd = [
+            "ffmpeg", "-y",
+            "-i", v_path,
+            "-i", a_path,
+            "-map", "0:v:0",
+            "-map", "1:a:0",
+            "-c:v", "copy",
+            "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2",
+            "-movflags", "+faststart",
+            "-shortest",
+            out_path,
+        ]
+        reencode_cmd = [
+            "ffmpeg", "-y",
+            "-i", v_path,
+            "-i", a_path,
+            "-map", "0:v:0",
+            "-map", "1:a:0",
+            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "24", "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2",
+            "-movflags", "+faststart",
+            "-shortest",
+            out_path,
+        ]
+
+        try:
+            proc = None
+            if v_ext == ".mp4":
+                proc = subprocess.run(fast_cmd, capture_output=True, text=True, timeout=60)
+            if proc is None or proc.returncode != 0 or not os.path.exists(out_path) or os.path.getsize(out_path) < 1000:
+                proc = subprocess.run(reencode_cmd, capture_output=True, text=True, timeout=110)
+                if proc.returncode != 0:
+                    return jsonify({"ok": False, "error": f"ffmpeg mux failed: {proc.stderr[-280:]}"}), 500
+            with open(out_path, "rb") as f:
+                mp4_bytes = f.read()
+        except subprocess.TimeoutExpired:
+            return jsonify({"ok": False, "error": "Muxing timed out on free server. Try 720p or shorter part."}), 504
+
+        return send_file(
+            io.BytesIO(mp4_bytes),
+            mimetype="video/mp4",
+            as_attachment=True,
+            download_name="nexora-episode.mp4",
+        )
 
 
 @app.route("/api/convert", methods=["POST"])
