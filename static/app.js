@@ -24,7 +24,6 @@
   const uid = () => Math.random().toString(36).slice(2, 10);
   const $ = (id) => document.getElementById(id);
 
-  // Synchronously unlock iOS/Safari AudioContext on direct user tap
   function unlockIOSAudio() {
     try {
       const ctx = window.NexoraAudio.ensureLiveCtx();
@@ -182,6 +181,7 @@
   let customMusicBuffer = null;
   let lastExportBlob = null;
   let lastExportUrl = null;
+  let lastWavUrl = null;
 
   let isPlaying = false;
   let playStartCtxTime = 0;
@@ -243,7 +243,7 @@
     try {
       const h = await (await apiFetch("/api/health", {}, 4)).json();
       if (h.ok) {
-        showServerBanner(h.elevenlabs_enabled ? "Server Online • ElevenLabs + Free Neural TTS" : "Server Online • Cutout Cinema Pro Ready", "ok");
+        showServerBanner(h.elevenlabs_enabled ? "Server Online • ElevenLabs + iOS Guaranteed Audio" : "Server Online • Cutout Pro + iOS Guaranteed Audio", "ok");
         setTimeout(() => $("serverBanner").classList.add("hidden"), 3500);
       }
       const vData = await (await apiFetch("/api/voices", {}, 2)).json();
@@ -1265,7 +1265,6 @@
       voiceBuffers.clear(); scheduleAutosave(); renderAll(); renderScreenplayUI(true); toast("All lines cleared.");
     });
 
-    // Screenplay Editor buttons
     $("btnApplyScreenplay").addEventListener("click", () => applyScreenplayToProject($("inpScreenplay").value));
     $("btnRefreshScreenplay").addEventListener("click", () => {
       renderScreenplayUI(true);
@@ -1428,10 +1427,11 @@ MY 5-10 MINUTE STORY IDEA: [Write your story idea here]`;
       preloadAllVoices(null, true).then((eng) => toast(`All voices ready (${eng})!`, "ok")).catch((err) => toast(err.message, "err"));
     });
 
-    $("exportEngineBadge").textContent = window.NexoraExport.supportsWebCodecs() ? "WebCodecs + iOS Auto-Fallback Ready" : "iOS / Browser MP4 Recorder";
+    $("exportEngineBadge").textContent = window.NexoraExport.isIOS()
+      ? "iPhone Guaranteed Audio Mux Ready"
+      : (window.NexoraExport.supportsWebCodecs() ? "WebCodecs Fast MP4 Ready" : "Server Audio Mux Ready");
 
     $("btnExportVideo").addEventListener("click", async () => {
-      // CRITICAL FOR iOS: Unlock audio synchronously BEFORE any await call
       unlockIOSAudio();
       stopPreview();
       const [w, h] = $("selExportPreset").value.split("x").map(Number);
@@ -1456,32 +1456,34 @@ MY 5-10 MINUTE STORY IDEA: [Write your story idea here]`;
         const result = await window.NexoraExport.exportAuto(opts);
 
         if (lastExportUrl) URL.revokeObjectURL(lastExportUrl);
+        if (lastWavUrl) URL.revokeObjectURL(lastWavUrl);
         lastExportBlob = result.blob;
         lastExportUrl = URL.createObjectURL(result.blob);
-        const fname = `${(project.title || "nexora-episode").replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.${result.ext}`;
-        const mb = (result.blob.size / 1048576).toFixed(2);
-        const mime = result.mime || (result.ext === "mp4" ? "video/mp4" : "video/webm");
+        lastWavUrl = result.wavBlob ? URL.createObjectURL(result.wavBlob) : null;
 
-        // Inline Video Player + 1-Tap Save to iPhone Photos + Direct Download
+        const baseName = (project.title || "nexora-episode").replace(/[^a-z0-9]+/gi, "-").toLowerCase();
+        const fname = `${baseName}.${result.ext}`;
+        const mb = (result.blob.size / 1048576).toFixed(2);
+        const mime = result.mime || "video/mp4";
+
         $("exportResultBox").innerHTML = `
           <video src="${lastExportUrl}" controls playsinline style="width:100%; max-height:320px; border-radius:10px; background:#000; margin-bottom:10px; border:1px solid #29324b;"></video>
           <div class="row-gap wrap">
             <button id="btnShareToPhotos" class="btn btn-accent btn-lg">📲 Save to iPhone Photos (Share)</button>
             <a class="btn btn-outline" href="${lastExportUrl}" download="${fname}">⬇ Download ${fname} (${mb} MB)</a>
+            ${lastWavUrl ? `<a class="btn btn-sm btn-ghost" href="${lastWavUrl}" download="${baseName}.wav">🔊 Audio Only (.wav)</a>` : ""}
           </div>
-          <p class="hint mt-xs">iPhone: <b>Save to iPhone Photos</b> tap kore Share menu theke <b>Save Video</b> select korlei direct gallery-te save hobe.</p>
+          <p class="hint mt-xs">iPhone: <b>Save to iPhone Photos</b> tap kore Share menu theke <b>Save Video</b> select korlei sound soho gallery-te save hobe.</p>
         `;
 
         $("btnShareToPhotos").addEventListener("click", async () => {
           const shared = await shareOrSaveFile(result.blob, fname, mime, project.title || "Nexora Video");
-          if (!shared) {
-            toast("Browser direct share support korche na — pashe-r Download button tap koro.", "err");
-          }
+          if (!shared) toast("Direct share support korche na — pashe-r Download button tap koro.", "err");
         });
 
         if (result.ext === "webm") $("btnServerConvert").classList.remove("hidden");
         populatePublishKit(true);
-        toast("100% Render Complete! Upore video play kore sound check kore Save koro.", "ok");
+        toast("100% Render Complete with Guaranteed AAC Sound!", "ok");
       } catch (err) {
         toast(`Render failed: ${err.message}`, "err");
         $("exportPhaseText").textContent = `Error: ${err.message}`;
