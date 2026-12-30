@@ -24,6 +24,32 @@
   const uid = () => Math.random().toString(36).slice(2, 10);
   const $ = (id) => document.getElementById(id);
 
+  // Synchronously unlock iOS/Safari AudioContext on direct user tap
+  function unlockIOSAudio() {
+    try {
+      const ctx = window.NexoraAudio.ensureLiveCtx();
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+      const silent = ctx.createBuffer(1, 1, 22050);
+      const src = ctx.createBufferSource();
+      src.buffer = silent;
+      src.connect(ctx.destination);
+      src.start(0);
+    } catch (_) {}
+  }
+
+  async function shareOrSaveFile(blob, filename, mime, title = "Nexora Studio") {
+    try {
+      const file = new File([blob], filename, { type: mime });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title });
+        return true;
+      }
+    } catch (err) {
+      if (err && err.name === "AbortError") return true;
+    }
+    return false;
+  }
+
   const DB_NAME = "NexoraAnimeStudioDB";
   let db = null;
 
@@ -155,6 +181,7 @@
   let voiceWordsMap = new Map();
   let customMusicBuffer = null;
   let lastExportBlob = null;
+  let lastExportUrl = null;
 
   let isPlaying = false;
   let playStartCtxTime = 0;
@@ -226,7 +253,7 @@
     }
   }
 
-  // ---------------- FULL SCRIPT SCREENPLAY EDITOR (EXPORT & SMART SYNC) ----------------
+  // ---------------- FULL SCRIPT SCREENPLAY EDITOR ----------------
   function exportProjectToScreenplay() {
     const out = [];
     if (project.title) out.push(`TITLE: ${project.title}`);
@@ -278,11 +305,9 @@
 
     pushUndo();
 
-    // Preserve existing characters (keeps IDs, voice settings & uploaded cutout images)
     const charByName = new Map();
     project.characters.forEach((c) => charByName.set(c.name.trim().toLowerCase(), c));
 
-    // Preserve existing scenes by title (keeps IDs, bgPrompt & uploaded background images)
     const oldScenesByTitle = new Map();
     project.scenes.forEach((sc) => {
       const k = (sc.title || "").trim().toLowerCase();
@@ -290,7 +315,6 @@
       oldScenesByTitle.get(k).push(sc);
     });
 
-    // Preserve existing line IDs for exact unchanged dialogues so cached audio stays instant
     const oldLinesBySig = new Map();
     project.scenes.forEach((sc) => {
       sc.lines.forEach((ln) => {
@@ -363,7 +387,6 @@
       const eM = row.match(/^END\s*CARD\s*:\s*(.+)$/i);
       if (eM) { project.endCard = eM[1].trim(); return; }
 
-      // Match === SCENE: Title [tags] === OR Scene: Title
       const scM = row.match(/^=*\s*(?:SCENE|PART)\s*\d*\s*[:\-]\s*([^[\]=]+?)(?:\s*\[([^\]]*)\])?\s*=*$/i);
       if (scM) {
         openScene(scM[1], scM[2] || "");
@@ -372,7 +395,6 @@
 
       if (!currentScene) openScene("Scene 1");
 
-      // Match Speaker [tags]: Dialogue OR Speaker (mood): Dialogue OR Speaker: Dialogue
       const lnM = row.match(/^([^:[(\n]{1,32}?)(?:\s*(?:\[([^\]]*)\]|\(([^)]*)\)))?\s*:\s*(.+)$/);
       let speakerName = "Narrator";
       let rawTags = "";
@@ -697,7 +719,6 @@
     });
   }
 
-  // 2x2 GRID AUTO-SLICE: splits 1 grid image into happy, angry, sad, surprised
   function sliceAndSave2x2Grid(charId, file) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -868,6 +889,7 @@
       });
 
       div.querySelector(".btn-prev-v").addEventListener("click", async () => {
+        unlockIOSAudio();
         toast(`Testing ${ch.name}...`);
         try {
           const fake = { id: "t_" + ch.id, characterId: ch.id, text: `Namaste, main ${ch.name} bol raha hoon.`, emotion: "neutral", isEndCard: false };
@@ -985,7 +1007,6 @@
     $("lblLineSummary").textContent = `${totalLines} lines (~${estMin} min)`;
   }
 
-  // SMART 1-IMAGE MODE + 2x2 GRID AUTO-SLICE
   function renderImageSlotsUI() {
     const cWrap = $("charImageSlots");
     if (!project.characters.length) {
@@ -1151,6 +1172,7 @@
   }
 
   async function startPreview() {
+    unlockIOSAudio();
     const tl = buildTimeline();
     const missing = tl.shots.some((s) => !s.isEndCard && s.text.trim() && !voiceBuffers.has(s.id));
     if (missing) {
@@ -1346,6 +1368,7 @@ MY 5-10 MINUTE STORY IDEA: [Write your story idea here]`;
     });
 
     $("btnVoiceTest").addEventListener("click", async () => {
+      unlockIOSAudio();
       const box = $("voiceTestBox");
       box.innerHTML = "Testing server voice engines...";
       box.classList.remove("hidden");
@@ -1391,6 +1414,7 @@ MY 5-10 MINUTE STORY IDEA: [Write your story idea here]`;
 
     $("inpCustomMusic").addEventListener("change", async (e) => {
       const f = e.target.files[0]; if (!f) return;
+      unlockIOSAudio();
       try { customMusicBuffer = await window.NexoraAudio.ensureLiveCtx().decodeAudioData(await f.arrayBuffer()); toast("Custom music loaded!", "ok"); }
       catch (_) { toast("Invalid audio file.", "err"); }
     });
@@ -1399,11 +1423,16 @@ MY 5-10 MINUTE STORY IDEA: [Write your story idea here]`;
     $("btnPlayPause").addEventListener("click", () => isPlaying ? stopPreview() : startPreview());
     $("btnStop").addEventListener("click", () => { stopPreview(); currentTimeSec = 0; updateCanvasSizeAndFrame(); });
     $("rngTimeline").addEventListener("input", (e) => { stopPreview(); currentTimeSec = Number(e.target.value); updateCanvasSizeAndFrame(); });
-    $("btnPreloadVoices").addEventListener("click", () => preloadAllVoices(null, true).then((eng) => toast(`All voices ready (${eng})!`, "ok")).catch((err) => toast(err.message, "err")));
+    $("btnPreloadVoices").addEventListener("click", () => {
+      unlockIOSAudio();
+      preloadAllVoices(null, true).then((eng) => toast(`All voices ready (${eng})!`, "ok")).catch((err) => toast(err.message, "err"));
+    });
 
-    $("exportEngineBadge").textContent = window.NexoraExport.supportsWebCodecs() ? "WebCodecs Fast MP4 Ready" : "MediaRecorder Fallback";
+    $("exportEngineBadge").textContent = window.NexoraExport.supportsWebCodecs() ? "WebCodecs + iOS Auto-Fallback Ready" : "iOS / Browser MP4 Recorder";
 
     $("btnExportVideo").addEventListener("click", async () => {
+      // CRITICAL FOR iOS: Unlock audio synchronously BEFORE any await call
+      unlockIOSAudio();
       stopPreview();
       const [w, h] = $("selExportPreset").value.split("x").map(Number);
       const mode = $("selExportMode").value;
@@ -1423,19 +1452,36 @@ MY 5-10 MINUTE STORY IDEA: [Write your story idea here]`;
         setProg("Synthesizing voices...", 2, "Please wait");
         await preloadAllVoices((d, tot) => setProg(`Voice ${d}/${tot}...`, Math.round((d / tot) * 12), "Fetching TTS"));
         const tl = buildTimeline();
-        const opts = { width: w, height: h, fps: 30, timeline: tl, project, assets: assetsMap, voiceBuffers, voiceEnvelopes, customMusicBuffer, onProgress: setProg };
-        const result = (mode === "webcodecs" && window.NexoraExport.supportsWebCodecs())
-          ? await window.NexoraExport.exportWebCodecsMP4(opts)
-          : await window.NexoraExport.exportMediaRecorderFallback(opts);
+        const opts = { width: w, height: h, fps: 30, mode, timeline: tl, project, assets: assetsMap, voiceBuffers, voiceEnvelopes, customMusicBuffer, onProgress: setProg };
+        const result = await window.NexoraExport.exportAuto(opts);
 
+        if (lastExportUrl) URL.revokeObjectURL(lastExportUrl);
         lastExportBlob = result.blob;
-        const url = URL.createObjectURL(result.blob);
+        lastExportUrl = URL.createObjectURL(result.blob);
         const fname = `${(project.title || "nexora-episode").replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.${result.ext}`;
-        $("exportResultBox").innerHTML = `<a class="btn btn-accent btn-lg" href="${url}" download="${fname}">⬇ Download ${fname} (${(result.blob.size / 1048576).toFixed(2)} MB)</a>`;
+        const mb = (result.blob.size / 1048576).toFixed(2);
+        const mime = result.mime || (result.ext === "mp4" ? "video/mp4" : "video/webm");
+
+        // Inline Video Player + 1-Tap Save to iPhone Photos + Direct Download
+        $("exportResultBox").innerHTML = `
+          <video src="${lastExportUrl}" controls playsinline style="width:100%; max-height:320px; border-radius:10px; background:#000; margin-bottom:10px; border:1px solid #29324b;"></video>
+          <div class="row-gap wrap">
+            <button id="btnShareToPhotos" class="btn btn-accent btn-lg">📲 Save to iPhone Photos (Share)</button>
+            <a class="btn btn-outline" href="${lastExportUrl}" download="${fname}">⬇ Download ${fname} (${mb} MB)</a>
+          </div>
+          <p class="hint mt-xs">iPhone: <b>Save to iPhone Photos</b> tap kore Share menu theke <b>Save Video</b> select korlei direct gallery-te save hobe.</p>
+        `;
+
+        $("btnShareToPhotos").addEventListener("click", async () => {
+          const shared = await shareOrSaveFile(result.blob, fname, mime, project.title || "Nexora Video");
+          if (!shared) {
+            toast("Browser direct share support korche na — pashe-r Download button tap koro.", "err");
+          }
+        });
+
         if (result.ext === "webm") $("btnServerConvert").classList.remove("hidden");
         populatePublishKit(true);
-        $("publishKitCard").scrollIntoView({ behavior: "smooth" });
-        toast("100% Render Complete! Thumbnail, Title & Tags niche ready ache.", "ok");
+        toast("100% Render Complete! Upore video play kore sound check kore Save koro.", "ok");
       } catch (err) {
         toast(`Render failed: ${err.message}`, "err");
         $("exportPhaseText").textContent = `Error: ${err.message}`;
@@ -1452,16 +1498,27 @@ MY 5-10 MINUTE STORY IDEA: [Write your story idea here]`;
       try {
         const res = await apiFetch("/api/convert", { method: "POST", body: fd }, 1);
         if (!res.ok) throw new Error("Server convert failed");
-        const a = document.createElement("a"); a.href = URL.createObjectURL(await res.blob()); a.download = "nexora-episode.mp4"; a.click();
+        const mp4Blob = await res.blob();
+        const shared = await shareOrSaveFile(mp4Blob, "nexora-episode.mp4", "video/mp4", project.title || "Nexora Video");
+        if (!shared) {
+          const a = document.createElement("a"); a.href = URL.createObjectURL(mp4Blob); a.download = "nexora-episode.mp4"; a.click();
+        }
       } catch (err) { toast(err.message, "err"); }
     });
 
     ["selThumbLayout", "selThumbRatio", "inpThumbTitle", "inpThumbSub", "selThumbChar", "selThumbMood"].forEach((id) => $(id).addEventListener("input", drawThumbPreview));
     $("btnDownloadThumb").addEventListener("click", () => {
-      const a = document.createElement("a");
-      a.href = $("thumbCanvas").toDataURL("image/png");
-      a.download = `${(project.title || "thumbnail").replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.png`;
-      a.click();
+      const fname = `${(project.title || "thumbnail").replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.png`;
+      $("thumbCanvas").toBlob(async (blob) => {
+        if (!blob) return;
+        const shared = await shareOrSaveFile(blob, fname, "image/png", "Nexora Thumbnail");
+        if (!shared) {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = fname;
+          a.click();
+        }
+      }, "image/png");
     });
     document.querySelectorAll(".copy-btn").forEach((b) => b.addEventListener("click", () => { navigator.clipboard.writeText($(b.dataset.copy).value); toast("Copied!", "ok"); }));
 
