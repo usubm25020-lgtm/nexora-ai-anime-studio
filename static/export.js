@@ -36,6 +36,23 @@ window.NexoraExport = (() => {
     return null;
   }
 
+  async function pickAudioCodecConfig() {
+    const sampleRates = [48000, 44100];
+    for (const sampleRate of sampleRates) {
+      const cfg = {
+        codec: "mp4a.40.2",
+        sampleRate,
+        numberOfChannels: 2,
+        bitrate: 128000,
+      };
+      try {
+        const res = await AudioEncoder.isConfigSupported(cfg);
+        if (res.supported) return cfg;
+      } catch (_) {}
+    }
+    return null;
+  }
+
   async function exportWebCodecsMP4({
     width,
     height,
@@ -50,24 +67,19 @@ window.NexoraExport = (() => {
   }) {
     cancelFlag = false;
     const videoCfg = await pickVideoCodecConfig(width, height, fps);
-    if (!videoCfg) throw new Error("No supported H.264 WebCodecs profile found on this browser.");
+    if (!videoCfg) throw new Error("WEBCODECS_UNSUPPORTED: No H.264 profile supported.");
 
-    const audioCfg = {
-      codec: "mp4a.40.2",
-      sampleRate: 48000,
-      numberOfChannels: 2,
-      bitrate: 128000,
-    };
-    const audioSupport = await AudioEncoder.isConfigSupported(audioCfg);
-    if (!audioSupport.supported) throw new Error("AAC AudioEncoder not supported on this browser.");
+    const audioCfg = await pickAudioCodecConfig();
+    if (!audioCfg) throw new Error("WEBCODECS_UNSUPPORTED: AAC AudioEncoder not supported.");
 
-    onProgress("Mixing voices, music & SFX offline...", 5, "Calculating...");
+    const sr = audioCfg.sampleRate;
+    onProgress("Mixing voices, music & SFX offline...", 14, "Calculating...");
     const mixedAudio = await window.NexoraAudio.renderOfflineMix(
       timeline,
       project,
       voiceBuffers,
       customMusicBuffer,
-      48000
+      sr
     );
     if (cancelFlag) throw new Error("Export cancelled.");
 
@@ -75,7 +87,7 @@ window.NexoraExport = (() => {
     const muxer = new window.Mp4Muxer.Muxer({
       target,
       video: { codec: "avc", width, height },
-      audio: { codec: "aac", numberOfChannels: 2, sampleRate: 48000 },
+      audio: { codec: "aac", numberOfChannels: 2, sampleRate: sr },
       fastStart: "in-memory",
     });
 
@@ -92,8 +104,8 @@ window.NexoraExport = (() => {
     });
     audioEncoder.configure(audioCfg);
 
-    // 1. Encode offline mixed audio
-    onProgress("Encoding AAC audio track...", 12, "Almost ready...");
+    // 1. Encode offline mixed stereo AAC audio
+    onProgress("Encoding AAC audio track...", 18, "Almost ready...");
     const ch0 = mixedAudio.getChannelData(0);
     const ch1 = mixedAudio.numberOfChannels > 1 ? mixedAudio.getChannelData(1) : ch0;
     const chunkSize = 4096;
@@ -106,10 +118,10 @@ window.NexoraExport = (() => {
       planar.set(ch1.subarray(offset, offset + frames), frames);
       const audioData = new AudioData({
         format: "f32-planar",
-        sampleRate: 48000,
+        sampleRate: sr,
         numberOfFrames: frames,
         numberOfChannels: 2,
-        timestamp: Math.round((offset / 48000) * 1_000_000),
+        timestamp: Math.round((offset / sr) * 1_000_000),
         data: planar,
       });
       audioEncoder.encode(audioData);
@@ -120,7 +132,7 @@ window.NexoraExport = (() => {
     }
     await audioEncoder.flush();
 
-    // 2. Render and encode video frames deterministically
+    // 2. Render & encode video frames deterministically
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
@@ -148,7 +160,7 @@ window.NexoraExport = (() => {
       }
 
       if (f % 6 === 0 || f === totalFrames - 1) {
-        const pct = 15 + Math.round((f / totalFrames) * 82);
+        const pct = 20 + Math.round((f / totalFrames) * 77);
         const elapsed = (performance.now() - t0) / 1000;
         const rate = (f + 1) / Math.max(0.05, elapsed);
         const etaSec = Math.max(0, Math.round((totalFrames - f) / Math.max(0.1, rate)));
@@ -165,7 +177,7 @@ window.NexoraExport = (() => {
 
     const blob = new Blob([target.buffer], { type: "video/mp4" });
     onProgress("Export complete!", 100, "Done");
-    return { blob, ext: "mp4" };
+    return { blob, ext: "mp4", mime: "video/mp4" };
   }
 
   async function exportMediaRecorderFallback({
@@ -186,15 +198,24 @@ window.NexoraExport = (() => {
     canvas.height = height;
     const ctx = canvas.getContext("2d");
 
+    // Draw frame 0 before captureStream so iOS Safari initializes video track cleanly
+    window.NexoraRender.renderFrame(ctx, width, height, 0, timeline, project, assets, voiceEnvelopes);
+
     const mimeCandidates = [
       "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+      "video/mp4;codecs=avc1,mp4a.40.2",
       "video/mp4",
       "video/webm;codecs=vp9,opus",
       "video/webm;codecs=vp8,opus",
       "video/webm",
     ];
-    const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || "video/webm";
-    const ext = mimeType.includes("mp4") ? "mp4" : "webm";
+    const mimeType = (typeof MediaRecorder !== "undefined" && mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m))) || "";
+    const ext = mimeType.includes("webm") ? "webm" : "mp4";
+
+    const liveCtx = window.NexoraAudio.ensureLiveCtx();
+    if (liveCtx.state === "suspended") {
+      try { await liveCtx.resume(); } catch (_) {}
+    }
 
     const videoStream = canvas.captureStream(fps);
     const { stream: audioStream, ctx: audioCtx, startAt } = window.NexoraAudio.startLiveRecordingStream(
@@ -209,31 +230,38 @@ window.NexoraExport = (() => {
       ...audioStream.getAudioTracks(),
     ]);
 
-    const recorder = new MediaRecorder(combined, { mimeType, videoBitsPerSecond: 4_000_000 });
+    const recOpts = mimeType ? { mimeType, videoBitsPerSecond: 4_000_000 } : { videoBitsPerSecond: 4_000_000 };
+    const recorder = new MediaRecorder(combined, recOpts);
     const chunks = [];
     recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
 
     return await new Promise((resolve, reject) => {
-      recorder.onerror = (e) => reject(e.error || new Error("MediaRecorder failed."));
+      recorder.onerror = (e) => {
+        window.NexoraAudio.stopLive();
+        reject(e.error || new Error("MediaRecorder failed."));
+      };
       recorder.onstop = () => {
         window.NexoraAudio.stopLive();
-        resolve({ blob: new Blob(chunks, { type: mimeType }), ext });
+        const finalMime = recorder.mimeType || mimeType || (ext === "mp4" ? "video/mp4" : "video/webm");
+        const finalExt = finalMime.includes("webm") ? "webm" : "mp4";
+        onProgress("Export complete!", 100, "Done");
+        resolve({ blob: new Blob(chunks, { type: finalMime }), ext: finalExt, mime: finalMime });
       };
       recorder.start(250);
 
       function tick() {
         if (cancelFlag) {
-          recorder.stop();
+          try { recorder.stop(); } catch (_) {}
           reject(new Error("Export cancelled."));
           return;
         }
         const t = Math.max(0, audioCtx.currentTime - startAt);
         window.NexoraRender.renderFrame(ctx, width, height, t, timeline, project, assets, voiceEnvelopes);
-        const pct = Math.min(99, Math.round((t / timeline.totalDuration) * 100));
+        const pct = Math.min(99, 15 + Math.round((t / Math.max(0.1, timeline.totalDuration)) * 84));
         const rem = Math.max(0, Math.ceil(timeline.totalDuration - t));
-        onProgress(`Recording real-time (${ext.toUpperCase()})...`, pct, `ETA ~${rem}s`);
-        if (t >= timeline.totalDuration) {
-          recorder.stop();
+        onProgress(`Recording with iOS/Browser audio (${ext.toUpperCase()})...`, pct, `ETA ~${rem}s`);
+        if (t >= timeline.totalDuration + 0.15) {
+          try { recorder.stop(); } catch (_) {}
           return;
         }
         requestAnimationFrame(tick);
@@ -242,10 +270,24 @@ window.NexoraExport = (() => {
     });
   }
 
+  // Smart export: tries fast WebCodecs first, automatically falls back to iOS-safe MediaRecorder on codec failure
+  async function exportAuto(opts) {
+    if (opts.mode !== "mediarecorder" && supportsWebCodecs()) {
+      try {
+        return await exportWebCodecsMP4(opts);
+      } catch (err) {
+        if (cancelFlag || String(err.message || "").includes("cancelled")) throw err;
+        opts.onProgress("Switching to iOS-compatible MP4 recorder...", 15, "Starting...");
+      }
+    }
+    return await exportMediaRecorderFallback(opts);
+  }
+
   return {
     supportsWebCodecs,
     cancel,
     exportWebCodecsMP4,
     exportMediaRecorderFallback,
+    exportAuto,
   };
 })();
